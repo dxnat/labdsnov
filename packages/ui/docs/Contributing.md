@@ -28,6 +28,7 @@ pnpm storybook        # http://localhost:6006
 2. **export** จาก `packages/ui/src/index.ts` (เรียงตามตัวอักษร)
 3. ถ้าคอมโพเนนต์ใช้ hook หรือ context ใส่ `"use client"` บรรทัดแรก และเพิ่มชื่อในรายการของ `AGENTS.md`
 4. **ข้อความที่ผู้ใช้เห็น** (รวม `aria-label`) เป็นภาษาไทย วันที่เป็นปี พ.ศ.
+5. **Code Connect** (ถ้ามีคอมโพเนนต์นี้ในไฟล์ Figma): เพิ่ม `packages/ui/figma/<Name>.figma.ts` ที่ map property ใน Figma ไปเป็น prop ในโค้ด ดูหัวข้อ Code Connect ใน `AGENTS.md`
 
 ## Styling rules
 
