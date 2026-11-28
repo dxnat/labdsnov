@@ -2,7 +2,7 @@ import type { Preview } from "@storybook/nextjs-vite"
 import { withThemeByClassName } from "@storybook/addon-themes"
 
 // Same stylesheet consumers import, then Storybook-only utilities for layout.
-import "labdsnov/styles.css"
+import "@designil/labdsnov/styles.css"
 import "./preview.css"
 
 const preview: Preview = {

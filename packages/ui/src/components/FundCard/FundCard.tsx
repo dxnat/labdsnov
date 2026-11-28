@@ -1,5 +1,4 @@
 import * as React from "react"
-import Image from "next/image"
 import { PieChartIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "cn"
@@ -55,11 +54,11 @@ function FundCard({
     >
       <div data-slot="fund-card-media" className={styles.media}>
         {image ? (
-          <Image
+          <img
             src={image.src}
             alt={image.alt}
-            fill
-            sizes="(min-width: 40rem) 16rem, 50vw"
+            loading="lazy"
+            decoding="async"
             className={styles.image}
           />
         ) : (

@@ -23,10 +23,10 @@ const config: StorybookConfig = {
     config.resolve ??= {}
     config.resolve.alias = [
       {
-        find: /^labdsnov\/styles\.css$/,
+        find: /^@designil\/labdsnov\/styles\.css$/,
         replacement: `${uiSrc}styles/index.css`,
       },
-      { find: /^labdsnov$/, replacement: `${uiSrc}index.ts` },
+      { find: /^@designil\/labdsnov$/, replacement: `${uiSrc}index.ts` },
       ...(Array.isArray(config.resolve.alias) ? config.resolve.alias : []),
     ]
     return config

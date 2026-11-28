@@ -7,7 +7,7 @@
 ## How to use
 
 - **ปกติไม่ต้องแตะ**: เปลี่ยน semantic token แล้ว component token ที่ชี้ไปจะเปลี่ยนตาม
-- **ปรับคอมโพเนนต์เดียวทั้งแอป**: กำหนดค่าใหม่ใน CSS ของแอป หลัง import `labdsnov/styles.css`
+- **ปรับคอมโพเนนต์เดียวทั้งแอป**: กำหนดค่าใหม่ใน CSS ของแอป หลัง import `@designil/labdsnov/styles.css`
 
   ```css
   :root,

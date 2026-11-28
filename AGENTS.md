@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Claude Code, Codex, etc.) worki
 
 ## Project
 
-A pnpm monorepo for **`labdsnov`**, a public npm design system based on [shadcn/ui](https://ui.shadcn.com) (React 19 + TypeScript, Tailwind CSS v4). Its components come from the DSADV member-portal app (`~/Desktop/dsadv`, a Next.js 16 app for a Thai-language superannuation portal). The app keeps its own copies, so the two codebases are separate.
+A pnpm monorepo for **`@designil/labdsnov`**, a public npm design system based on [shadcn/ui](https://ui.shadcn.com) (React 19 + TypeScript, Tailwind CSS v4). Its components come from the DSADV member-portal app (`~/Desktop/dsadv`, a Next.js 16 app for a Thai-language superannuation portal). The app keeps its own copies, so the two codebases are separate.
 
 - `packages/ui`: the library (Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Chart, Checkbox, Collapsible, Combobox, DatePicker, Dialog, Drawer, DropdownMenu, Empty, Field, FundCard, HoverCard, Input, InputGroup, InputOTP, Kbd, Label, NavigationMenu, Pagination, Popover, Progress, RadioGroup, ScrollArea, Select, Separator, Skeleton, Slider, Spinner, Switch, Table, Tabs, Textarea, Toaster, Toggle, ToggleGroup, Tooltip). Most are ported from shadcn's `base-luma` style (the app's `components.json` style); FundCard is the app's own, and DatePicker composes Popover + Calendar + Button (shadcn only has a recipe for it).
 - `apps/storybook`: Storybook 10 config only (private, not published). It renders the `*.stories.tsx` files that sit next to each component in `packages/ui`. Every component has stories; add one for each new component.
@@ -40,11 +40,11 @@ pnpm typecheck
 pnpm lint                           # eslint (typescript-eslint + react-hooks) over the repo
 pnpm format                         # prettier with prettier-plugin-tailwindcss
 pnpm format:check                   # fail if any file isn't Prettier-formatted (CI runs this)
-pnpm pack:dry                       # what labdsnov would publish
+pnpm pack:dry                       # what @designil/labdsnov would publish
 pnpm tokens:check                   # WCAG AA contrast of every token pair, light and dark (exit 1 on failure)
 pnpm tokens:docs                    # regenerate the token and contrast tables in packages/ui/docs
 pnpm check:dist                     # after build: the "use client" list and dist/styles.css layers (see "Checking a build")
-pnpm --filter labdsnov build        # one package
+pnpm --filter @designil/labdsnov build        # one package
 pnpm storybook                      # http://localhost:6006
 pnpm build-storybook                # static build to apps/storybook/storybook-static
 ```
@@ -79,7 +79,7 @@ There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm t
 - **Colours must pass WCAG 2.2 AA in both modes**: text ≥ 4.5:1 against its background (including tinted backgrounds and hover states); field and control edges, focus rings, checked states and chart series ≥ 3:1. Run `pnpm tokens:check` after any change to `theme.css`. When a new token puts text or an edge on a new background, add that pair to `CONTRAST_PAIRS` in `scripts/tokens.mjs`, then run `pnpm tokens:docs`.
 - The colour values have been changed from the app's `src/app/globals.css` to meet that bar (muted text, destructive/success/warning, focus ring, dark-mode primary, chart colours, the new `--control-border`). TODO: copy them back to the app, or decide which one is the source of truth.
 - `src/styles/reference.css` is used only at build time (`tailwindcss` + `theme.css`) so modules can `@apply`. It emits nothing.
-- `src/styles/index.css` is the shipped stylesheet entry. It contains static Tailwind theme variables, preflight, the tokens and the `@layer base` defaults, but **no utilities** (`source(none)`). Vite appends the compiled modules and writes `dist/styles.css`, exported as `labdsnov/styles.css`.
+- `src/styles/index.css` is the shipped stylesheet entry. It contains static Tailwind theme variables, preflight, the tokens and the `@layer base` defaults, but **no utilities** (`source(none)`). Vite appends the compiled modules and writes `dist/styles.css`, exported as `@designil/labdsnov/styles.css`.
 - Consumers must set `--font-heading` (the app uses IBM Plex Sans Thai via `next/font`) and use the `.dark` class for dark mode. Apps that use toasts or tooltips mount `<Toaster />` and `<TooltipProvider>` once near the root.
 
 ## Build (`packages/ui/vite.config.ts`)
@@ -87,14 +87,14 @@ There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm t
 - Vite library mode with `@tailwindcss/vite`: tsup/esbuild can't run Tailwind `@apply` inside CSS modules.
 - ESM only, with `preserveModules`, so there's one output file per source file. Module classes are scoped as `dsadv_[local]_[hash]`.
 - Rollup strips module-level directives. The local `preserveUseClient` plugin re-adds `"use client"` to outputs whose source starts with it.
-- Everything in `dependencies`/`peerDependencies` is external: `react`, `react-dom` and `next` are peers (`next` because FundCard uses `next/image`). `sonner` (a dependency) powers Toaster; unlike shadcn's version it doesn't use `next-themes`, it follows the `.dark` class on `<html>`. Calendar uses `react-day-picker` + `date-fns`, InputOTP uses `input-otp`, Chart uses `recharts`. Types come from `tsc -p tsconfig.build.json`.
+- Everything in `dependencies`/`peerDependencies` is external: `react` and `react-dom` are the only peers. Nothing may import `next/*`, because the root entry re-exports every component, so one Next import would break bundling in non-Next apps (FundCard uses a plain `<img>`). `sonner` (a dependency) powers Toaster; unlike shadcn's version it doesn't use `next-themes`, it follows the `.dark` class on `<html>`. Calendar uses `react-day-picker` + `date-fns`, InputOTP uses `input-otp`, Chart uses `recharts`. Types come from `tsc -p tsconfig.build.json`.
 
 ## Storybook (`apps/storybook`)
 
-- **Framework:** `@storybook/nextjs-vite`, so `next/image` in FundCard works. The `styled-jsx` "Failed to resolve dependency" warning at startup is harmless.
-- **Loads the library from source, not `dist`.** `.storybook/main.ts` aliases `labdsnov` → `packages/ui/src/index.ts` and `labdsnov/styles.css` → `src/styles/index.css`, and adds `@tailwindcss/vite`, so component edits hot-reload without `pnpm build`. `tsconfig.json` `paths` mirrors the alias for typechecking.
+- **Framework:** `@storybook/nextjs-vite`, matching the DSADV app. The `styled-jsx` "Failed to resolve dependency" warning at startup is harmless.
+- **Loads the library from source, not `dist`.** `.storybook/main.ts` aliases `@designil/labdsnov` → `packages/ui/src/index.ts` and `@designil/labdsnov/styles.css` → `src/styles/index.css`, and adds `@tailwindcss/vite`, so component edits hot-reload without `pnpm build`. `tsconfig.json` `paths` mirrors the alias for typechecking.
 - **`.storybook/preview.ts`:**
-  - imports `labdsnov/styles.css` exactly as a consumer would, then `preview.css`
+  - imports `@designil/labdsnov/styles.css` exactly as a consumer would, then `preview.css`
   - `preview.css` adds Tailwind utilities for the tokens, for story layout and `className`-override stories. They're generated from `apps/storybook` plus an explicit `@source` for `packages/ui/src/**/*.stories.tsx`. It also sets `--font-heading` (IBM Plex Sans Thai, loaded in `preview-head.html`)
   - the `@storybook/addon-themes` toolbar toggles `.dark` on `<html>`; a story can force it with `globals: { theme: "dark" }`
 - **Docs pages**: `.storybook/main.ts` also loads `packages/ui/docs/*.mdx`; `preview.ts` `storySort` puts Overview, Guides, Foundations, then Components. `docs/Overview.mdx` shows the component count and list from `src/storybook/ComponentIndex.tsx`, which globs every `components/*/<Name>.md` (count, name, Purpose line), so it updates itself when a component is added. MDX pages render their `.md` with `<Markdown>{usageDoc(doc, { keepTitle: true })}</Markdown>`. The colour pages add `TokenSwatches` (`src/storybook/TokenSwatches.tsx`), which parses `theme.css?raw` and shows light and dark values side by side.

@@ -1,61 +1,134 @@
-# labdsnov
+# @designil/labdsnov
 
-The DSADV design system: Thai-first shadcn/ui components built on [Base UI](https://base-ui.com) and styled with Tailwind CSS v4 CSS modules. It's the library version of the components in the DSADV member-portal app.
+A Thai-first React design system: [shadcn/ui](https://ui.shadcn.com) components built on [Base UI](https://base-ui.com), styled with Tailwind CSS v4 CSS modules, with colour tokens that pass WCAG 2.2 AA in light and dark mode.
 
-46 components, from `Accordion` to `Tooltip`. Every one has a Thai usage doc beside it (`src/components/<Name>/<Name>.md`): when to use it, when not to, props, variants and tokens.
+46 components, from `Accordion` to `Tooltip`. UI copy is Thai, and dates use the Thai Buddhist year (e.g. "13 พ.ย. 2569").
 
-## Docs
+## Install
 
-In [`docs/`](./docs) (Thai), also shown in Storybook under Guides and Foundations:
+```bash
+pnpm add @designil/labdsnov
+# or: npm install @designil/labdsnov
+```
 
-- [Getting started](./docs/GettingStarted.md): app setup, dark mode, customizing
-- [Colors](./docs/Colors.md) and [Component tokens](./docs/ComponentTokens.md): every token, light and dark
-- [Typography](./docs/Typography.md), [Radius](./docs/Radius.md)
-- [Accessibility](./docs/Accessibility.md): the WCAG 2.2 AA bar and every checked contrast pair
-- [Contributing](./docs/Contributing.md): adding a component or token
+Peer dependencies: `react` 19 and `react-dom` 19. It works in any React 19 app (Next.js, Vite, …).
 
-## Usage
+The libraries the components are built on (`@base-ui/react`, `sonner`, `react-day-picker`, `date-fns`, `input-otp`, `recharts`, Hugeicons) are regular dependencies and install with the package. Your app doesn't need Tailwind.
 
-Peer dependencies: `react` 19, `react-dom` 19 and `next` 16 (`FundCard` uses `next/image`).
+## Stylesheet setup
 
-Import the stylesheet once, in the root layout:
+Import the stylesheet **once**, at the root of your app, before your own CSS:
+
+```tsx
+// app/layout.tsx (Next.js) or src/main.tsx (Vite)
+import "@designil/labdsnov/styles.css"
+import "./globals.css" // your styles come after, so they can override
+```
+
+`styles.css` contains:
+
+- **Design tokens**: semantic colour and radius variables on `:root` and `.dark`, plus component tokens (`--button-primary-bg`, `--field-border`, …) that point at them.
+- Tailwind's theme variables and **preflight** (a CSS reset), so components look the same with or without Tailwind in your app.
+- **Base defaults** in `@layer base`: border colours, `body` background and text colour, the sans font on `html`, `--font-heading` on `h1`–`h6`.
+- The **compiled component styles**, in the `components` cascade layer.
+
+It ships no Tailwind utility classes. If your app uses Tailwind, utilities you pass through `className` always win over component styles.
+
+Then, in your app:
+
+- **Heading font**: set the `--font-heading` CSS variable on `<html>`. The DSADV app uses IBM Plex Sans Thai via `next/font` with `variable: "--font-heading"`. Body text uses the system font stack.
+- **Dark mode**: add the `dark` class to `<html>` (for example with `next-themes` and `attribute="class"`).
+- **Toasts and tooltips**: if you use them, mount `<Toaster />` and `<TooltipProvider>` once near the root.
+- **Theming**: override any token after the import, e.g. `:root { --primary: oklch(0.55 0.2 260); }`. Re-check contrast when you change colours.
+
+## Example
 
 ```tsx
 // app/layout.tsx
-import "labdsnov/styles.css"
+import { IBM_Plex_Sans_Thai } from "next/font/google"
+import { Toaster, TooltipProvider } from "@designil/labdsnov"
+import "@designil/labdsnov/styles.css"
+
+const heading = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["500", "600"],
+  variable: "--font-heading",
+})
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="th" className={heading.variable}>
+      <body>
+        <TooltipProvider>{children}</TooltipProvider>
+        <Toaster />
+      </body>
+    </html>
+  )
+}
 ```
 
 ```tsx
-import { Button } from "labdsnov"
+// app/login/page.tsx
+"use client"
 
-;<Button fullWidth type="submit">
-  เข้าสู่ระบบ
-</Button>
+import { Button, Field, FieldLabel, Input, toast } from "@designil/labdsnov"
+
+export default function LoginPage() {
+  return (
+    <form
+      style={{ display: "grid", gap: 16, maxWidth: 384 }}
+      onSubmit={(event) => {
+        event.preventDefault()
+        toast.success("เข้าสู่ระบบแล้ว")
+      }}
+    >
+      <Field>
+        <FieldLabel htmlFor="email">อีเมล</FieldLabel>
+        <Input id="email" type="email" autoComplete="email" required />
+      </Field>
+      <Button type="submit" fullWidth>
+        เข้าสู่ระบบ
+      </Button>
+    </form>
+  )
+}
 ```
 
-### What `styles.css` contains
+## Components
 
-- Design tokens: semantic colour and radius variables on `:root` and `.dark`, plus component tokens (`--button-primary-bg`, `--field-border`, …) that point at them. All colour pairs pass WCAG 2.2 AA in both modes.
-- Tailwind's theme variables and preflight, so components look the same with or without Tailwind in your app.
-- `@layer base` defaults: border/outline colours, `body` background and text, `font-sans` on `html`, `font-heading` on `h1`–`h6`.
-- The compiled component styles.
+Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Chart, Checkbox, Collapsible, Combobox, DatePicker, Dialog, Drawer, DropdownMenu, Empty, Field, FundCard, HoverCard, Input, InputGroup, InputOTP, Kbd, Label, NavigationMenu, Pagination, Popover, Progress, RadioGroup, ScrollArea, Select, Separator, Skeleton, Slider, Spinner, Switch, Table, Tabs, Textarea, Toaster, Toggle, ToggleGroup, Tooltip.
 
-It ships no Tailwind utility classes. Component rules sit in the `components` cascade layer, so a utility you pass through `className` from your own Tailwind build always wins.
+Everything is imported from the package root (`@designil/labdsnov`). Client components already carry `"use client"`, so they work in React Server Component apps.
 
-### App responsibilities
+## Docs
 
-- **Heading font:** set `--font-heading` on `<html>`, e.g. IBM Plex Sans Thai via `next/font` with `variable: "--font-heading"`. Body text uses a system font stack.
-- **Dark mode:** add the `dark` class to an ancestor (e.g. `next-themes` with `attribute="class"`).
-- **Toasts and tooltips:** mount `<Toaster />` and `<TooltipProvider>` once near the root if you use them.
+The docs ship with the package and are written in Thai.
+
+- **Component usage docs**: `src/components/<Name>/<Name>.md`, for example [Button](./src/components/Button/Button.md). Each covers when to use the component and when not to, its props and variants, content rules and the tokens it uses.
+- **Guides and foundations** in [`docs/`](./docs):
+  - [Getting started](./docs/GettingStarted.md): app setup, dark mode, customizing
+  - [Colors](./docs/Colors.md) and [Component tokens](./docs/ComponentTokens.md): every token, light and dark
+  - [Typography](./docs/Typography.md), [Radius](./docs/Radius.md)
+  - [Accessibility](./docs/Accessibility.md): the WCAG 2.2 AA bar and every checked contrast pair
+  - [Contributing](./docs/Contributing.md): adding a component or token
 
 ## Development
 
+This package lives in the [labdsnov monorepo](https://github.com/dxnat/labdsnov), where Storybook shows every component.
+
 ```bash
-pnpm --filter labdsnov build     # vite build (JS + dist/styles.css) then tsc (.d.ts)
-pnpm --filter labdsnov typecheck
-pnpm --filter labdsnov pack:dry  # list what would be published
-pnpm --filter labdsnov tokens:check  # WCAG AA contrast of every token pair
-pnpm --filter labdsnov tokens:docs   # regenerate the token tables in docs/
+pnpm --filter @designil/labdsnov build          # vite build (JS + dist/styles.css), then tsc (.d.ts)
+pnpm --filter @designil/labdsnov typecheck
+pnpm --filter @designil/labdsnov check:dist     # check the build output
+pnpm --filter @designil/labdsnov pack:dry       # list what would be published
+pnpm --filter @designil/labdsnov tokens:check   # WCAG AA contrast of every token pair
+pnpm --filter @designil/labdsnov tokens:docs    # regenerate the token tables in docs/
 ```
 
-Each component lives in `src/components/<Name>/` as `<Name>.tsx` + `<Name>.module.css` + `index.ts` + `<Name>.stories.tsx` + `<Name>.md`. CSS modules `@reference "../../styles/reference.css"` to use `@apply`, and take colours from component tokens. Tokens live in `src/styles/theme.css`. Public exports are listed in `src/index.ts`. See [Contributing](./docs/Contributing.md).
+## License
+
+MIT

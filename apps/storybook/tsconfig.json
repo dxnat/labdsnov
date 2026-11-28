@@ -12,7 +12,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "paths": {
-      "labdsnov": ["../../packages/ui/src/index.ts"]
+      "@designil/labdsnov": ["../../packages/ui/src/index.ts"]
     }
   },
   "include": [".storybook", "../../packages/ui/src/css-modules.d.ts"]
