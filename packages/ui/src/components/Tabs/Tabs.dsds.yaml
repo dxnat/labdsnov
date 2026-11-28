@@ -1,0 +1,239 @@
+kind: component
+id: tabs
+name: Tabs
+description: >-
+  Switches between several parts of the same subject in one area, showing one at a
+  time. Horizontal tab list 36px tall, 14px medium text. Wraps Base UI `Tabs`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [navigation, disclosure]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to split one subject into parts of equal level that the user reads one at a
+          time, e.g. a member account: ภาพรวม / ธุรกรรม / เอกสาร (overview / transactions
+          / documents).
+      - level: must-not
+        statement: >-
+          Never use for steps done in order (multi-step forms). There is no stepper
+          component yet.
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use to go to other pages where each tab has its own URL. Use links or
+          <dsds:navigation-menu>.
+        alternatives:
+          - to: navigation-menu
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use to pick a form value (e.g. an investment plan). Use
+          <dsds:radio-group> or <dsds:select>.
+        alternatives:
+          - to: radio-group
+          - to: select
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use when the user must compare two parts side by side. Show all parts on
+          the page.
+      - level: should-not
+        statement: >-
+          Don't use to switch a small display option of one data set (monthly/yearly).
+          Use <dsds:toggle-group>.
+        alternatives:
+          - to: toggle-group
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: default-value-required
+        level: must
+        statement: >-
+          Always set `defaultValue` (or `value`). The default is `0`, which doesn't match
+          string `value`s, so no tab would be open.
+        checks:
+          - href: ./Tabs.stories.tsx#Playground
+            role: test
+            note: play function checks the "ภาพรวม" tab is selected and the tabpanel has content
+        checkedBy: automated
+      - id: values-match
+        level: must
+        statement: >-
+          Each `TabsTrigger` `value` matches the `value` of its `TabsContent`. Every tab
+          has its own content.
+        checkedBy: manual
+      - id: short-labels
+        level: must
+        statement: >-
+          Tab names are 1–2 words and don't wrap. The tab list doesn't scroll or wrap, so
+          cut the number of tabs when they don't fit.
+        checkedBy: manual
+      - id: keep-mounted-forms
+        level: should
+        statement: >-
+          Tabs containing forms need `keepMounted` on `TabsContent`, or entered values are
+          lost when switching (unselected tab content is unmounted).
+        checkedBy: manual
+      - id: url-state
+        level: should
+        statement: >-
+          Tabs the user may share or go back to (e.g. transactions) keep their value in the
+          URL via `value` / `onValueChange` in a Client Component.
+        checkedBy: manual
+      - id: icons-consistent
+        level: may
+        statement: >-
+          Icons are allowed (`data-icon="inline-start"`), but on every tab or none.
+        example:
+          ref:
+            href: ./Tabs.stories.tsx#WithIcons
+            rel: demo
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: list-label
+        level: must
+        statement: >-
+          `TabsList` has an `aria-label` (e.g. "ข้อมูลบัญชี" (account information)) when
+          no heading says what the tabs are.
+        checkedBy: manual
+      - id: manual-activation
+        level: must
+        statement: >-
+          Arrows move focus and Enter/Space selects (`activateOnFocus` defaults to
+          `false`). Set `activateOnFocus` only when tab content loads fast and has no form.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+            role: WAI-ARIA APG Tabs pattern
+        checks:
+          - href: ./Tabs.stories.tsx#KeyboardNavigation
+            role: test
+        checkedBy: automated
+      - id: disabled-tab
+        level: must
+        statement: >-
+          A `disabled` tab has `aria-disabled="true"` and can't be selected by keyboard.
+        checks:
+          - href: ./Tabs.stories.tsx#DisabledTab
+            role: test
+        checkedBy: automated
+      - id: tabs-contrast
+        level: must
+        statement: >-
+          Unselected tabs 5.41:1 / 6.14:1 (`default`) and 5.97:1 / 8.43:1 (`line`); the
+          `line` underline 19.59:1 / 18.93:1 (light / dark).
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "แท็บ…" and "เส้นใต้แท็บ line"
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Tabs
+        definition: >-
+          Root. Takes `defaultValue`, `value` / `onValueChange`, `orientation`.
+      - term: TabsList
+        definition: >-
+          The tab list. Takes `variant`, `aria-label`, `activateOnFocus`, `loopFocus`
+          (default `true`).
+      - term: TabsTrigger
+        definition: >-
+          A tab button. Takes `value` (required), `disabled`.
+      - term: TabsContent
+        definition: >-
+          Tab content. Takes `value` (required), `keepMounted`.
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Tab
+        definition: >-
+          Focuses the selected tab, then moves into the content.
+      - term: Left / Right arrows (vertical - Up / Down)
+        definition: >-
+          Move focus between tabs, looping when `loopFocus`.
+      - term: Home / End
+        definition: >-
+          First / last tab.
+      - term: Enter / Space
+        definition: >-
+          Select the focused tab.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          No criteria yet for choosing `default` vs `line`, no maximum number of tabs on
+          mobile, no plan for overflowing tabs, and tab content takes focus but shows no
+          focus indicator (WCAG 2.4.7).
+
+sourceFiles:
+  - platform: react
+    file: ./Tabs.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Tabs, TabsContent, TabsList, TabsTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: listVariant
+    name: TabsList variant
+    description: >-
+      The `variant` prop of `TabsList`.
+    values:
+      - id: default
+        description: >-
+          Tabs sit in a grey pill; the selected tab is a raised background-colour pill.
+      - id: line
+        description: >-
+          No background; the selected tab is underlined (vertical: a line on the right).
+  - traitType: variant
+    kind: enum
+    id: orientation
+    description: >-
+      Direction of the tab list.
+    values:
+      - id: horizontal
+        description: >-
+          List on top (default).
+      - id: vertical
+        description: >-
+          Tabs stacked vertically to the left of the content.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      A tab that can't be selected, 50% opacity.
+
+alternatives:
+  - to: navigation-menu
+  - to: toggle-group
+  - to: accordion
+
+refs:
+  - href: ./Tabs.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Tabs.stories.tsx
+    rel: demo
+    role: CSF stories

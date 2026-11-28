@@ -1,74 +1,95 @@
 # Releasing `@designil/labdsnov`
 
-Versions are managed with [Changesets](https://changesets.dev). The stable line starts from **1.0.0**, already on npm under the `latest` dist-tag. CI never publishes. Publishing is done by hand.
+Versions are managed with [Changesets](https://changesets.dev), and **CI publishes**. `.github/workflows/release.yml` is the only workflow that can publish, through npm [Trusted Publishing](https://docs.npmjs.com/trusted-publishers): no npm token is stored in GitHub, and every version carries a provenance statement. Nobody runs `npm publish` by hand.
+
+## Two release lines
+
+| Line   | Branch    | npm dist-tag | Version         | For                                                             |
+| ------ | --------- | ------------ | --------------- | --------------------------------------------------------------- |
+| beta   | `develop` | `beta`       | `1.1.0-beta.42` | trying changes in the `labdsnovweek1` app before they're stable |
+| stable | `main`    | `latest`     | `1.1.0`         | every app (`"@designil/labdsnov": "^1.1.0"`)                    |
+
+`N` in `x.y.z-beta.N` is the CI run number. `x.y.z` is the version the pending changesets would release, so a beta always sorts before the stable release it leads to.
+
+## Flow
+
+1. **Feature PR into `develop`**, with a changeset (see below). CI runs the checks on the PR.
+2. **Merge.** `release.yml` runs the checks again and publishes `x.y.z-beta.N` under `beta`. Nothing is committed back.
+3. **Try it** in `labdsnovweek1`: `pnpm add @designil/labdsnov@beta`.
+4. **PR `develop` → `main`** when the betas are good. After it's merged, the bot opens or updates the **"chore: version packages"** PR. That PR consumes the changesets, bumps `packages/ui/package.json` and writes `packages/ui/CHANGELOG.md`.
+5. **Review the changelog** in that PR (it's what every app will read) and merge it. `release.yml` then:
+   - publishes `x.y.z` under `latest`
+   - tags `vX.Y.Z`
+   - creates the GitHub Release
+   - merges `main` back into `develop` (or opens a PR if that conflicts), so the next beta is calculated from the new stable version
+
+**Hotfix:** a PR straight into `main` with a changeset. The Version Packages PR appears, you merge it, the stable release goes out, and `main` is synced back to `develop`.
+
+The bot's PR is opened with `GITHUB_TOKEN`, so GitHub doesn't run CI on it. That's fine: `release.yml` always runs the full checks on the merge commit before it publishes.
 
 ## Add a changeset
 
-Every pull request that changes what ships in `packages/ui` adds a changeset:
+Every PR that changes what ships in `packages/ui` adds one:
 
 ```bash
 pnpm changeset
 ```
 
-Pick `@designil/labdsnov`, the bump (patch, minor or major; a renamed or removed export, prop or variant is major), and write one line on what changed. Commit the generated `.changeset/*.md` file with the change. The Storybook app is private and is never versioned.
+Pick `@designil/labdsnov`, the bump, and write one line on what changed for the people using the library. Commit the `.changeset/*.md` file with the change. The Storybook app is private and never versioned.
 
-## Beta snapshots from `develop`
+### Which bump (semver for a design system)
 
-`.github/workflows/ci.yml` runs the usual checks on pull requests and pushes to `main` and `develop`. On a push to `develop`, once those checks pass, the **Beta snapshot** job:
+| Bump      | When                                                                                                                                                             |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **major** | a removed or renamed export, component, prop, variant, size or token; a token whose meaning changes; a changed default that breaks existing screens              |
+| **minor** | a new component, variant, size, prop or token; a deprecation; a colour or spacing change that keeps the token's meaning (it must still pass `pnpm tokens:check`) |
+| **patch** | bug fixes; docs, `.md` and `.dsds.yaml` changes; internal refactors with no visible change                                                                       |
 
-1. checks out the pushed commit (without push credentials)
-2. skips the rest when `.changeset/` has no pending changesets
-3. sets `snapshot.useCalculatedVersion: true` and `snapshot.prereleaseTemplate: "{tag}.<GITHUB_RUN_NUMBER>"` in `.changeset/config.json`, only in that checkout
-4. runs `npx changeset version --snapshot beta`
-5. fails unless the version is `x.y.z-beta.N`, where `x.y.z` is the version the pending changesets would release and `N` is the run number (e.g. `1.1.0-beta.42`)
-6. builds, runs `check:dist`, packs, and uploads the `.tgz` as the artifact `labdsnov-<version>`
+**Deprecate before you remove.**
 
-None of these edits are committed: the snapshot config, the bumped `package.json`, the consumed changesets and the `CHANGELOG.md` entry exist only in the CI checkout.
+1. Mark the old prop value or component deprecated in its `<Name>.dsds.yaml` with `status: {status: deprecated, deprecationNotice: "…", replacedBy: [{to: …}]}`, and say so in its `.md`. Ship that as a **minor**.
+2. Keep it for at least one minor release.
+3. Remove it in the next **major**.
 
-## Publish a beta by hand
+## One-time setup
 
-Download the artifact from the run (Actions → the run → Artifacts), or with the GitHub CLI:
+1. **npm Trusted Publisher:** on npmjs.com, open `@designil/labdsnov` → Settings → Trusted Publisher → GitHub Actions, and enter:
+   - organization/user `dxnat`
+   - repository `labdsnov`
+   - workflow filename `release.yml`
 
-```bash
-gh run download <run-id> --repo dxnat/labdsnov --name labdsnov-1.1.0-beta.42 --dir beta
-```
+   When a beta and a stable release have gone out this way, set the package's publishing access to "Require two-factor authentication and disallow tokens".
 
-Look at what's inside before publishing:
+2. **`develop` branch:** create it from `main` and push it.
+3. **Actions permissions:** in GitHub, Settings → Actions → General → Workflow permissions, tick "Allow GitHub Actions to create and approve pull requests". The bot needs this to open the Version Packages PR.
+4. **Branch protection** for `main` and `develop`: require a pull request and the "Check components" status check.
 
-```bash
-tar -tzf beta/designil-labdsnov-1.1.0-beta.42.tgz
-```
-
-Publish it under the `beta` dist-tag. Always pass `--tag beta`: without it, npm would move `latest` to the prerelease (recent npm versions refuse to publish a prerelease without `--tag`).
-
-```bash
-npm publish beta/designil-labdsnov-1.1.0-beta.42.tgz --tag beta
-```
-
-`publishConfig.access` is `public` in the packed `package.json`, so `--access public` isn't needed.
-
-## Install a beta
+## Install
 
 ```bash
-npm install @designil/labdsnov@beta
+pnpm add @designil/labdsnov          # stable (latest)
+pnpm add @designil/labdsnov@beta     # newest beta
 ```
 
-```bash
-pnpm add @designil/labdsnov@beta
-```
-
-## Check that `latest` still points to stable
+Check the dist-tags:
 
 ```bash
 npm view @designil/labdsnov dist-tags
 ```
 
-`latest` should still be the stable version (e.g. `1.0.0`) and `beta` the one just published. If `latest` moved to a beta by mistake, point it back:
+## When something goes wrong
 
-```bash
-npm dist-tag add @designil/labdsnov@1.0.0 latest
-```
+- **`latest` points at the wrong version:** move it back. This needs an npm owner's login.
 
-## Stable releases
+  ```bash
+  npm dist-tag add @designil/labdsnov@1.0.0 latest
+  ```
 
-TODO: decide the stable flow from `main` (for example `pnpm changeset version` on a release branch, merge, then `pnpm build` and `npm publish` from `packages/ui`).
+- **A bad version went out:** don't unpublish. Release a fixed patch, then deprecate the bad one so installs warn:
+
+  ```bash
+  npm deprecate @designil/labdsnov@1.1.0 "Broken Select styles, use 1.1.1"
+  ```
+
+- **The publish step failed after the Version Packages PR merged:** re-run the failed `release.yml` job. The release script skips versions that are already on npm, so a re-run never publishes twice.
+- **A beta was skipped:** the beta job only publishes when `.changeset/` has pending changesets. Add one.

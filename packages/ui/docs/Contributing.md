@@ -11,7 +11,7 @@ pnpm install
 pnpm storybook        # http://localhost:6006
 ```
 
-ห้าม `npm publish` / `pnpm publish` จนกว่าจะถึงรอบเผยแพร่
+ห้าม `npm publish` / `pnpm publish` / `changeset publish` เอง CI เป็นคนเผยแพร่ (ดู `RELEASING.md`) PR ของฟีเจอร์เข้า `develop` ส่วน hotfix เข้า `main`
 
 ## Add a component
 
@@ -24,8 +24,9 @@ pnpm storybook        # http://localhost:6006
    | `index.ts`           | export ส่วนที่เป็น public                                                                     |
    | `<Name>.stories.tsx` | story ละสถานะ พร้อม `play` ตรวจพฤติกรรม ข้อความภาษาไทย                                       |
    | `<Name>.md`          | usage doc ภาษาไทย (ดูหัวข้อด้านล่าง)                                                           |
+   | `<Name>.dsds.yaml`   | context layer ภาษาอังกฤษตาม DSDS: กฎการใช้งานแบบมีระดับ เหตุผล และสิ่งที่ตรวจ (ดู `AGENTS.md`)      |
 
-2. **export** จาก `packages/ui/src/index.ts` (เรียงตามตัวอักษร)
+2. **export** จาก `packages/ui/src/index.ts` (เรียงตามตัวอักษร) และเพิ่ม `rel: file` ของ `<Name>.dsds.yaml` ใน `packages/ui/src/index.dsds.yaml`
 3. ถ้าคอมโพเนนต์ใช้ hook หรือ context ใส่ `"use client"` บรรทัดแรก และเพิ่มชื่อในรายการของ `AGENTS.md`
 4. **ข้อความที่ผู้ใช้เห็น** (รวม `aria-label`) เป็นภาษาไทย วันที่เป็นปี พ.ศ.
 5. **Code Connect** (ถ้ามีคอมโพเนนต์นี้ในไฟล์ Figma): เพิ่ม `packages/ui/figma/<Name>.figma.ts` ที่ map property ใน Figma ไปเป็น prop ในโค้ด ดูหัวข้อ Code Connect ใน `AGENTS.md`
@@ -55,7 +56,7 @@ pnpm storybook        # http://localhost:6006
    ```
 
 5. แก้ตาราง "Tokens used" ใน `<Name>.md` ของคอมโพเนนต์ที่ใช้ token นั้น
-6. ค่าสีมาจากแอป DSADV (`src/app/globals.css`) TODO: ยังไม่ได้ตัดสินใจว่าไฟล์ไหนเป็นต้นฉบับ แจ้งทีมแอปเมื่อเปลี่ยนค่า
+6. ค่าสีมาจากแอป `labdsnovweek1` (`src/app/globals.css`) TODO: ยังไม่ได้ตัดสินใจว่าไฟล์ไหนเป็นต้นฉบับ แจ้งทีมแอปเมื่อเปลี่ยนค่า
 
 ## Write the usage doc
 
@@ -70,7 +71,7 @@ pnpm storybook        # http://localhost:6006
 
 - เขียนให้นักออกแบบและ AI agent อ่าน ไม่ใส่รายละเอียดการ implement (export, data attribute, class)
 - สิ่งที่ยังไม่แน่ใจหรือยังไม่ได้ตัดสินใจ เขียนเป็น `TODO:` ห้ามเดา
-- แก้ prop, variant, token หรือพฤติกรรม ต้องแก้ `.md` ใน change เดียวกัน
+- แก้ prop, variant, token หรือพฤติกรรม ต้องแก้ `.md` และ `.dsds.yaml` ใน change เดียวกัน
 - story file import doc ด้วย `import guidelines from "./<Name>.md?raw"` แล้วส่งผ่าน `usageDoc()` เข้า `parameters.docs.description.component` เพื่อแสดงในหน้า Docs
 
 ## Write stories
@@ -88,13 +89,15 @@ pnpm format          # จัดรูปแบบโค้ดก่อน CI �
 pnpm typecheck
 pnpm lint
 pnpm tokens:check
+pnpm dsds:check      # ตรวจ .dsds.yaml กับ schema และโค้ด
 pnpm build
 pnpm check:dist      # ตรวจ dist หลัง build
 pnpm changeset       # เพิ่ม changeset ถ้า change นี้กระทบสิ่งที่ publish ใน packages/ui
 ```
 
 - คำสั่งชุดนี้คือสิ่งที่ GitHub Actions (`.github/workflows/ci.yml`) รันกับทุก pull request ที่เข้า `main` หรือ `develop` ถ้าไม่ผ่านจะ merge ไม่ได้ (เมื่อตั้ง branch protection แล้ว)
-- push เข้า `develop` ที่มี changeset ค้างอยู่ CI จะสร้าง beta snapshot (`x.y.z-beta.N`) เป็นไฟล์ `.tgz` ให้ดาวน์โหลด แต่ไม่ publish ขั้นตอน publish ดูที่ `RELEASING.md`
+- merge เข้า `develop` ที่มี changeset ค้างอยู่ CI จะ publish เวอร์ชัน beta (`x.y.z-beta.N`, ติดตั้งด้วย `@beta`) ให้เอง
+- merge เข้า `main` แล้ว bot จะเปิด PR "chore: version packages" พอ merge PR นั้น CI จะ publish เวอร์ชัน stable (`latest`) ขั้นตอนทั้งหมดอยู่ใน `RELEASING.md`
 
 - เปิด Storybook ดูทุก story ที่แก้ ทั้งโหมดสว่างและมืด และดูว่า `play` ผ่านในแผง Interactions
 - hover และสถานะ `:active` บังคับใน story ไม่ได้ ตรวจด้วยมือ

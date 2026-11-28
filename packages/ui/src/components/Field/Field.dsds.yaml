@@ -1,0 +1,285 @@
+kind: component
+id: field
+name: Field
+description: >-
+  Lays out one form field's label, control, help text and error message the same way
+  across the system. Includes FieldSet for groups of options and choice cards.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, layout]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: must
+        statement: >-
+          Every form control (<dsds:input>, <dsds:textarea>, <dsds:select>, <dsds:checkbox>,
+          <dsds:radio-group>, <dsds:switch>) sits in a `Field`, so forms share spacing,
+          labels and error messages.
+        checkedBy: manual
+      - level: should
+        statement: >-
+          Groups of options (several checkboxes, a radio group) use `FieldSet` +
+          `FieldLegend` as the group's name.
+        example:
+          ref:
+            href: ./Field.stories.tsx#RadioSet
+            rel: demo
+      - level: should
+        statement: >-
+          Options with long descriptions (e.g. investment plans) become selectable cards:
+          `FieldLabel` wraps a whole `Field`. Use this instead of a clickable Card.
+        example:
+          ref:
+            href: ./Field.stories.tsx#ChoiceCards
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't use `FieldError` for an error about the whole form. Use an <dsds:alert>
+          above the form.
+        alternatives:
+          - to: alert
+        checkedBy: manual
+      - level: may
+        statement: >-
+          A standalone label with no help text, outside a form, can use <dsds:label>.
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: describedby-manual
+        level: must
+        statement: >-
+          Field doesn't wire up text for you. Give `FieldDescription` and `FieldError` an
+          `id`, and list both in the control's `aria-describedby`
+          (`"email-desc email-error"`).
+        checks:
+          - href: ./Field.stories.tsx#Playground
+            role: test
+            note: play function checks the control's toHaveAccessibleDescription
+          - href: ./Field.stories.tsx#Invalid
+            role: test
+        checkedBy: automated
+      - id: invalid-two-places
+        level: must
+        statement: >-
+          The error state goes in two places: `data-invalid` on `Field` (label and text turn
+          red) and `aria-invalid` on the control (red border). Setting only one gives only
+          half the effect.
+        refines:
+          - to: shared-a11y#invalid-has-message
+        checkedBy: manual
+      - id: disabled-two-places
+        level: must
+        statement: >-
+          To disable, set `data-disabled="true"` on `Field` (label dims to 50%) and
+          `disabled` on the control.
+        checkedBy: manual
+      - id: required-two-places
+        level: must
+        statement: >-
+          `FieldLabel required` only shows a red asterisk. Set `required` on the control
+          itself too.
+        checkedBy: manual
+      - id: error-says-fix
+        level: must
+        statement: >-
+          `FieldError` text says how to fix it ("เลขประจำตัวผู้เสียภาษีต้องมี 9 หลัก",
+          the TFN must have 9 digits), not just "ไม่ถูกต้อง" (invalid).
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html
+            role: WCAG 2.2 SC 3.3.3 (AA)
+        checkedBy: manual
+      - id: orientation-by-control
+        level: must
+        statement: >-
+          `vertical` (label on top) for Input, Textarea, Select. `horizontal` (control before
+          the label) for Checkbox, Switch, RadioGroupItem. `responsive` for settings forms
+          with the label left and control right once the `FieldGroup` is 448px or wider.
+        example:
+          ref:
+            href: ./Field.stories.tsx#Horizontal
+            rel: demo
+        checkedBy: manual
+      - id: error-always-mounted
+        level: should
+        statement: >-
+          Keep `FieldError` mounted. It renders nothing without a message and announces
+          (`role="alert"`) as soon as one appears, so don't write `{error && …}` yourself.
+        checkedBy: manual
+      - id: errors-prop
+        level: should
+        statement: >-
+          Pass form-library errors as `errors={[{ message }]}`. Duplicate messages show once;
+          several show as a list.
+        checks:
+          - href: ./Field.stories.tsx#ErrorList
+            role: test
+        checkedBy: automated
+      - id: field-group-spacing
+        level: should
+        statement: >-
+          Stack fields with `FieldGroup` (28px apart), not your own `gap`.
+        example:
+          ref:
+            href: ./Field.stories.tsx#Form
+            rel: demo
+        checkedBy: manual
+      - id: description-before-typing
+        level: should
+        statement: >-
+          Anything the user must know before typing (format, limits) goes in
+          `FieldDescription`, not the placeholder, which disappears once they start typing.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: fieldset-legend
+        level: must
+        statement: >-
+          A radio or checkbox group needs a `FieldLegend` inside a `FieldSet` as its name
+          (use `variant="label"` to make it look like a field label).
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
+            role: WCAG 2.2 SC 1.3.1 (A)
+        checks:
+          - href: ./Field.stories.tsx#RadioSet
+            role: test
+        checkedBy: automated
+      - id: error-announced
+        level: must
+        statement: >-
+          `FieldError` has `role="alert"`, so a new error message is read out immediately.
+        checks:
+          - href: ./Field.stories.tsx#Invalid
+            role: test
+            note: play function checks role alert and the text "ต้องมี 9 หลัก"
+        checkedBy: automated
+      - refs:
+          - to: shared-a11y#invalid-keeps-focus
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: FieldGroup
+        definition: >-
+          Stacks several fields 28px apart.
+      - term: Field
+        definition: >-
+          One field. Takes `orientation`, `data-invalid`, `data-disabled`.
+      - term: FieldLabel / FieldTitle
+        definition: >-
+          The label (`required` shows an asterisk) / the title of a choice card.
+      - term: FieldContent
+        definition: >-
+          Wraps the label and description when they sit beside a Checkbox or Switch.
+      - term: FieldDescription
+        definition: >-
+          Help text.
+      - term: FieldError
+        definition: >-
+          Error message, `role="alert"`. Takes `errors`.
+      - term: FieldSeparator
+        definition: >-
+          A divider, optionally with centred text such as "หรือ" (or).
+      - term: FieldSet + FieldLegend
+        definition: >-
+          A group of related fields with a group name.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet decided whether to switch to Base UI's Field, which wires
+          `aria-describedby` automatically, or whether `data-invalid` should turn the whole
+          field red (label, help text) as shadcn does, or only the error message.
+
+sourceFiles:
+  - platform: react
+    file: ./Field.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: orientation
+    description: >-
+      Where the label sits relative to the control.
+    values:
+      - id: vertical
+        description: >-
+          Label on top, control full width (default).
+      - id: horizontal
+        description: >-
+          Control beside the label, for Checkbox, Switch, RadioGroupItem.
+      - id: responsive
+        description: >-
+          Vertical on narrow screens, horizontal once the FieldGroup is 448px or wider.
+  - traitType: variant
+    kind: enum
+    id: legendVariant
+    name: FieldLegend variant
+    description: >-
+      The `variant` prop of `FieldLegend`.
+    values:
+      - id: legend
+        description: >-
+          16px group heading (default).
+      - id: label
+        description: >-
+          14px, looks like a field label.
+  - traitType: state
+    kind: boolean
+    id: data-invalid
+    name: Invalid
+    description: >-
+      Label, help text and error message turn red.
+  - traitType: state
+    kind: boolean
+    id: data-disabled
+    name: Disabled
+    description: >-
+      The label dims to 50%.
+
+uses:
+  - to: label
+alternatives:
+  - to: label
+  - to: alert
+
+refs:
+  - href: ./Field.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Field.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=12-109
+    rel: design
+    role: Field in Figma
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=12-120
+    rel: design
+    role: Choice Field in Figma
+  - href: ../../../figma/Field.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "12:109"
+    choiceFieldNodeId: "12:120"

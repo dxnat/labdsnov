@@ -1,0 +1,199 @@
+kind: component
+id: card
+name: Card
+description: >-
+  A raised area that groups content about one subject, e.g. a balance summary or the
+  beneficiaries, with its own header, content and buttons.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [layout]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to summarise one subject on a dashboard, e.g. balance, investment plan,
+          beneficiaries.
+      - level: should
+        statement: >-
+          Use for a group of content with its own heading, content and buttons.
+      - level: must-not
+        statement: >-
+          Don't use Card for investment options. Use <dsds:fund-card>.
+        alternatives:
+          - to: fund-card
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't build a selectable card from Card + onClick. Use the choice cards of
+          <dsds:field> (story `ChoiceCards`), which are real radios/checkboxes.
+        alternatives:
+          - to: field
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use a card just for spacing when the content isn't one group, and don't nest
+          cards in cards: the page gets heavy.
+      - level: should-not
+        statement: >-
+          Don't use as a notice. Use <dsds:alert>.
+        alternatives:
+          - to: alert
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: one-primary-in-footer
+        level: must
+        statement: >-
+          `CardFooter` has at most one primary (`default`) button, placed rightmost.
+          Secondary buttons use `outline`, to its left.
+        refines:
+          - to: button#one-primary
+        checkedBy: manual
+      - id: card-action-content
+        level: should
+        statement: >-
+          `CardAction` (top right of the header) holds only a status <dsds:badge> or an icon
+          button that opens a menu (`Button size="icon-sm" variant="ghost"` + `aria-label`).
+        example:
+          ref:
+            href: ./Card.stories.tsx#WithMenuButton
+            rel: demo
+        uses:
+          - to: badge
+          - to: dropdown-menu
+        checkedBy: manual
+      - id: size-sm-dense
+        level: should
+        statement: >-
+          Use `size="sm"` (16px padding) in card grids or sidebars, and `default` (24px) for
+          the page's main card.
+        checkedBy: manual
+      - id: separators-by-class
+        level: should
+        statement: >-
+          For a divider under the header or above the footer, put `className="border-b"` on
+          `CardHeader` or `"border-t"` on `CardFooter`; spacing adjusts itself. Don't add a
+          <dsds:separator>.
+        checkedBy: manual
+      - id: media-first-child
+        level: may
+        statement: >-
+          An image as the card's first child sits flush to the top edge and follows the
+          card's corner radius.
+      - id: money-tabular
+        level: should
+        statement: >-
+          Money in a card uses `tabular-nums` with "AU$" in front, e.g. "AU$84,215.37". The
+          caption under the number uses `text-muted-foreground`.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: title-not-heading
+        level: must
+        statement: >-
+          `CardTitle` is a `<div>`, not a page heading. If the card is a main section that
+          belongs in the heading outline, add `role="heading"` and `aria-level` yourself, or
+          put an `h2` outside the card.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
+            role: WCAG 2.2 SC 1.3.1 (A)
+        checkedBy: manual
+      - id: card-text-contrast
+        level: must
+        statement: >-
+          Text on a card passes 19.59:1 light / 16.38:1 dark, muted captions 5.97:1 / 7.30:1,
+          and field borders in a card 3.93:1 / 3.50:1 (close to the 3:1 bar in dark mode).
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "… ใน Card"
+        checkedBy: automated
+      - id: icon-action-label
+        level: must
+        statement: >-
+          An icon button in `CardAction` has an `aria-label` saying whose menu it is, e.g.
+          "ตัวเลือกบัญชี" (account options).
+        refines:
+          - to: shared-a11y#icon-only-label
+        checkedBy: assisted
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Card
+        definition: >-
+          The frame; takes `size`
+      - term: CardHeader
+        definition: >-
+          Header holding Title, Description and Action
+      - term: CardTitle
+        definition: >-
+          Title, 16px medium (`--font-heading`), a `<div>`
+      - term: CardDescription
+        definition: >-
+          Muted caption, e.g. "ณ วันที่ 13 พ.ย. 2569" (as at 13 Nov 2569)
+      - term: CardAction
+        definition: >-
+          Top right of the header
+      - term: CardContent
+        definition: >-
+          Content
+      - term: CardFooter
+        definition: >-
+          Buttons at the bottom
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet decided whether `CardTitle` should let you choose a heading level (`h2`,
+          `h3`).
+
+sourceFiles:
+  - platform: react
+    file: ./Card.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: size
+    description: >-
+      Inner padding and gap between parts
+    values:
+      - id: default
+        description: >-
+          24px, the page's main card
+      - id: sm
+        description: >-
+          16px, card grids or sidebars
+
+alternatives:
+  - to: fund-card
+  - to: alert
+
+refs:
+  - href: ./Card.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Card.stories.tsx
+    rel: demo
+    role: CSF stories

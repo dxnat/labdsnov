@@ -1,0 +1,207 @@
+kind: component
+id: drawer
+name: Drawer
+description: >-
+  A panel that slides in from a screen edge (usually the bottom) and can be swiped
+  closed. Suited to mobile. Sits 8px from the screen edge with a 26px corner radius.
+  Wraps Base UI's `Drawer`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [overlay]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for short tasks on mobile, such as a short form, a choice or filters.
+      - level: should
+        statement: >-
+          Use `swipeDirection="right"` for a side panel, such as table filters.
+        example:
+          ref:
+            href: ./Drawer.stories.tsx#FromRight
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't use it to confirm an irreversible action: it's too easy to swipe away.
+          Use <dsds:alert-dialog>.
+        alternatives:
+          - to: alert-dialog
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it on wide screens where a centred box fits better. Use <dsds:dialog>.
+        alternatives:
+          - to: dialog
+      - level: should-not
+        statement: >-
+          Don't use it as a command menu. Use <dsds:dropdown-menu>.
+        alternatives:
+          - to: dropdown-menu
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: title-required
+        level: must
+        statement: >-
+          Always include `DrawerTitle`: it's the panel's name for screen readers. Add a
+          `DrawerDescription` that states the outcome or condition, e.g.
+          "เงินจะเข้าบัญชีภายใน 3 วันทำการ" (funds arrive within 3 business days).
+        checks:
+          - href: ./Drawer.stories.tsx#OpenAndClose
+            role: test
+            note: play function checks toHaveAccessibleDescription
+        checkedBy: automated
+      - id: footer-primary-first
+        level: must
+        statement: >-
+          `DrawerFooter` stacks buttons downward. The primary button goes on top, nearest
+          the thumb ("ยืนยัน", confirm), followed by
+          `DrawerClose render={<Button variant="outline" />}` ("ยกเลิก", cancel). This is
+          the reverse of Dialog, where cancel comes first.
+        checkedBy: manual
+      - id: swipe-handle-bottom
+        level: should
+        statement: >-
+          Bottom panels set `showSwipeHandle` so it's clear they can be swiped closed.
+          Side panels don't need one.
+        checkedBy: manual
+      - id: short-content
+        level: should
+        statement: >-
+          Keep content within the maximum height (screen height minus 96px). Move anything
+          longer to its own page.
+        checkedBy: manual
+      - id: trigger-render
+        level: must
+        statement: >-
+          Write the opening button as `<DrawerTrigger render={<Button variant="outline" />}>`.
+        refs:
+          - to: shared-composition#render-prop
+            rel: relates-to
+        checkedBy: assisted
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: not-swipe-only
+        level: must
+        statement: >-
+          It must close without swiping: include a `DrawerClose` button in the footer, and
+          Escape closes it.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+            role: WCAG 2.2 SC 2.5.7 (AA)
+        checks:
+          - href: ./Drawer.stories.tsx#OpenAndClose
+            role: test
+            note: play function closes with the "ยกเลิก" button, then checks aria-expanded="false"
+        checkedBy: automated
+      - id: modal-focus
+        level: must
+        statement: >-
+          `modal` (default `true`) adds a dark backdrop, traps focus in the panel and
+          blocks the page behind. Don't set `modal={false}` on a panel that holds a form.
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Drawer
+        definition: >-
+          Root. Takes `swipeDirection`, `showSwipeHandle`, `open` / `onOpenChange`, `modal`,
+          `snapPoints`.
+      - term: DrawerTrigger
+        definition: >-
+          The opening button.
+      - term: DrawerContent
+        definition: >-
+          The panel. From the bottom/top it's full width and as tall as its content; from
+          a side it's 75% wide on mobile and 384px from 640px screens.
+      - term: DrawerHeader
+        definition: >-
+          Title + Description. Centred on mobile, left-aligned from 768px screens.
+      - term: DrawerFooter
+        definition: >-
+          Buttons, stacked downward.
+      - term: DrawerClose
+        definition: >-
+          Close button (`render={<Button />}`).
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet decided whether to switch automatically between Dialog (wide screens) and
+          Drawer (mobile). There's no `snapPoints` example yet.
+
+sourceFiles:
+  - platform: react
+    file: ./Drawer.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: swipeDirection
+    description: >-
+      The direction to swipe to close, and the edge the panel slides in from.
+    values:
+      - id: down
+        description: >-
+          From the bottom (default).
+      - id: up
+        description: >-
+          From the top.
+      - id: left
+        description: >-
+          From the left.
+      - id: right
+        description: >-
+          From the right, e.g. table filters.
+  - traitType: variant
+    kind: boolean
+    id: showSwipeHandle
+    description: >-
+      A grab bar for swiping.
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      The panel is open.
+
+combos:
+  - subject: showSwipeHandle
+    level: should-not
+    items: [swipeDirection.left, swipeDirection.right]
+    note: >-
+      The grab bar is designed for bottom/top panels.
+
+uses:
+  - to: button
+alternatives:
+  - to: dialog
+  - to: alert-dialog
+
+refs:
+  - href: ./Drawer.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Drawer.stories.tsx
+    rel: demo
+    role: CSF stories

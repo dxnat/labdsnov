@@ -1,0 +1,224 @@
+kind: component
+id: toggle
+name: Toggle
+description: >-
+  A button that stays pressed, showing whether one option is on or off, such as
+  showing one series on a chart. Wraps Base UI's `Toggle` and exposes
+  `aria-pressed`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [action, selection]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to turn a display option on or off with an immediate visible
+          effect, such as a chart series or a filter.
+      - level: may
+        statement: >-
+          Use for formatting buttons such as bold.
+      - level: must-not
+        statement: >-
+          Don't use for a setting that is saved permanently (such as turning on
+          notifications). Use <dsds:switch>.
+        alternatives:
+          - to: switch
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use for confirming something in a form before submitting. Use
+          <dsds:checkbox>.
+        alternatives:
+          - to: checkbox
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use for a one-off action. Use <dsds:button>.
+        alternatives:
+          - to: button
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't place several Toggles side by side to pick one of several options.
+          Use <dsds:toggle-group>.
+        alternatives:
+          - to: toggle-group
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: label-names-thing
+        level: must
+        statement: >-
+          The label names what is turned on or off ("แสดงเงินสมทบจากนายจ้าง",
+          "show employer contributions"), never the state ("เปิดอยู่", "on"). The
+          pressed look and `aria-pressed` show the state, and the label doesn't
+          change.
+        checkedBy: manual
+      - id: immediate-effect
+        level: should
+        statement: >-
+          Apply the change in `onPressedChange` straight away. A Toggle that only
+          takes effect after a later "save" belongs in a form as a Checkbox.
+        checks:
+          - href: ./Toggle.stories.tsx#Pressing
+            role: test
+            note: play function checks aria-pressed flips and onPressedChange is called
+        checkedBy: automated
+      - id: outline-standalone
+        level: should
+        statement: >-
+          Use `variant="outline"` for a Toggle standing on its own on the page,
+          so it reads as a control before it's pressed. `default` (no border until
+          pressed) suits toolbars.
+        example:
+          ref:
+            href: ./Toggle.stories.tsx#Variants
+            rel: demo
+        checkedBy: manual
+      - id: size-matches-row
+        level: should
+        statement: >-
+          Match `size` to the buttons beside it: `sm` 32px, `default` 36px, `lg`
+          40px.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: icon-only-label
+        level: must
+        statement: >-
+          An icon-only Toggle has a Thai `aria-label` naming the option, such as
+          "ตัวหนา" (bold).
+        refines:
+          - to: shared-a11y#icon-only-label
+        checks:
+          - href: ./Toggle.stories.tsx#IconOnly
+            role: test
+        checkedBy: automated
+      - id: keyboard-toggle
+        level: must
+        statement: >-
+          Tab reaches the Toggle and Space or Enter flips `aria-pressed`.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/button/
+            role: WAI-ARIA APG Button pattern (toggle button)
+        checks:
+          - href: ./Toggle.stories.tsx#Keyboard
+            role: test
+        checkedBy: automated
+      - id: toggle-contrast
+        level: must
+        statement: >-
+          Unpressed text is 5.97:1 light / 8.43:1 dark, hover text 17.76:1 /
+          13.79:1, pressed text 17.76:1 / 13.79:1, and the pressed edge 3.93:1 /
+          4.05:1. The pressed state relies on that edge, so don't remove it with
+          `className`.
+        refines:
+          - to: shared-a11y#non-text-contrast
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "Toggle …"
+        checkedBy: automated
+      - refs:
+          - to: shared-a11y#focus-ring
+            rel: same-as
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#disabled-check-by-attribute
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    title: States
+    context: labdsnov.states
+    items:
+      - term: Not pressed
+        definition: >-
+          Secondary text colour.
+      - term: Hover
+        definition: >-
+          Faint background, darker text. Check by hand (can't be forced in a story).
+      - term: Pressed
+        definition: >-
+          Faint background, dark edge (3:1), dark text, `aria-pressed="true"`.
+      - term: Keyboard focus
+        definition: >-
+          Solid `--focus-ring` ring.
+      - term: Disabled
+        definition: >-
+          Dimmed to 50%.
+
+sourceFiles:
+  - platform: react
+    file: ./Toggle.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Toggle, toggleVariants } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: variant
+    description: >-
+      How the Toggle looks before and after it's pressed.
+    values:
+      - id: default
+        description: >-
+          No border until pressed. For toolbars.
+      - id: outline
+        description: >-
+          A faint border at all times. For a Toggle on its own.
+  - traitType: variant
+    kind: enum
+    id: size
+    description: >-
+      Height and padding.
+    values:
+      - id: default
+        description: >-
+          36px.
+      - id: sm
+        description: >-
+          32px.
+      - id: lg
+        description: >-
+          40px.
+  - traitType: state
+    kind: boolean
+    id: pressed
+    description: >-
+      On (`pressed` / `defaultPressed`), shown with `aria-pressed="true"`.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled, dimmed to 50%.
+
+alternatives:
+  - to: switch
+  - to: toggle-group
+  - to: checkbox
+
+refs:
+  - href: ./Toggle.md
+    rel: relates-to
+    role: usage doc (Thai)
+  - href: ./Toggle.stories.tsx
+    rel: demo
+    role: CSF stories

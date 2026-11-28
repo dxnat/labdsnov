@@ -1,0 +1,167 @@
+kind: component
+id: textarea
+name: Textarea
+description: >-
+  A multi-line text field that grows with what the user types (at least 64px
+  tall). Looks like the `filled` Input.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for text that may run past one line, such as a message to staff or
+          the reason for a withdrawal.
+      - level: must-not
+        statement: >-
+          Don't use for short single-line data (name, email, numbers). Use
+          <dsds:input>.
+        alternatives:
+          - to: input
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't promise formatting (bold, lists). There is no rich text editor yet.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: labelled
+        level: must
+        statement: >-
+          Bind it to a <dsds:label> with `id` / `htmlFor`. The placeholder is an
+          example of what to write ("พิมพ์ข้อความถึงเจ้าหน้าที่", "type a message
+          to staff"), not the label.
+        uses:
+          - to: label
+        checkedBy: manual
+      - id: min-length-message
+        level: must
+        statement: >-
+          If there is a minimum length, say so in `FieldDescription` before the
+          user types, and make the error message give the number
+          ("กรุณาระบุเหตุผลอย่างน้อย 20 ตัวอักษร", "give a reason of at least 20
+          characters").
+        uses:
+          - to: field
+        checkedBy: manual
+      - id: counter-with-group
+        level: should
+        statement: >-
+          For a character counter with `maxLength`, use `InputGroupTextarea` with
+          `InputGroupAddon align="block-end"` from <dsds:input-group>. Textarea has
+          no built-in counter.
+        alternatives:
+          - to: input-group
+        example:
+          ref:
+            href: ../InputGroup/InputGroup.stories.tsx#TextareaWithFooter
+            rel: demo
+        checkedBy: manual
+      - id: auto-grow
+        level: may
+        statement: >-
+          The field grows with its text in browsers that support it. How `rows`
+          interacts with that growth hasn't been checked.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: invalid-described
+        level: must
+        statement: >-
+          A wrong value sets `aria-invalid` and `aria-describedby` pointing at the
+          error message.
+        refines:
+          - to: shared-a11y#invalid-has-message
+        checks:
+          - href: ./Textarea.stories.tsx#Invalid
+            role: test
+            note: play function checks toBeInvalid and toHaveAccessibleDescription
+        checkedBy: automated
+      - id: field-contrast
+        level: must
+        statement: >-
+          It shares the field tokens with Input. The edge (`--field-border`) is
+          3.93:1 light / 4.05:1 dark on the page background, and the placeholder
+          5.40:1 / 7.17:1.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS for field edges and placeholder
+        checkedBy: automated
+      - refs:
+          - to: shared-a11y#invalid-keeps-focus
+            rel: same-as
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#fire-change-for-typing
+            rel: same-as
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          No rich text editor yet, no built-in character counter, and the effect
+          of `rows` alongside auto-grow hasn't been checked.
+
+sourceFiles:
+  - platform: react
+    file: ./Textarea.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Textarea } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled, dimmed to 50%.
+  - traitType: state
+    kind: boolean
+    id: aria-invalid
+    name: Invalid
+    description: >-
+      The value is wrong. Red edge and faint red ring.
+
+uses:
+  - to: label
+alternatives:
+  - to: input
+  - to: input-group
+
+refs:
+  - href: ./Textarea.md
+    rel: relates-to
+    role: usage doc (Thai)
+  - href: ./Textarea.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=10-63
+    rel: design
+    role: Textarea in Figma
+  - href: ../../../figma/Textarea.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "10:63"

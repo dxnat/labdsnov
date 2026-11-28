@@ -1,0 +1,141 @@
+kind: component
+id: label
+name: Label
+description: >-
+  The name of a form field: says what to enter, and whether it's required (red
+  asterisk). 14px, medium weight, rendered as a `<label>`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: must
+        statement: >-
+          Every <dsds:input> has a Label tied to it (or a `FieldLabel` inside <dsds:field>).
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use it as a section or page heading; use `h2`/`h3`.
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use it for help text or error messages under a field; use
+          `FieldDescription` / `FieldError` in <dsds:field>.
+        alternatives:
+          - to: field
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use a Label with no field to point at. Without `htmlFor` it does nothing; use
+          plain text.
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: htmlfor-matches-id
+        level: must
+        statement: >-
+          `htmlFor` always matches the field's `id`. Clicking the label focuses the field,
+          and screen readers read the label as the field's name.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
+            role: WCAG 2.2 SC 1.3.1 (A)
+        checks:
+          - href: ./Label.stories.tsx#WithInput
+            role: test
+            note: play function clicks the "อีเมล" (email) label, then checks the field has focus and that name
+        checkedBy: automated
+      - id: required-both
+        level: must
+        statement: >-
+          `required` on Label only draws the red asterisk. Put `required` on the field too.
+        refines:
+          - to: field#required-two-places
+        checks:
+          - href: ./Label.stories.tsx#Required
+            role: test
+            note: play function checks for "*" in ::after
+        checkedBy: assisted
+      - id: above-8px
+        level: should
+        statement: >-
+          Place the label above the field, 8px apart (`grid gap-2`), with short text such as
+          "อีเมล" (email) or "ชื่อ-นามสกุล" (full name).
+        checkedBy: manual
+      - id: disabled-structure
+        level: should
+        statement: >-
+          The label dims to 50% when its field is disabled only in two structures: the field
+          has class `peer` and comes before the label (`.peer:disabled ~ label`), or the
+          label sits in an element with class `group` and `data-disabled="true"`. A label
+          placed above the field in the usual way does not dim on its own.
+        example:
+          ref:
+            href: ./Label.stories.tsx#DisabledGroup
+            rel: demo
+        checks:
+          - href: ./Label.stories.tsx#DisabledPeer
+            role: test
+          - href: ./Label.stories.tsx#DisabledGroup
+            role: test
+        checkedBy: automated
+      - id: no-colon
+        level: should-not
+        statement: >-
+          Don't end a label with ":" (every story writes "อีเมล", not "อีเมล:").
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet checked whether screen readers read out the `required` asterisk.
+
+sourceFiles:
+  - platform: react
+    file: ./Label.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Label } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: boolean
+    id: required
+    description: >-
+      A red asterisk after the text (visual only).
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Dimmed to 50% when its field is disabled (through `peer` or `group`).
+
+alternatives:
+  - to: field
+
+refs:
+  - href: ./Label.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Label.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=10-142
+    rel: design
+    role: Label in Figma
+  - href: ../../../figma/Label.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "10:142"

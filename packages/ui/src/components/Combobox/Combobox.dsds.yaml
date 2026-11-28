@@ -1,0 +1,241 @@
+kind: component
+id: combobox
+name: Combobox
+description: >-
+  A field where users type to filter a long list, then pick a value (or several, as
+  chips). Looks like InputGroup. Wraps Base UI's `Combobox`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, selection]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to pick one value from a very long list whose names users already know, e.g.
+          country, bank.
+      - level: should
+        statement: >-
+          Use `multiple` with chips when several values can be picked, e.g. countries worked
+          in.
+      - level: should-not
+        statement: >-
+          Don't use for short lists (under about 15 options). Use <dsds:select>.
+        alternatives:
+          - to: select
+      - level: should-not
+        statement: >-
+          Don't use for 2–5 options that should all be visible. Use <dsds:radio-group>.
+        alternatives:
+          - to: radio-group
+      - level: must-not
+        statement: >-
+          Don't use for free text that doesn't have to match the list. Use <dsds:input>.
+        alternatives:
+          - to: input
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: items-and-render-fn
+        level: must
+        statement: >-
+          Pass the whole list as `items` on `Combobox` and give `ComboboxList` a function
+          `(item) => <ComboboxItem key value>`. The component filters for you: never
+          `.filter()` the list yourself and map it into children.
+        checks:
+          - href: ./Combobox.stories.tsx#FilterAndChoose
+            role: test
+            note: play function types "สห" and expects 2 options left
+        checkedBy: automated
+      - id: always-empty
+        level: must
+        statement: >-
+          Always include `ComboboxEmpty` saying nothing was found, e.g. "ไม่พบประเทศที่ค้นหา"
+          (no matching country). Otherwise an empty list has no explanation.
+        checks:
+          - href: ./Combobox.stories.tsx#NoMatch
+            role: test
+        checkedBy: automated
+      - id: object-items-label
+        level: must
+        statement: >-
+          Object items need `itemToStringLabel` on `Combobox` to say which text is searched
+          and shown in the field; otherwise the field shows "[object Object]".
+        checkedBy: manual
+      - id: chips-anchor
+        level: must
+        statement: >-
+          Multiple mode uses `ComboboxChips` + `ComboboxValue` + `ComboboxChip` +
+          `ComboboxChipsInput` instead of `ComboboxInput`, and passes the `anchor` from
+          `useComboboxAnchor()` both to `ComboboxChips` (`ref`) and to `ComboboxContent`;
+          otherwise the list is positioned in the wrong place.
+        example:
+          ref:
+            href: ./Combobox.stories.tsx#MultipleChips
+            rel: demo
+        checkedBy: manual
+      - id: full-width-in-form
+        level: should
+        statement: >-
+          The field is as wide as its content. In forms add `className="w-full"` to match
+          other fields.
+        checkedBy: manual
+      - id: placeholder-hint
+        level: should
+        statement: >-
+          `placeholder` explains how to use it ("พิมพ์เพื่อค้นหา", type to search;
+          "เพิ่มประเทศ", add a country). It isn't the field's label; that's the <dsds:label>.
+        checkedBy: manual
+      - id: clear-or-trigger
+        level: may
+        statement: >-
+          `showClear` shows an "×" clear button (hiding the chevron while a value is set).
+          Suits optional fields.
+      - id: no-userevent-type
+        level: must-not
+        statement: >-
+          In play functions don't test filtering with `userEvent.type`. Use
+          `fireEvent.change`.
+        refs:
+          - to: shared-testing#fire-change-for-typing
+            rel: relates-to
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: input-label
+        level: must
+        statement: >-
+          `ComboboxInput` (or `ComboboxChipsInput`) has an `id` bound to a <dsds:label>
+          `htmlFor`. The placeholder isn't the field's name.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+            role: WCAG 2.2 SC 3.3.2 (A)
+        checkedBy: manual
+      - id: chip-remove-label
+        level: must
+        statement: >-
+          The "×" on each chip is already named "นำออก" (remove). In multiple mode don't hide
+          it with `showRemove={false}` unless there's another keyboard way to remove values.
+        checks:
+          - href: ./Combobox.stories.tsx#MultipleChips
+            role: test
+            note: play function presses "นำออก" and the chip disappears
+        checkedBy: automated
+      - refs:
+          - to: shared-a11y#focus-ring
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Combobox
+        definition: >-
+          Root; takes `items`, `value` / `onValueChange`, `defaultValue`, `multiple`,
+          `itemToStringLabel`
+      - term: ComboboxInput
+        definition: >-
+          The text field; takes `showTrigger` (default `true`), `showClear`, `disabled`
+      - term: ComboboxContent
+        definition: >-
+          The list popup (portalled); takes `anchor`
+      - term: ComboboxList / ComboboxItem
+        definition: >-
+          The options; the selected one has a tick on the right, `disabled` can't be picked
+      - term: ComboboxEmpty
+        definition: >-
+          Message shown when nothing matches
+      - term: ComboboxGroup / ComboboxLabel / ComboboxSeparator
+        definition: >-
+          Group the options
+      - term: ComboboxChips / ComboboxChip / ComboboxChipsInput
+        definition: >-
+          Multiple mode; each chip has a "นำออก" (remove) button
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Typing
+        definition: >-
+          Filters the list
+      - term: Up / Down arrow
+        definition: >-
+          Highlight the previous / next option
+      - term: Enter
+        definition: >-
+          Pick the highlighted option
+      - term: Escape
+        definition: >-
+          Close the list
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          The number of options at which to switch from Select to Combobox isn't decided
+          ("about 15" is an estimate).
+
+sourceFiles:
+  - platform: react
+    file: ./Combobox.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: boolean
+    id: multiple
+    description: >-
+      Several values can be picked; used with chips
+  - traitType: variant
+    kind: boolean
+    id: showTrigger
+    description: >-
+      Chevron button that opens the list (default `true`)
+  - traitType: variant
+    kind: boolean
+    id: showClear
+    description: >-
+      "×" button that clears the value
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      The list is open
+
+uses:
+  - to: input-group
+  - to: label
+alternatives:
+  - to: select
+  - to: radio-group
+
+refs:
+  - href: ./Combobox.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Combobox.stories.tsx
+    rel: demo
+    role: CSF stories

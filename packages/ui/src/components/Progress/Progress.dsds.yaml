@@ -1,0 +1,169 @@
+kind: component
+id: progress
+name: Progress
+description: >-
+  A bar showing how much of a task or goal is done. 12px high, full width, capsule
+  shaped. Wraps Base UI's `Progress`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [feedback, data-display]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for measurable progress, such as a document upload or the steps of an
+          application.
+      - level: should
+        statement: >-
+          Use for the share of a single goal, such as this year's contributions against the
+          cap.
+      - level: should-not
+        statement: >-
+          Don't use for a wait of unknown length. Use <dsds:skeleton> for loading content or
+          <dsds:spinner> in a button (use `value={null}` only when it must be a bar).
+        alternatives:
+          - to: skeleton
+          - to: spinner
+      - level: must-not
+        statement: >-
+          Don't use to compare several values; use <dsds:chart> or <dsds:table>.
+        alternatives:
+          - to: chart
+          - to: table
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: value-range
+        level: must
+        statement: >-
+          `value` lies within `min`–`max` (default 0–100). For money against a cap, pass the
+          real cap as `max` (e.g. `value={18600} max={30000}`) instead of working out a
+          percentage yourself.
+        checkedBy: manual
+      - id: label-and-value
+        level: should
+        statement: >-
+          Show `ProgressLabel` (top left) and `ProgressValue` (top right, "62%") so the
+          number can be read without estimating from the bar.
+        example:
+          ref:
+            href: ./Progress.stories.tsx#Playground
+            rel: demo
+        checkedBy: manual
+      - id: money-format
+        level: should
+        statement: >-
+          For money, pass `format` (`Intl.NumberFormatOptions`, e.g.
+          `{ style: "currency", currency: "AUD" }`) or write the amount in nearby text
+          (whether `ProgressValue` uses Thai formatting hasn't been checked).
+        checkedBy: manual
+      - id: no-colour-states
+        level: must-not
+        statement: >-
+          Don't recolour the bar to warning/danger with `className` when it nears or passes
+          the cap. These colours aren't defined yet (see Open decisions); use text or an
+          <dsds:alert> instead.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: name-required
+        level: must
+        statement: >-
+          The bar needs a name: a `ProgressLabel`, or an `aria-label` when only the bar is
+          shown.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+            role: WCAG 2.2 SC 4.1.2 (A)
+        checks:
+          - href: ./Progress.stories.tsx#Playground
+            role: test
+            note: play function checks aria-valuenow="62"
+        checkedBy: assisted
+      - id: indicator-contrast
+        level: must
+        statement: >-
+          The indicator (`--progress-indicator`) on its track (`--progress-track`) passes
+          4.74:1 light / 5.09:1 dark.
+        refines:
+          - to: shared-a11y#non-text-contrast
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "แถบ Progress บนราง" (Progress bar on track)
+        checkedBy: automated
+      - id: indeterminate-no-value
+        level: must
+        statement: >-
+          `value={null}` has no `aria-valuenow`, so screen readers know progress is unknown.
+          Never pass 0 to mean unknown.
+        checks:
+          - href: ./Progress.stories.tsx#Indeterminate
+            role: test
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Progress
+        definition: >-
+          The root. Takes `value`, `min`, `max`, `format`, `aria-label`.
+      - term: ProgressLabel
+        definition: >-
+          The bar's name, top left, 14px medium.
+      - term: ProgressValue
+        definition: >-
+          The number, top right, 14px muted.
+      - term: Track + indicator
+        definition: >-
+          12px high, capsule shaped.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet checked whether `format` shows Thai number formatting, and no colours are
+          defined for passing a goal or nearing a cap.
+
+sourceFiles:
+  - platform: react
+    file: ./Progress.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Progress, ProgressLabel, ProgressValue } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: indeterminate
+    description: >-
+      `value={null}`: progress is unknown.
+
+alternatives:
+  - to: skeleton
+  - to: spinner
+  - to: chart
+
+refs:
+  - href: ./Progress.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Progress.stories.tsx
+    rel: demo
+    role: CSF stories

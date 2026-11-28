@@ -1,0 +1,172 @@
+kind: component
+id: pagination
+name: Pagination
+description: >-
+  Page-number links for a long list split across pages, such as past transactions. They
+  are plain `<a>` elements styled with `buttonVariants()`, so they're announced as links
+  (shadcn's are announced as buttons).
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [navigation]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for lists too long for one page where the user may need to return to a page,
+          such as a transactions table.
+      - level: should-not
+        statement: >-
+          Don't paginate short lists (up to about 25 rows); show everything.
+      - level: must-not
+        statement: >-
+          Don't use for form steps; use "ถัดไป" / "ย้อนกลับ" (next / back) buttons
+          (<dsds:button>).
+        alternatives:
+          - to: button
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: every-page-has-url
+        level: must
+        statement: >-
+          Every link has its page's `href` (`?page=3`) so the user can go back or share the
+          link. Never use `onClick` alone without an `href`.
+        checkedBy: manual
+      - id: app-computes-pages
+        level: must
+        statement: >-
+          The app decides which page numbers to show; Pagination is only the look. Show the
+          first page, the last page, the current page and its neighbours, and put a
+          `PaginationEllipsis` where pages are skipped.
+        example:
+          ref:
+            href: ./Pagination.stories.tsx#Playground
+            rel: demo
+        checkedBy: manual
+      - id: current-page-active
+        level: must
+        statement: >-
+          Mark the current page with `isActive` (outline button and `aria-current="page"`).
+          Only one page can be active.
+        checks:
+          - href: ./Pagination.stories.tsx#Playground
+            role: test
+            note: play function checks aria-current on page 2
+        checkedBy: automated
+      - id: hide-edge-links
+        level: must
+        statement: >-
+          Hide `PaginationPrevious` on the first page and `PaginationNext` on the last page
+          yourself; there's no disabled state yet. A link to the page you're already on
+          confuses people.
+        checkedBy: manual
+      - id: prev-next-text
+        level: may
+        statement: >-
+          Change the "ก่อนหน้า" / "ถัดไป" (previous / next) text with `text`. Below 640px only
+          the arrow shows.
+      - id: no-button-render
+        level: must-not
+        statement: >-
+          Don't turn PaginationLink into `Button render={<a />}`: it would be announced as a
+          button.
+        refs:
+          - to: shared-composition#link-looks-like-button
+            rel: relates-to
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: nav-name
+        level: must
+        statement: >-
+          `Pagination` is a `<nav aria-label="การแบ่งหน้า">` (pagination). The previous/next
+          links are named "ไปหน้าก่อนหน้า" / "ไปหน้าถัดไป" (go to previous / next page), which
+          still read out when the visible text is hidden on narrow screens.
+        checks:
+          - href: ./Pagination.stories.tsx#Playground
+            role: test
+            note: play function finds the link named "ไปหน้าถัดไป"
+        checkedBy: automated
+      - id: target-36
+        level: should
+        statement: >-
+          Page numbers are 36px `icon` buttons. Don't shrink them to `icon-xs`, because they
+          sit right next to each other.
+        refines:
+          - to: shared-a11y#target-size
+        checkedBy: manual
+      - id: focus-after-change
+        level: should
+        statement: >-
+          If the page changes without a full reload, move focus to the list's heading or
+          table instead of leaving it on the page number.
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Pagination
+        definition: >-
+          The `<nav>`, centred.
+      - term: PaginationContent / PaginationItem
+        definition: >-
+          `<ul>` / `<li>`.
+      - term: PaginationLink
+        definition: >-
+          A page-number link styled as a ghost `icon` button. Takes `href`, `isActive`,
+          `size`.
+      - term: PaginationPrevious / PaginationNext
+        definition: >-
+          "ก่อนหน้า" / "ถัดไป" (previous / next) links with an arrow. Take `text`.
+      - term: PaginationEllipsis
+        definition: >-
+          "…" between page numbers.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Previous/next links have no disabled state yet, and a "โหลดเพิ่ม" (load more)
+          button for continuous feeds hasn't been decided.
+
+sourceFiles:
+  - platform: react
+    file: ./Pagination.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: isActive
+    description: >-
+      The current page: outline button and `aria-current="page"`.
+
+uses:
+  - to: button
+
+refs:
+  - href: ./Pagination.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Pagination.stories.tsx
+    rel: demo
+    role: CSF stories

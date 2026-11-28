@@ -1,0 +1,162 @@
+kind: component
+id: breadcrumb
+name: Breadcrumb
+description: >-
+  A row of links showing where the current page sits, with a way back to earlier
+  pages. 14px muted text; the current page in normal colour; separated by a ›
+  chevron.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [navigation]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use on pages more than 2 levels deep, e.g. บัญชีของฉัน › ใบแจ้งยอด › ปี 2569
+          (My account › Statements › Year 2569).
+      - level: should-not
+        statement: >-
+          Don't add it to top-level pages (just "หน้าแรก" home doesn't help).
+      - level: must-not
+        statement: >-
+          Never use it as the site's main menu; use <dsds:navigation-menu>.
+        alternatives:
+          - to: navigation-menu
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use it to show ordered steps (there's no stepper component yet).
+          Breadcrumb shows position in the page structure, not progress.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: last-is-page
+        level: must
+        statement: >-
+          The last item is a `BreadcrumbPage` (text, not a link) matching the page's
+          `h1`.
+        checks:
+          - href: ./Breadcrumb.stories.tsx#Playground
+            role: test
+            note: The play function checks there are 3 links and the current page has aria-current="page"
+        checkedBy: automated
+      - id: next-link-render
+        level: must
+        statement: >-
+          Next.js links use `<BreadcrumbLink render={<Link href="…" />}>`; plain links
+          use `href` directly. Never wrap a `Link` around `BreadcrumbLink`.
+        example:
+          ref:
+            href: ./Breadcrumb.stories.tsx#CustomLink
+            rel: demo
+        checkedBy: manual
+      - id: separator-between
+        level: must
+        statement: >-
+          `BreadcrumbSeparator` sits between `BreadcrumbItem`s as a sibling: not inside
+          an item, and not after the last item.
+        checkedBy: manual
+      - id: collapse-middle
+        level: should
+        statement: >-
+          Paths deeper than 4 levels hide the middle items behind `BreadcrumbEllipsis`,
+          keeping the first item and the last two.
+        example:
+          ref:
+            href: ./Breadcrumb.stories.tsx#Collapsed
+            rel: demo
+        checkedBy: manual
+      - id: short-names
+        level: should
+        statement: >-
+          Each item's name matches the page name but is short, 1–3 words. Items wrap to
+          a new line on narrow screens.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: nav-landmark
+        level: must
+        statement: >-
+          `Breadcrumb` is a `<nav aria-label="เส้นทางนำทาง">` (breadcrumb trail) and the
+          current page has `aria-current="page"`. Don't change the `aria-label` to
+          English.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/
+            role: WAI-ARIA APG Breadcrumb pattern
+        checks:
+          - href: ./Breadcrumb.stories.tsx#Playground
+            role: test
+        checkedBy: automated
+      - id: separator-hidden
+        level: must
+        statement: >-
+          Separators and the "…" are hidden from screen readers. A custom separator
+          (e.g. "/") goes in as children of `BreadcrumbSeparator` so it stays hidden.
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Breadcrumb
+        definition: >-
+          A `<nav>` named "เส้นทางนำทาง" (breadcrumb trail).
+      - term: BreadcrumbList
+        definition: >-
+          An `<ol>`; wraps on narrow screens.
+      - term: BreadcrumbItem
+        definition: >-
+          An `<li>`, one item.
+      - term: BreadcrumbLink
+        definition: >-
+          A link (`href` or `render`); darkens on hover, has a focus ring.
+      - term: BreadcrumbPage
+        definition: >-
+          The current page, `aria-current="page"`.
+      - term: BreadcrumbSeparator
+        definition: >-
+          A › chevron; pass children to use another symbol.
+      - term: BreadcrumbEllipsis
+        definition: >-
+          A "…" standing in for hidden middle items.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          There's no example yet of revealing the items hidden behind
+          `BreadcrumbEllipsis` (e.g. with DropdownMenu), and no stepper component.
+
+sourceFiles:
+  - platform: react
+    file: ./Breadcrumb.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+alternatives:
+  - to: navigation-menu
+
+refs:
+  - href: ./Breadcrumb.md
+    rel: relates-to
+    role: Usage doc in Thai
+  - href: ./Breadcrumb.stories.tsx
+    rel: demo
+    role: CSF stories

@@ -1,0 +1,126 @@
+kind: component
+id: spinner
+name: Spinner
+description: >-
+  A spinning icon saying the result of an action is pending. 16px by default, takes
+  the surrounding text colour, has `role="status"` and the name "กำลังโหลด" (loading).
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [feedback]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use in a button whose result must be waited for, e.g. save, submit a request.
+        example:
+          ref:
+            href: ./Spinner.stories.tsx#InButton
+            rel: demo
+      - level: may
+        statement: >-
+          Use in small areas that are loading, e.g. inside a status badge.
+      - level: should-not
+        statement: >-
+          Don't use for content of known shape that is loading (cards, tables). Use
+          <dsds:skeleton>.
+        alternatives:
+          - to: skeleton
+      - level: should-not
+        statement: >-
+          Don't use for work with known progress (upload). Use <dsds:progress>.
+        alternatives:
+          - to: progress
+      - level: must-not
+        statement: >-
+          Never put a lone Spinner in the middle of the page with no text. Add text saying
+          what is happening.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: button-pattern
+        level: must
+        statement: >-
+          A pending button: set `disabled` on the <dsds:button>, put
+          `<Spinner data-icon="inline-start" />` before the text, and change the text to
+          "กำลัง…" (…ing), e.g. "กำลังบันทึก…" (saving…). Button has no `loading` prop yet,
+          so assemble it yourself.
+        uses:
+          - to: button
+        checks:
+          - href: ./Spinner.stories.tsx#InButton
+            role: test
+        checkedBy: assisted
+      - id: inherit-colour
+        level: should
+        statement: >-
+          Don't set the Spinner's colour; it follows the surrounding text. Change the size
+          with `className` (`size-6`).
+        checkedBy: manual
+      - id: keep-width
+        level: should
+        statement: >-
+          A button switching to its pending state shouldn't change width much. Use
+          "กำลัง…" text of similar length or set a minimum width.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: status-name
+        level: must
+        statement: >-
+          Spinner has `role="status"` and the name "กำลังโหลด". Override it with a Thai
+          `aria-label` saying what is happening ("กำลังบันทึก" (saving)).
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+            role: WCAG 2.2 SC 4.1.3 (AA)
+        checks:
+          - href: ./Spinner.stories.tsx#Playground
+            role: test
+            note: play function finds role status named "กำลังโหลด"
+        checkedBy: automated
+      - id: no-double-announce
+        level: should
+        statement: >-
+          In a button whose text already changed to "กำลังบันทึก…", don't also set an
+          `aria-label` with the same meaning.
+        checkedBy: manual
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Button has no `loading` prop that adds a Spinner and disables it automatically.
+
+sourceFiles:
+  - platform: react
+    file: ./Spinner.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Spinner } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+alternatives:
+  - to: skeleton
+  - to: progress
+
+refs:
+  - href: ./Spinner.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Spinner.stories.tsx
+    rel: demo
+    role: CSF stories

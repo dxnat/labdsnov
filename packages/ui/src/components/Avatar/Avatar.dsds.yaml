@@ -1,0 +1,172 @@
+kind: component
+id: avatar
+name: Avatar
+description: >-
+  A round profile picture that shows initials instead when there's no image or it
+  fails to load. Wraps Base UI's `Avatar`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [display]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to show who a member, beneficiary or staff member is, next to their name.
+      - level: must-not
+        statement: >-
+          Never use it for images that are content (fund images, documents); use a
+          plain `<img>`.
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use an Avatar in place of a name: there must always be a name next to
+          it or an image `alt`.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: always-fallback
+        level: must
+        statement: >-
+          Include `AvatarFallback` whenever there's an `AvatarImage`. The fallback shows
+          while loading and when the image is broken; without it the circle is empty.
+        checks:
+          - href: ./Avatar.stories.tsx#ImageFallback
+            role: test
+            note: The play function checks the initials "สจ" appear when the image fails
+        checkedBy: automated
+      - id: thai-initials
+        level: should
+        statement: >-
+          Thai initials use the first consonant of the first name and the surname, e.g.
+          "สมชาย ใจดี" → "สจ" (rules for leading vowels, tone marks and English names
+          aren't defined yet, see Open decisions).
+        checkedBy: manual
+      - id: size-by-context
+        level: should
+        statement: >-
+          `sm` (24px) in tables and dense lists, `default` (32px) next to names in
+          general, `lg` (40px) in card headers or profile pages.
+        checkedBy: manual
+      - id: group-count
+        level: should
+        statement: >-
+          A group of more than 3 people shows 2–3 Avatars followed by
+          `AvatarGroupCount` ("+2"), which sizes itself to match the Avatars in the
+          group.
+        example:
+          ref:
+            href: ./Avatar.stories.tsx#Group
+            rel: demo
+        checkedBy: manual
+      - id: badge-not-alone
+        level: must-not
+        statement: >-
+          Never use `AvatarBadge` (the primary-coloured dot in the bottom right) as the
+          only status indicator: there must be status text too, and the dot's meaning
+          isn't defined yet.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+            role: WCAG 2.2 SC 1.4.1 (A)
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: image-alt
+        level: must
+        statement: >-
+          `AvatarImage` has an `alt` with the person's full name. If the name is
+          already written next to it, use `alt=""` so the name isn't read twice.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
+            role: WCAG 2.2 SC 1.1.1 (A)
+        checkedBy: manual
+      - id: group-label
+        level: must
+        statement: >-
+          `AvatarGroup` has an `aria-label` giving the total, e.g.
+          "ผู้รับผลประโยชน์ 4 คน" (4 beneficiaries), because "+2" alone doesn't say
+          what it counts.
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Avatar
+        definition: >-
+          The circle. Takes `size`.
+      - term: AvatarImage
+        definition: >-
+          The image (`src`, `alt`), cropped to a circle.
+      - term: AvatarFallback
+        definition: >-
+          Initials on a grey background.
+      - term: AvatarBadge
+        definition: >-
+          A primary-coloured dot in the bottom right, with a ring in the page
+          background colour around it.
+      - term: AvatarGroup
+        definition: >-
+          Overlapping Avatars, each separated by a ring in the page background colour.
+      - term: AvatarGroupCount
+        definition: >-
+          A "+N" circle at the end of the group.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Initials rules (leading vowels, tone marks, English names) and the meaning of
+          the `AvatarBadge` dot aren't defined yet.
+
+sourceFiles:
+  - platform: react
+    file: ./Avatar.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Avatar, AvatarFallback, AvatarImage } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: size
+    description: >-
+      Diameter.
+    values:
+      - id: sm
+        description: >-
+          24px
+      - id: default
+        description: >-
+          32px
+      - id: lg
+        description: >-
+          40px
+  - traitType: state
+    kind: boolean
+    id: fallback
+    description: >-
+      The image is loading or broken, so initials show instead.
+
+refs:
+  - href: ./Avatar.md
+    rel: relates-to
+    role: Usage doc in Thai
+  - href: ./Avatar.stories.tsx
+    rel: demo
+    role: CSF stories

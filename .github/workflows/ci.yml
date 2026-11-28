@@ -1,14 +1,16 @@
 name: CI
 
+# Checks only. Pull requests run it directly; release.yml calls it (workflow_call)
+# on every push to main and develop before anything is published.
 on:
   pull_request:
     branches: [main, develop]
-  push:
-    branches: [main, develop]
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Cancel superseded PR runs, but never a check that a release is waiting on.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -43,103 +45,11 @@ jobs:
       - name: Token contrast (WCAG AA)
         run: pnpm tokens:check
 
+      - name: DSDS context layer
+        run: pnpm dsds:check
+
       - name: Build
         run: pnpm build
 
       - name: Check build output
         run: pnpm check:dist
-
-  # After "check" passes on a push to develop, build a beta snapshot of
-  # @designil/labdsnov and upload the packed .tgz. Nothing is published and
-  # nothing is committed: the version bump only exists in this job's checkout.
-  # See RELEASING.md for publishing the artifact by hand.
-  beta-snapshot:
-    name: Beta snapshot
-    needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # No token left in .git/config, so this job cannot push.
-          persist-credentials: false
-
-      - name: Check for pending changesets
-        id: pending
-        run: |
-          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l)
-          echo "Pending changesets: $count"
-          if [ "$count" -eq 0 ]; then
-            echo "::notice title=Beta snapshot skipped::No pending changesets in .changeset/"
-            echo "has_changesets=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_changesets=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: pnpm/action-setup@v6
-        if: steps.pending.outputs.has_changesets == 'true'
-
-      - uses: actions/setup-node@v7
-        if: steps.pending.outputs.has_changesets == 'true'
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - if: steps.pending.outputs.has_changesets == 'true'
-        run: pnpm install --frozen-lockfile
-
-      # Snapshot settings live only in this checkout, never in Git.
-      - name: Configure snapshot version (temporary)
-        if: steps.pending.outputs.has_changesets == 'true'
-        run: |
-          node -e '
-            const fs = require("node:fs");
-            const file = ".changeset/config.json";
-            const config = JSON.parse(fs.readFileSync(file, "utf8"));
-            config.snapshot = {
-              useCalculatedVersion: true,
-              prereleaseTemplate: "{tag}." + process.env.GITHUB_RUN_NUMBER,
-            };
-            fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
-            console.log(config.snapshot);
-          '
-
-      - name: Version snapshot
-        if: steps.pending.outputs.has_changesets == 'true'
-        run: npx changeset version --snapshot beta
-
-      - name: Verify x.y.z-beta.N
-        id: version
-        if: steps.pending.outputs.has_changesets == 'true'
-        run: |
-          version=$(node -p 'require("./packages/ui/package.json").version')
-          expected="^[0-9]+\.[0-9]+\.[0-9]+-beta\.${GITHUB_RUN_NUMBER}$"
-          echo "Snapshot version: $version"
-          if ! [[ "$version" =~ $expected ]]; then
-            echo "::error::Expected x.y.z-beta.${GITHUB_RUN_NUMBER}, got $version"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Build
-        if: steps.pending.outputs.has_changesets == 'true'
-        run: pnpm build
-
-      - name: Check build output
-        if: steps.pending.outputs.has_changesets == 'true'
-        run: pnpm check:dist
-
-      - name: Pack
-        if: steps.pending.outputs.has_changesets == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/pack"
-          pnpm --filter @designil/labdsnov pack --pack-destination "$RUNNER_TEMP/pack"
-          ls -l "$RUNNER_TEMP/pack"
-
-      - uses: actions/upload-artifact@v7
-        if: steps.pending.outputs.has_changesets == 'true'
-        with:
-          name: labdsnov-${{ steps.version.outputs.version }}
-          path: ${{ runner.temp }}/pack/*.tgz
-          if-no-files-found: error

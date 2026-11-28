@@ -1,0 +1,239 @@
+kind: component
+id: select
+name: Select
+description: >-
+  A button that opens a list for picking one value, when there are too many options
+  to show them all on the page. Looks like and is as tall as Input `filled`. Wraps
+  Base UI `Select`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, selection]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to pick one value from a list of about 6 or more options, e.g. state,
+          country, asset.
+      - level: should-not
+        statement: >-
+          Don't use for 2–5 options the user should see at once. Use <dsds:radio-group>.
+        alternatives:
+          - to: radio-group
+      - level: should-not
+        statement: >-
+          Don't use for very long lists the user needs to search. Use <dsds:combobox>.
+        alternatives:
+          - to: combobox
+      - level: must-not
+        statement: >-
+          Never use as a command menu (edit / delete). Use <dsds:dropdown-menu>.
+        alternatives:
+          - to: dropdown-menu
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use three Selects (day / month / year) to pick a date. Use
+          <dsds:date-picker>.
+        alternatives:
+          - to: date-picker
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: items-required
+        level: must
+        statement: >-
+          Always pass `items` to `Select` (an object `{ value: label }` or an array of
+          `{ value, label }`). Without it the button shows the raw value, e.g. "nsw"
+          instead of "นิวเซาท์เวลส์".
+        checks:
+          - href: ./Select.stories.tsx#Choosing
+            role: test
+            note: play function checks the button shows "ควีนส์แลนด์" after choosing
+        checkedBy: automated
+      - id: placeholder-verb
+        level: should
+        statement: >-
+          Start the `SelectValue placeholder` with "เลือก…" (choose…), e.g. "เลือกรัฐ",
+          rather than repeating the label word for word.
+        checkedBy: manual
+      - id: full-width-in-form
+        level: should
+        statement: >-
+          The button is as wide as its content. In forms, put `className="w-full"` on
+          `SelectTrigger`.
+        checkedBy: manual
+      - id: size-matches-row
+        level: should
+        statement: >-
+          Use `SelectTrigger size="sm"` (32px) next to `sm` buttons in toolbars. In forms
+          use `default` (36px) so it matches Input height.
+        checkedBy: manual
+      - id: groups-with-labels
+        level: may
+        statement: >-
+          Group options with `SelectGroup` + `SelectLabel` and `SelectSeparator`, e.g.
+          low-risk / high-risk assets.
+        example:
+          ref:
+            href: ./Select.stories.tsx#Groups
+            rel: demo
+      - id: multiple-untested
+        level: should-not
+        statement: >-
+          Don't use `multiple` until it has an example and its look is checked. Use the
+          chips mode of <dsds:combobox> instead.
+        alternatives:
+          - to: combobox
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: trigger-labelled
+        level: must
+        statement: >-
+          Put an `id` on `SelectTrigger` and tie it to `<Label htmlFor>`, or put
+          `aria-label` on the trigger when there is no visible label.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+            role: WCAG 2.2 SC 3.3.2 (A)
+        uses:
+          - to: label
+        checkedBy: manual
+      - id: invalid-trigger
+        level: must
+        statement: >-
+          For an invalid value, put `aria-invalid` on `SelectTrigger` together with a
+          `FieldError`.
+        refines:
+          - to: shared-a11y#invalid-has-message
+        checkedBy: manual
+      - id: keyboard-select
+        level: must
+        statement: >-
+          Enter, Space or the arrows open the list; arrows move, Enter chooses, Escape
+          closes, and typing a letter jumps to the option starting with it.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/
+            role: WAI-ARIA APG Select-Only Combobox
+        checkedBy: manual
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#assert-by-state
+            rel: same-as
+      - refs:
+          - to: shared-testing#query-portal-with-screen
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Select
+        definition: >-
+          Root. Takes `items`, `defaultValue`, `value` / `onValueChange`, `multiple`,
+          `disabled`, `required`, `name`.
+      - term: SelectTrigger + SelectValue
+        definition: >-
+          The button showing the chosen value or the placeholder. `SelectTrigger` takes
+          `size` and `aria-invalid`.
+      - term: SelectContent
+        definition: >-
+          The list (portalled). Takes `side`, `align` and `alignItemWithTrigger` (default
+          `true`: the list opens over the button so the current option lines up with it).
+      - term: SelectItem
+        definition: >-
+          An option. Takes `value` (required) and `disabled`. The chosen one has a check
+          mark on the right.
+      - term: SelectGroup / SelectLabel / SelectSeparator
+        definition: >-
+          Group options.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          `multiple` has no example yet and its look hasn't been checked.
+
+sourceFiles:
+  - platform: react
+    file: ./Select.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: triggerSize
+    name: SelectTrigger size
+    description: >-
+      The `size` prop of `SelectTrigger`.
+    values:
+      - id: default
+        description: >-
+          36px high, same as Input.
+      - id: sm
+        description: >-
+          32px high.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled, 50% opacity.
+  - traitType: state
+    kind: boolean
+    id: aria-invalid
+    name: Invalid
+    description: >-
+      On `SelectTrigger`: red border and faint red ring.
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      The list is open.
+
+uses:
+  - to: label
+alternatives:
+  - to: radio-group
+  - to: combobox
+  - to: dropdown-menu
+
+refs:
+  - href: ./Select.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Select.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=10-114
+    rel: design
+    role: Select in Figma
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=10-131
+    rel: design
+    role: Select Item in Figma
+  - href: ../../../figma/Select.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "10:114"
+    itemNodeId: "10:131"

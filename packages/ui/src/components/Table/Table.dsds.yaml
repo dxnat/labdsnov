@@ -1,0 +1,195 @@
+kind: component
+id: table
+name: Table
+description: >-
+  A data table in rows and columns that is easy to read and compare, e.g. a
+  transaction list. Has a wrapper that scrolls horizontally. Structure only: no
+  sorting, filtering or pagination.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [data-display]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for many rows with the same columns that must be compared across rows, e.g.
+          transactions, monthly contributions.
+      - level: should-not
+        statement: >-
+          Don't use for a few values about one thing. Use <dsds:card>.
+        alternatives:
+          - to: card
+      - level: should-not
+        statement: >-
+          Don't use to list investment options. Use <dsds:fund-card> (except for tables
+          that compare numbers).
+        alternatives:
+          - to: fund-card
+      - level: must-not
+        statement: >-
+          Never use a table for page layout. Use CSS grid / flex.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: money-right-tabular
+        level: must
+        statement: >-
+          Money columns are right-aligned (`text-right`) and use `tabular-nums` on both
+          `TableHead` and `TableCell`, so decimal points line up. Write "AU$1,245.00"
+          (2 decimals).
+        checkedBy: manual
+      - id: thai-dates
+        level: must
+        statement: >-
+          Date columns use the format "13 พ.ย. 2569" (`Intl` `th-TH`, short month,
+          Buddhist year).
+        refines:
+          - to: shared-content#buddhist-year
+        checkedBy: manual
+      - id: status-as-badge
+        level: should
+        statement: >-
+          Status columns use <dsds:badge> (`success` / `warning` / `destructive`)
+          following Badge's rules.
+        uses:
+          - to: badge
+        refs:
+          - to: badge#status-mapping
+            rel: relates-to
+        checkedBy: manual
+      - id: footer-totals
+        level: should
+        statement: >-
+          Put totals in `TableFooter` (faint grey background, medium weight). Use
+          `colSpan` for the "รวม" (total) label cell.
+        checkedBy: manual
+      - id: row-actions-menu
+        level: should
+        statement: >-
+          Per-row actions use a "…" button opening a <dsds:dropdown-menu> in the last
+          column, not several buttons per row.
+        uses:
+          - to: dropdown-menu
+        checkedBy: manual
+      - id: selected-row
+        level: may
+        statement: >-
+          Highlight a selected row with `data-state="selected"` on `TableRow`.
+      - id: long-list-pagination
+        level: should
+        statement: >-
+          Tables longer than about 25 rows use <dsds:pagination> below the table.
+        uses:
+          - to: pagination
+        checkedBy: manual
+      - id: no-wrap-awareness
+        level: should-not
+        statement: >-
+          Don't put long text in cells. Cell text doesn't wrap, so the table gets wide and
+          must scroll sideways on mobile.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: caption-required
+        level: must
+        statement: >-
+          Always add a `TableCaption`. It is the table's name for screen readers (shown
+          below the table).
+        evidence:
+          - href: https://www.w3.org/WAI/tutorials/tables/caption-summary/
+            role: W3C WAI Tables Tutorial, Caption & Summary
+        checkedBy: manual
+      - id: header-cells
+        level: must
+        statement: >-
+          Column headers use `TableHead` (`<th>`) inside `TableHeader`, not a bold
+          `TableCell`.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
+            role: WCAG 2.2 SC 1.3.1 (A)
+        checks:
+          - href: ./Table.stories.tsx#Playground
+            role: test
+            note: play function checks 4 columnheaders and 6 rows
+        checkedBy: automated
+      - id: reflow
+        level: should
+        statement: >-
+          A wide table scrolls horizontally inside its wrapper and doesn't make the whole
+          page scroll sideways (see story `NarrowScreen`). Switching to a card list on
+          narrow screens is undecided.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
+            role: WCAG 2.2 SC 1.4.10 (AA)
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Table
+        definition: >-
+          `<table>` in a horizontally scrolling wrapper, full width.
+      - term: TableCaption
+        definition: >-
+          The table name, shown below the table.
+      - term: TableHeader / TableHead
+        definition: >-
+          `<thead>` / `<th>`, column headers 48px tall.
+      - term: TableBody / TableRow / TableCell
+        definition: >-
+          Rows get a faint background on hover; cells have 12px padding.
+      - term: TableFooter
+        definition: >-
+          Summary row, faint grey background, medium weight.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          No data table with sorting, filtering and pagination yet, and not decided
+          whether to switch to a card list on narrow screens.
+
+sourceFiles:
+  - platform: react
+    file: ./Table.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: selected
+    description: >-
+      A `TableRow` with `data-state="selected"` gets a highlighted background.
+
+uses:
+  - to: badge
+alternatives:
+  - to: card
+  - to: fund-card
+  - to: chart
+
+refs:
+  - href: ./Table.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Table.stories.tsx
+    rel: demo
+    role: CSF stories

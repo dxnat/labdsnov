@@ -1,0 +1,121 @@
+kind: component
+id: separator
+name: Separator
+description: >-
+  A thin 1px line between groups of content, horizontal or vertical. Uses `--border`
+  (a decorative edge, so it doesn't need 3:1). Wraps Base UI `Separator`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [layout]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to divide content inside a card or menu when spacing alone isn't enough.
+      - level: should
+        statement: >-
+          Use `orientation="vertical"` between short links or data on one row.
+        example:
+          ref:
+            href: ./Separator.stories.tsx#Vertical
+            rel: demo
+      - level: should-not
+        statement: >-
+          Don't use to divide major sections of a page. Use headings and spacing.
+      - level: must-not
+        statement: >-
+          Never use inside a form (e.g. "หรือ" (or) between options): use `FieldSeparator`
+          from <dsds:field>. Never use inside Select / DropdownMenu lists: use
+          `SelectSeparator` / `DropdownMenuSeparator`.
+        alternatives:
+          - to: field
+          - to: select
+          - to: dropdown-menu
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: vertical-needs-height
+        level: must
+        statement: >-
+          Put a vertical line in a flex row that has a height (`flex h-5 items-center`).
+          The line is as tall as the row; if the row has no height, the line disappears.
+        checkedBy: manual
+      - id: spacing-by-classname
+        level: should
+        statement: >-
+          Set the space around the line with `className` (`my-4` horizontal, the row's
+          `gap-4` for vertical).
+        checkedBy: manual
+      - id: card-border-instead
+        level: should
+        statement: >-
+          For a line under a <dsds:card> header or above its footer, use `border-b` /
+          `border-t` on CardHeader / CardFooter instead of a Separator.
+        refs:
+          - to: card#separators-by-class
+            rel: relates-to
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: role-separator
+        level: should
+        statement: >-
+          The line is announced as a `separator` with `aria-orientation`. Purely decorative
+          lines between links on a row may make screen readers say "separator" over and
+          over (whether to hide them is undecided, see Open decisions).
+        checks:
+          - href: ./Separator.stories.tsx#Playground
+            role: test
+            note: play function checks aria-orientation="horizontal"
+        checkedBy: assisted
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not decided whether decorative separators should be hidden from screen readers.
+
+sourceFiles:
+  - platform: react
+    file: ./Separator.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Separator } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: orientation
+    description: >-
+      Direction of the line.
+    values:
+      - id: horizontal
+        description: >-
+          1px thick, full width (default).
+      - id: vertical
+        description: >-
+          1px wide, as tall as the row.
+
+refs:
+  - href: ./Separator.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Separator.stories.tsx
+    rel: demo
+    role: CSF stories

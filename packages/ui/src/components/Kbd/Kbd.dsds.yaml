@@ -1,0 +1,119 @@
+kind: component
+id: kbd
+name: Kbd
+description: >-
+  Shows a keyboard key or shortcut, such as ⌘ K, in text, a menu or a Tooltip. A
+  `<kbd>`, 22px high, 12px text, 10px radius.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [display]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to show shortcuts in a <dsds:tooltip>, a menu or help text.
+      - level: may
+        statement: >-
+          Use as a hint inside a search field in <dsds:input-group>; its background follows
+          the field.
+        example:
+          ref:
+            href: ./Kbd.stories.tsx#InInputGroup
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't use it as something to click. Kbd isn't interactive; use <dsds:button>.
+        alternatives:
+          - to: button
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use for code or values the user must type, such as a member number; use
+          `<code>` or plain text.
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: group-simultaneous
+        level: must
+        statement: >-
+          Keys pressed together go in a `KbdGroup`
+          (`<KbdGroup><Kbd>⌘</Kbd><Kbd>K</Kbd></KbdGroup>`). Don't write "+" between them.
+        checkedBy: manual
+      - id: key-names-as-printed
+        level: must
+        statement: >-
+          Write key names as printed on the keyboard (`Enter`, `Esc`, `⌘`, `Ctrl`), not
+          translated into Thai. The surrounding sentence is Thai, e.g. "กด … เพื่อค้นหากองทุน"
+          (press … to search funds).
+        checkedBy: manual
+      - id: real-shortcut-only
+        level: must
+        statement: >-
+          Only show shortcuts the app actually binds. Kbd doesn't bind any key.
+        checkedBy: manual
+      - id: tooltip-auto-colour
+        level: may
+        statement: >-
+          Inside a Tooltip, don't set colours: Kbd inverts with the Tooltip on its own
+          (`--kbd-tooltip-*`).
+        example:
+          ref:
+            href: ./Kbd.stories.tsx#InTooltip
+            rel: demo
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: kbd-contrast
+        level: must
+        statement: >-
+          Kbd text passes 5.41:1 light / 6.14:1 dark, and inside a Tooltip 10.96:1 / 14.60:1.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "Kbd …"
+        checkedBy: automated
+      - id: symbol-name
+        level: should
+        statement: >-
+          Symbols like ⌘ ⇧ ⌥ aren't always read out as key names. Add an `aria-label` to the
+          `Kbd` (e.g. `aria-label="Command"`) when the shortcut matters.
+        checkedBy: manual
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet decided how to show ⌘ (macOS) or Ctrl (Windows) depending on the user's
+          device.
+
+sourceFiles:
+  - platform: react
+    file: ./Kbd.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Kbd, KbdGroup } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+alternatives:
+  - to: button
+
+refs:
+  - href: ./Kbd.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Kbd.stories.tsx
+    rel: demo
+    role: CSF stories

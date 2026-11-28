@@ -1,0 +1,194 @@
+kind: component
+id: slider
+name: Slider
+description: >-
+  Picks a number (or a range) within set bounds, by dragging or with the arrow keys.
+  8px track, 24×16px thumb. Wraps Base UI `Slider`; numbers are formatted `th-TH`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for values that needn't be exact and whose effect the user wants to see
+          right away, e.g. a 0–15% extra contribution rate in a calculator.
+      - level: should
+        statement: >-
+          Use two values to pick a range, e.g. age 30–60.
+        example:
+          ref:
+            href: ./Slider.stories.tsx#Range
+            rel: demo
+      - level: must-not
+        statement: >-
+          Never use for an amount of money that must be typed exactly. Use
+          `Input type="number"` or <dsds:input-group> ("AU$").
+        alternatives:
+          - to: input
+          - to: input-group
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use for a few named options. Use <dsds:radio-group> or
+          <dsds:toggle-group>.
+        alternatives:
+          - to: radio-group
+          - to: toggle-group
+      - level: must-not
+        statement: >-
+          Never use to show progress that can't be changed. Use <dsds:progress>.
+        alternatives:
+          - to: progress
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: show-value
+        level: must
+        statement: >-
+          Always show the chosen value as a number nearby (e.g. in the label
+          "อัตราเงินสมทบเพิ่มเติม 5%" (extra contribution rate 5%)). The thumb position
+          alone can't be read precisely.
+        example:
+          ref:
+            href: ./Slider.stories.tsx#WithValue
+            rel: demo
+        checkedBy: manual
+      - id: step-meaningful
+        level: should
+        statement: >-
+          Set `step` to a meaningful unit (0.5% for a rate, 1 year for age) and
+          `largeStep` (default 10) for Page Up/Down.
+        checkedBy: manual
+      - id: min-max-labels
+        level: should
+        statement: >-
+          Show the min/max under the track when the bounds aren't clear from context
+          (e.g. "0%" and "15%").
+        checkedBy: manual
+      - id: vertical-height
+        level: may
+        statement: >-
+          `orientation="vertical"` is at least 160px tall.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: aria-label-fn
+        level: must
+        statement: >-
+          Name every thumb with `getAriaLabel` (`() => "อัตราเงินสมทบเพิ่มเติม"`; for a
+          range `(index) => index === 0 ? "อายุต่ำสุด" : "อายุสูงสุด"` (min age / max
+          age)), unless `aria-labelledby` points at a visible label.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+            role: WCAG 2.2 SC 4.1.2 (A)
+        checkedBy: manual
+      - id: value-text-unit
+        level: must
+        statement: >-
+          `getAriaValueText` adds the unit in Thai
+          (`(formatted) => \`${formatted}% ของเงินเดือน\`` (of salary)); otherwise screen
+          readers read only the number.
+        checks:
+          - href: ./Slider.stories.tsx#Keyboard
+            role: test
+            note: play function checks aria-valuetext "5% ของเงินเดือน" and arrows/End
+        checkedBy: automated
+      - id: drag-alternative
+        level: must
+        statement: >-
+          The value can be changed by keyboard (arrows, Page Up/Down, Home/End) and by
+          clicking the track without dragging. Never disable clicking the track.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+            role: WCAG 2.2 SC 2.5.7 (AA)
+        checkedBy: manual
+      - id: slider-contrast
+        level: must
+        statement: >-
+          Selected range on the track 4.74:1 / 5.09:1, track border 3.93:1 / 4.05:1,
+          thumb border 5.23:1 / 6.99:1 (light / dark).
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "… Slider …"
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Arrows
+        definition: >-
+          Move by `step`.
+      - term: Page Up / Page Down
+        definition: >-
+          Move by `largeStep`.
+      - term: Home / End
+        definition: >-
+          Go to the min / max.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not decided whether calculators should have a typed input next to the Slider.
+
+sourceFiles:
+  - platform: react
+    file: ./Slider.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Slider } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: orientation
+    description: >-
+      Direction of the track.
+    values:
+      - id: horizontal
+        description: >-
+          Horizontal, full width (default).
+      - id: vertical
+        description: >-
+          Vertical, at least 160px tall.
+  - traitType: variant
+    kind: boolean
+    id: range
+    description: >-
+      `value` is an array of two values, giving two thumbs.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled, 50% opacity.
+
+alternatives:
+  - to: input-group
+  - to: radio-group
+  - to: progress
+
+refs:
+  - href: ./Slider.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Slider.stories.tsx
+    rel: demo
+    role: CSF stories

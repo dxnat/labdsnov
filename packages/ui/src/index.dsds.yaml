@@ -1,0 +1,467 @@
+# Context layer for @designil/labdsnov, in the Design System Doc Spec (DSDS)
+# 0.23.2 format: https://designsystemdocspec.org
+#
+# This base document holds the system entry, the rules every component shares
+# (`shared`), and a `rel: file` ref to each component's own
+# `components/<Name>/<Name>.dsds.yaml`. Check it with `pnpm dsds:check`.
+#
+# The `.md` usage doc beside each component is the page people read (in Thai).
+# The `.dsds.yaml` is the same knowledge as structured, checkable rules for
+# agents and tools, in English: a level for every rule, why it holds, what
+# backs it up (WCAG, a contrast ratio from `pnpm tokens:check`), what verifies
+# it (a story's play function, a script) and what to use instead. Real UI copy
+# stays in Thai, in quotes. Token values are never copied here: they live in
+# `styles/theme.css`.
+$schema: https://designsystemdocspec.org/v0.23.2/dsds.bundled.yaml
+schemaVersion: "0.23.2"
+
+name: labdsnov
+
+entries:
+  - kind: system
+    id: labdsnov
+    name: labdsnov
+    description: >-
+      The Thai-language design system of the labdsnovweek1 member portal (a superannuation
+      fund portal). Built on shadcn/ui's base-luma style, wrapping Base UI
+      (`@base-ui/react`) and styled with Tailwind CSS v4 through CSS modules.
+      Shipped as the npm package `@designil/labdsnov` (React 19).
+    metadata:
+      status: {status: stable}
+      tags: [design-system, react, thai]
+      organization: Designil
+      url: https://github.com/dxnat/labdsnov
+      version: 1.0.0
+      platforms: [react]
+      license: MIT
+    sections:
+      - kind: guidelines
+        for: all
+        title: App setup
+        items:
+          - id: import-styles-once
+            level: must
+            statement: >-
+              Import `@designil/labdsnov/styles.css` once in the root layout, before the
+              app's own styles. It contains the tokens, preflight and component styles,
+              but no Tailwind utilities: the app must generate its own.
+            checkedBy: manual
+          - id: set-font-heading
+            level: must
+            statement: >-
+              Set `--font-heading` (the app uses IBM Plex Sans Thai via `next/font`).
+              Without it, the titles of Card, Dialog, AlertDialog, Drawer and Empty fall
+              back to the system font.
+            checkedBy: manual
+          - id: dark-class-on-html
+            level: must
+            statement: >-
+              Switch to dark mode with the `dark` class on `<html>` (the system's `dark`
+              variant is `&:is(.dark *)` and ignores `prefers-color-scheme`). With
+              `next-themes`, set `attribute="class"`. Toaster reads this class itself,
+              with no extra setup.
+            checkedBy: manual
+          - id: html-lang-th
+            level: must
+            statement: >-
+              Put `lang="th"` on `<html>` so screen readers read the page as Thai.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html
+                role: WCAG 2.2 SC 3.1.1 (A)
+            checkedBy: manual
+          - id: mount-providers-once
+            level: must
+            statement: >-
+              Apps that use toasts mount `<Toaster />`, and apps that use tooltips wrap
+              the tree in `<TooltipProvider>`, once near the root, never again per page.
+            checkedBy: manual
+            uses:
+              - to: toaster
+              - to: tooltip
+          - id: read-the-entry-first
+            level: should
+            statement: >-
+              Before using or changing a component, read its entry here and the
+              `<Name>.md` beside it. Items marked TODO are decisions the team hasn't
+              made yet: ask, don't guess.
+            checkedBy: manual
+    refs:
+      - href: ../docs/GettingStarted.md
+        rel: relates-to
+        role: Full app setup (Thai)
+      - href: ../docs/Accessibility.md
+        rel: relates-to
+        role: The WCAG AA bar and the contrast ratio of every checked colour pair
+      - href: ./styles/theme.css
+        rel: source
+        role: Every token's value, light and dark
+      - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov
+        rel: design
+        role: The system's Figma file
+      - href: npm:@designil/labdsnov
+        rel: source
+
+shared:
+  - id: shared-a11y
+    name: Shared accessibility rules
+    description: >-
+      WCAG 2.2 AA rules every component must pass in both light and dark mode.
+      Written once here; components point at them with `same-as`.
+    sections:
+      - kind: guidelines
+        for: all
+        tags: [accessibility]
+        items:
+          - id: text-contrast
+            level: must
+            statement: >-
+              All text (including placeholders, text on tinted backgrounds and hover
+              states) has at least 4.5:1 contrast against the actual background it sits
+              on, in both modes.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+                role: WCAG 2.2 SC 1.4.3 (AA)
+            checks:
+              - href: ../scripts/tokens.mjs
+                role: test
+                note: "`pnpm tokens:check` computes every pair in CONTRAST_PAIRS, compositing translucent colours and color-mix over the real background. Runs in CI."
+            checkedBy: automated
+            tags: [accessibility, contrast]
+          - id: non-text-contrast
+            level: must
+            statement: >-
+              Field and control edges, focus rings, checked/on states, meaningful icons
+              and chart series have at least 3:1 contrast against what's next to them.
+              Decorative lines (Card edges, Separator) and disabled states are exempt.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+                role: WCAG 2.2 SC 1.4.11 (AA)
+            checks:
+              - href: ../scripts/tokens.mjs
+                role: test
+                note: "`pnpm tokens:check`"
+            checkedBy: automated
+            tags: [accessibility, contrast]
+          - id: new-pair-needs-check
+            level: must
+            statement: >-
+              A new token that puts text or an edge on a background that hasn't been
+              checked yet must add that pair to `CONTRAST_PAIRS` in `scripts/tokens.mjs`,
+              then run `pnpm tokens:docs`. Otherwise `tokens:check` passes without ever
+              checking the new pair.
+            checkedBy: manual
+            tags: [accessibility, contrast, tokens]
+          - id: app-colours-same-bar
+            level: must
+            statement: >-
+              Colours the app sets itself, through `className` or a token override, must
+              meet the same bar. `tokens:check` only sees the values in `theme.css`, not
+              the app's colours.
+            checkedBy: manual
+            tags: [accessibility, contrast]
+          - id: focus-ring
+            level: must
+            statement: >-
+              Everything focusable shows a solid 2px border and ring in `--focus-ring` on
+              keyboard focus, including the `destructive` variant (7.40:1 on light,
+              10.52:1 on dark). Not shadcn's faint halo.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+                role: WCAG 2.2 SC 2.4.7 (AA)
+            checkedBy: assisted
+            tags: [accessibility, focus]
+          - id: invalid-has-message
+            level: must
+            statement: >-
+              An invalid field gets `aria-invalid` (red border `--invalid-border` and a
+              faint red ring `--invalid-ring`) and always a message under it saying what
+              is wrong, in `FieldError`, tied to the field through `aria-describedby`.
+              Red alone is not enough.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html
+                role: WCAG 2.2 SC 3.3.1 (A)
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+                role: WCAG 2.2 SC 1.4.1 (A)
+            checkedBy: manual
+            tags: [accessibility, forms]
+            uses:
+              - to: field
+          - id: invalid-keeps-focus
+            level: must
+            statement: >-
+              A focused invalid field switches its ring to solid red (`--invalid-border`)
+              so focus is still visible. Never let the faint invalid ring stand in for
+              the focus ring.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+                role: WCAG 2.2 SC 2.4.7 (AA)
+            checkedBy: assisted
+            tags: [accessibility, focus, forms]
+          - id: icon-only-label
+            level: must
+            statement: >-
+              An icon-only button or control needs a Thai `aria-label` naming the action
+              (e.g. "ตั้งค่า" settings, "ปิด" close); the icon inside is decoration.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+                role: WCAG 2.2 SC 4.1.2 (A)
+            checkedBy: assisted
+            tags: [accessibility, naming]
+          - id: target-size
+            level: must
+            statement: >-
+              Controls have a hit area of at least 24×24px. Checkbox, Radio and Switch
+              already extend their hit area beyond what's visible. Buttons at `xs` /
+              `icon-xs` are exactly 24px tall, so never place them flush against each
+              other without spacing.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+                role: WCAG 2.2 SC 2.5.8 (AA)
+            checkedBy: manual
+            tags: [accessibility, target-size]
+          - id: no-focus-ring-override
+            level: must-not
+            statement: >-
+              Never hide the focus ring with `outline-none`, `ring-0` or
+              `focus-visible:ring-0` in `className`: `className` always wins over the
+              component's styles.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+                role: WCAG 2.2 SC 2.4.7 (AA)
+            checkedBy: assisted
+            tags: [accessibility, focus]
+
+  - id: shared-content
+    name: Shared content rules
+    description: Language, dates and numbers that every component handles the same way.
+    sections:
+      - kind: guidelines
+        for: all
+        items:
+          - id: thai-copy
+            level: must
+            statement: >-
+              Everything the user sees or hears is in Thai, including `aria-label`,
+              button text and copy the components supply themselves (e.g. the close
+              button "ปิด", "หน้าก่อนหน้า" previous page, "ไม่พบผลลัพธ์" no results).
+            checkedBy: manual
+            tags: [content, language]
+          - id: buddhist-year
+            level: must
+            statement: >-
+              Dates are shown in Thai with the Buddhist Era year, using `Intl` with the
+              `th-TH` locale, e.g. "13 พ.ย. 2569". Never format them with `date-fns`'s
+              `th` locale: it gives the Gregorian year.
+            evidence:
+              - href: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat
+                role: MDN Intl.DateTimeFormat
+            checkedBy: manual
+            tags: [content, dates]
+          - id: actions-are-verbs
+            level: should
+            statement: >-
+              Button text is a specific verb, e.g. "บันทึก" (save), "ลบ" (delete),
+              "เปลี่ยนแผน" (change plan). Avoid "ตกลง" (OK), "ใช่/ไม่" (yes/no) and
+              "ส่ง" (send), which don't say what will happen.
+            checkedBy: manual
+            refs:
+              - href: ./components/Dialog/Dialog.md
+                rel: relates-to
+                role: Where the rule comes from (Dialog's content rules)
+
+  - id: shared-composition
+    name: Shared composition rules
+    description: How Base UI components are composed in this system, which differs from shadcn's Radix version.
+    sections:
+      - kind: guidelines
+        for: all
+        items:
+          - id: render-prop
+            level: must
+            statement: >-
+              Make another element act as a trigger or close button with the `render`
+              prop, e.g. `<DialogTrigger render={<Button variant="outline" />}>`. Never use
+              `asChild`: it's a Radix API that Base UI doesn't have.
+            checkedBy: assisted
+            tags: [composition]
+          - id: link-looks-like-button
+            level: must
+            statement: >-
+              A link to another page that must look like a button is an `<a>` (or
+              Next.js `Link`) with `className={buttonVariants({ … })}`. Never use
+              `Button render={<a />}`: Base UI gives non-`<button>` elements
+              `role="button"`, so screen readers stop calling it a link.
+            evidence:
+              - href: https://www.w3.org/WAI/ARIA/apg/patterns/link/
+                role: WAI-ARIA APG Link pattern
+            checkedBy: assisted
+            tags: [composition, accessibility]
+            uses:
+              - to: button
+          - id: classname-one-off
+            level: should
+            statement: >-
+              Use `className` for a one-off visual tweak. It always wins over the
+              component's styles, because those sit in `@layer components`. If the same
+              look is needed again, ask for a new variant instead of copying classes.
+            checkedBy: manual
+            tags: [composition]
+          - id: hugeicons-only
+            level: should
+            statement: >-
+              Icons are Hugeicons (`@hugeicons/react` with `@hugeicons/core-free-icons`,
+              `strokeWidth={2}`), not lucide, which is shadcn's default.
+            checkedBy: assisted
+            tags: [composition, icons]
+          - id: no-next-imports
+            level: must-not
+            statement: >-
+              Library code must never import `next/*`. The root entry re-exports every
+              component, so one such import breaks the build of every non-Next app
+              (which is why FundCard uses a plain `<img>`). Apps using the library may
+              import `next/link` themselves.
+            checkedBy: manual
+            tags: [composition, build]
+
+  - id: shared-testing
+    name: Story and play function rules
+    description: >-
+      Traps that made play functions fail even though the component was correct,
+      for agents writing stories in `packages/ui`.
+    sections:
+      - kind: guidelines
+        for: agent
+        items:
+          - id: assert-by-state
+            level: must
+            statement: >-
+              Check that a popup (Dialog, Popover, Select, DropdownMenu, Tooltip, toast)
+              is open or closed by state (`data-open` / `data-closed`, the trigger's
+              `aria-expanded`) or by presence in the DOM. Never use `toBeVisible()`:
+              popups animate, and animations pause while the page is in the background.
+            checkedBy: manual
+            tags: [testing]
+          - id: query-portal-with-screen
+            level: must
+            statement: >-
+              Popups are portalled to `document.body`: query them with `screen`, not
+              `canvas`.
+            checkedBy: manual
+            tags: [testing]
+          - id: fire-change-for-typing
+            level: must
+            statement: >-
+              Check `onChange` of Input, Textarea, InputGroup, Combobox (filtering) and
+              InputOTP with `fireEvent.change(el, { target: { value } })`.
+              `userEvent.type` changes the value but never calls React's `onChange`.
+            checkedBy: manual
+            tags: [testing]
+          - id: modal-stories-not-autodocs
+            level: must
+            statement: >-
+              A story that opens a modal with `defaultOpen` needs `tags: ["!autodocs"]`,
+              or the modal covers the Docs page.
+            checkedBy: manual
+            tags: [testing]
+          - id: disabled-check-by-attribute
+            level: must-not
+            statement: >-
+              Never `userEvent.click` a disabled control: the disabled style sets
+              `pointer-events: none`, so the call throws instead of doing nothing. Check
+              by keyboard, `aria-disabled` or computed style.
+            checkedBy: manual
+            tags: [testing]
+
+refs:
+  - href: ./components/Accordion/Accordion.dsds.yaml
+    rel: file
+  - href: ./components/Alert/Alert.dsds.yaml
+    rel: file
+  - href: ./components/AlertDialog/AlertDialog.dsds.yaml
+    rel: file
+  - href: ./components/Avatar/Avatar.dsds.yaml
+    rel: file
+  - href: ./components/Badge/Badge.dsds.yaml
+    rel: file
+  - href: ./components/Breadcrumb/Breadcrumb.dsds.yaml
+    rel: file
+  - href: ./components/Button/Button.dsds.yaml
+    rel: file
+  - href: ./components/ButtonGroup/ButtonGroup.dsds.yaml
+    rel: file
+  - href: ./components/Calendar/Calendar.dsds.yaml
+    rel: file
+  - href: ./components/Card/Card.dsds.yaml
+    rel: file
+  - href: ./components/Chart/Chart.dsds.yaml
+    rel: file
+  - href: ./components/Checkbox/Checkbox.dsds.yaml
+    rel: file
+  - href: ./components/Collapsible/Collapsible.dsds.yaml
+    rel: file
+  - href: ./components/Combobox/Combobox.dsds.yaml
+    rel: file
+  - href: ./components/DatePicker/DatePicker.dsds.yaml
+    rel: file
+  - href: ./components/Dialog/Dialog.dsds.yaml
+    rel: file
+  - href: ./components/Drawer/Drawer.dsds.yaml
+    rel: file
+  - href: ./components/DropdownMenu/DropdownMenu.dsds.yaml
+    rel: file
+  - href: ./components/Empty/Empty.dsds.yaml
+    rel: file
+  - href: ./components/Field/Field.dsds.yaml
+    rel: file
+  - href: ./components/FundCard/FundCard.dsds.yaml
+    rel: file
+  - href: ./components/HoverCard/HoverCard.dsds.yaml
+    rel: file
+  - href: ./components/Input/Input.dsds.yaml
+    rel: file
+  - href: ./components/InputGroup/InputGroup.dsds.yaml
+    rel: file
+  - href: ./components/InputOTP/InputOTP.dsds.yaml
+    rel: file
+  - href: ./components/Kbd/Kbd.dsds.yaml
+    rel: file
+  - href: ./components/Label/Label.dsds.yaml
+    rel: file
+  - href: ./components/NavigationMenu/NavigationMenu.dsds.yaml
+    rel: file
+  - href: ./components/Pagination/Pagination.dsds.yaml
+    rel: file
+  - href: ./components/Popover/Popover.dsds.yaml
+    rel: file
+  - href: ./components/Progress/Progress.dsds.yaml
+    rel: file
+  - href: ./components/RadioGroup/RadioGroup.dsds.yaml
+    rel: file
+  - href: ./components/ScrollArea/ScrollArea.dsds.yaml
+    rel: file
+  - href: ./components/Select/Select.dsds.yaml
+    rel: file
+  - href: ./components/Separator/Separator.dsds.yaml
+    rel: file
+  - href: ./components/Skeleton/Skeleton.dsds.yaml
+    rel: file
+  - href: ./components/Slider/Slider.dsds.yaml
+    rel: file
+  - href: ./components/Spinner/Spinner.dsds.yaml
+    rel: file
+  - href: ./components/Switch/Switch.dsds.yaml
+    rel: file
+  - href: ./components/Table/Table.dsds.yaml
+    rel: file
+  - href: ./components/Tabs/Tabs.dsds.yaml
+    rel: file
+  - href: ./components/Textarea/Textarea.dsds.yaml
+    rel: file
+  - href: ./components/Toaster/Toaster.dsds.yaml
+    rel: file
+  - href: ./components/Toggle/Toggle.dsds.yaml
+    rel: file
+  - href: ./components/ToggleGroup/ToggleGroup.dsds.yaml
+    rel: file
+  - href: ./components/Tooltip/Tooltip.dsds.yaml
+    rel: file

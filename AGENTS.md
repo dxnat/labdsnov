@@ -4,11 +4,11 @@ This file provides guidance to AI coding agents (Claude Code, Codex, etc.) worki
 
 ## Project
 
-A pnpm monorepo for **`@designil/labdsnov`**, a public npm design system based on [shadcn/ui](https://ui.shadcn.com) (React 19 + TypeScript, Tailwind CSS v4). Its components come from the DSADV member-portal app (`~/Desktop/dsadv`, a Next.js 16 app for a Thai-language superannuation portal). The app keeps its own copies, so the two codebases are separate.
+A pnpm monorepo for **`@designil/labdsnov`**, a public npm design system based on [shadcn/ui](https://ui.shadcn.com) (React 19 + TypeScript, Tailwind CSS v4). Its components come from the `labdsnovweek1` app ([dxnat/labdsnovweek1](https://github.com/dxnat/labdsnovweek1), `~/Desktop/labdsnovweek1`, a Next.js 16 prototype of a Thai-language superannuation member portal), which now installs this package. The app keeps its own copies, so the two codebases are separate.
 
 - `packages/ui`: the library (Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Chart, Checkbox, Collapsible, Combobox, DatePicker, Dialog, Drawer, DropdownMenu, Empty, Field, FundCard, HoverCard, Input, InputGroup, InputOTP, Kbd, Label, NavigationMenu, Pagination, Popover, Progress, RadioGroup, ScrollArea, Select, Separator, Skeleton, Slider, Spinner, Switch, Table, Tabs, Textarea, Toaster, Toggle, ToggleGroup, Tooltip). Most are ported from shadcn's `base-luma` style (the app's `components.json` style); FundCard is the app's own, and DatePicker composes Popover + Calendar + Button (shadcn only has a recipe for it).
 - `apps/storybook`: Storybook 10 config only (private, not published). It renders the `*.stories.tsx` files that sit next to each component in `packages/ui`. Every component has stories; add one for each new component.
-- Versions are managed with Changesets (`.changeset/`), starting from the stable 1.0.0 on npm. Publishing is manual and done by the maintainer (see `RELEASING.md`): never run `npm publish`/`pnpm publish` or `changeset publish`, and never commit snapshot versions.
+- Versions are managed with Changesets (`.changeset/`), starting from the stable 1.0.0 on npm. **CI publishes** (`.github/workflows/release.yml`, see `RELEASING.md`). A push to `develop` publishes `x.y.z-beta.N` under the `beta` dist-tag. A push to `main` opens the "chore: version packages" PR, and merging that PR publishes `x.y.z` under `latest`. Agents never run `npm publish`, `pnpm publish`, `changeset publish` or `changeset version` locally. They never commit snapshot versions and never edit the Version Packages PR by hand. They add a changeset (`pnpm changeset`) to every PR that changes what ships. Feature PRs go into `develop`, hotfixes into `main`.
 
 ## Guides and Foundations docs (read first)
 
@@ -21,15 +21,49 @@ A pnpm monorepo for **`@designil/labdsnov`**, a public npm design system based o
 
 The tables between `<!-- generated:NAME -->` markers are written by `pnpm tokens:docs` (`packages/ui/scripts/tokens.mjs`) from `theme.css`. Don't edit them by hand. The script also holds the Thai description of every token and the list of contrast pairs. `pnpm tokens:docs` fails if a token has no description.
 
+## Building UI, prototypes or designs with the library (read first)
+
+Before you build a screen, prototype, story or Figma design with these components (here, in the `labdsnovweek1` app, or with the Figma MCP tools), read the context layer, in this order:
+
+1. `packages/ui/src/index.dsds.yaml`: app setup, then the `shared` rules every screen follows. These are accessibility (`shared-a11y`), Thai copy and Buddhist-era dates (`shared-content`) and composition (`shared-composition`: `render` not `asChild`, links that look like buttons).
+2. For each component you plan to use, `components/<Name>/<Name>.dsds.yaml`. Read its `when-to-use` section first. If a `must-not` or `should-not` item matches your case, use the component in its `alternatives` instead. Then read the how-to-use and Accessibility sections, `traits` (the only variants and sizes that exist) and `combos` (pairings to avoid).
+3. `<Name>.md` when you need the token tables or a longer example.
+
+While building:
+
+- `must` / `must-not` rules are hard limits. `should` / `should-not` rules are defaults; if you break one, say why.
+- Use only variants, sizes and parts listed in `traits` and the anatomy definitions. Don't invent props. If the design needs something missing, mark the gap and ask; don't fake it with `className`.
+- Write UI copy in Thai with the Buddhist year, as the `shared-content` rules say.
+- Items under "Open decisions" are unresolved. Don't decide them; list the ones your design depends on.
+- When you hand the work over, list the `must` rules you checked and any rule you couldn't meet.
+
 ## Component usage docs (read first)
 
 Every component has a usage doc beside it: `packages/ui/src/components/<Name>/<Name>.md`, for every component listed above. They're written in Thai for designers and AI agents building UI.
 
-- **Before using or changing a component, read its `<Name>.md`.** It says when to use it, when not to and what to use instead, which props, variants and sizes exist, the content rules (labels, button order, Thai copy) and which tokens it uses. Follow it when you build UI with the library, e.g. in stories or in the DSADV app.
+- **Before using or changing a component, read its `<Name>.md`.** It says when to use it, when not to and what to use instead, which props, variants and sizes exist, the content rules (labels, button order, Thai copy) and which tokens it uses. Follow it when you build UI with the library, e.g. in stories or in the `labdsnovweek1` app.
 - Items marked `TODO` are open design decisions. Don't fill them in by guessing: ask, or leave the TODO in place.
 - **Keep the doc in sync.** When you add, rename or remove a prop, variant, size or token use, or change behaviour, update the matching `<Name>.md` in the same change.
 - **Storybook shows them.** Each story file imports its doc (`import guidelines from "./<Name>.md?raw"`) and passes it through `usageDoc()` (`src/storybook/usageDoc.ts`, which drops the `# Title` line and unlinks relative `.md` links) into `parameters.docs.description.component`, so the doc appears at the top of the component's Docs page. `src/storybook/` is Storybook-only and excluded from `tsconfig.build.json`.
 - **New components need one.** Follow the existing docs' sections: Purpose (one line), Import and usage (the shared one-time app setup plus an import and a minimal snippet), When to use, When not to use, Props and variants (only ones that exist), Tokens used (a "Component tokens" table for the component's own tokens, then a "Semantic tokens" table with light and dark values from `theme.css`), and one example taken from the stories. Leave out implementation details (exports, data attributes, CSS utilities), and mark anything unsure as `TODO`.
+
+## Context layer (DSDS, read first)
+
+Each component also has `packages/ui/src/components/<Name>/<Name>.dsds.yaml`, in English. It follows the [Design System Doc Spec](https://designsystemdocspec.org) (DSDS) 0.23.2, and `packages/ui/src/index.dsds.yaml` ties the files together. That base document holds the `labdsnov` system entry, the rules every component shares (`shared-a11y`, `shared-content`, `shared-composition`, `shared-testing`) and a `rel: file` ref to every component file. The `.md` usage doc is the page people read. The `.dsds.yaml` holds the same design knowledge as structured, checkable rules for agents and tools:
+
+- **guidelines**: `framing: when-to-use` (with `alternatives` pointing at the component to use instead) and how-to-use. Every rule has a `level` (`must` / `should` / `may` / `should-not` / `must-not`; treat `must`/`must-not` as hard limits) and `checkedBy`. Where they apply, a rule also has `evidence` (the WCAG/APG criterion, the contrast ratio from `tokens:check`) and `checks` (`./<Name>.stories.tsx#Story` for a play function, `scripts/tokens.mjs` for contrast). A rule that repeats a shared one points at it with `rel: same-as`.
+- **traits / combos**: variants and states named exactly as the props are. Combos are pairings to avoid.
+- **definitions**: anatomy, keyboard and states. **Open decisions**: the `.md`'s TODOs. Don't resolve them by guessing.
+- Prose is English. Real UI copy (labels, `aria-label`, messages, dates) stays Thai, in quotes.
+- Token values are never copied here: they live in `theme.css`.
+
+Keep it in sync like the `.md`: when you change a prop, variant, size, behaviour or story name, update `<Name>.dsds.yaml` in the same change. A new component needs a `.dsds.yaml` and a `rel: file` ref in `index.dsds.yaml`. `pnpm dsds:check` (`packages/ui/scripts/dsds.mjs`, run in CI) checks these things:
+
+- the files validate against the vendored DSDS schema (`scripts/dsds/`, Apache-2.0)
+- every `to`, `dsds:` link, file and story reference resolves
+- `must`/`must-not` rules have `checkedBy`, and `automated` rules have a `checks` href
+- every component has a when-to-use section
+- each enum trait matches the `const <id>Class = { … }` lookup in the component source. A sub-part lookup maps to a prefixed trait id: `itemVariantClass` → `itemVariant`.
 
 ## Commands
 
@@ -44,6 +78,7 @@ pnpm pack:dry                       # what @designil/labdsnov would publish
 pnpm changeset                      # add a changeset for a change that ships in packages/ui
 pnpm tokens:check                   # WCAG AA contrast of every token pair, light and dark (exit 1 on failure)
 pnpm tokens:docs                    # regenerate the token and contrast tables in packages/ui/docs
+pnpm dsds:check                     # validate the DSDS context layer (.dsds.yaml) against the schema and the code
 pnpm check:dist                     # after build: the "use client" list and dist/styles.css layers (see "Checking a build")
 pnpm --filter @designil/labdsnov build        # one package
 pnpm storybook                      # http://localhost:6006
@@ -54,12 +89,12 @@ pnpm --filter @designil/labdsnov figma:publish   # publish them to Figma (needs 
 
 There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm tokens:check`, by inspecting `packages/ui/dist/` (see "Checking a build"), and in Storybook: story `play` functions are interaction checks, shown as pass/fail in the Interactions panel.
 
-**CI** (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `develop`: `format:check`, `lint`, `typecheck`, `tokens:check`, `build`, then `check:dist`. On a push to `develop`, after those pass, the `beta-snapshot` job versions a `x.y.z-beta.<run number>` snapshot in its own checkout (skipped when no changesets are pending), builds it and uploads the packed `.tgz` as an artifact. It doesn't publish or commit (see `RELEASING.md`). Run the same commands locally before opening a PR. CI doesn't run Storybook or the `play` functions. When the `"use client"` list changes, update `EXPECTED_CLIENT` in `packages/ui/scripts/check-dist.mjs` as well as "Checking a build". `tokens.mjs` and `TokenSwatches` accept Prettier's multi-line `color-mix(…)` values in `theme.css`.
+**CI** (`.github/workflows/ci.yml`) runs on pull requests into `main` and `develop`, and `release.yml` calls it on every push to them: `format:check`, `lint`, `typecheck`, `tokens:check`, `dsds:check`, `build`, then `check:dist`. After those pass, `release.yml` does one of three things. On `develop`, its `beta` job versions an `x.y.z-beta.<run number>` snapshot in its own checkout (skipped when no changesets are pending), builds it and publishes it under `beta`, without committing. On `main`, its `stable` job either opens the Version Packages PR, or runs `pnpm release` (`packages/ui/scripts/release.mjs`). That script publishes only a version that isn't on npm yet, tags `vX.Y.Z`, creates the GitHub Release and syncs `main` into `develop`. Publishing uses npm Trusted Publishing, so there's no token. Run the same commands locally before opening a PR. CI doesn't run Storybook or the `play` functions. When the `"use client"` list changes, update `EXPECTED_CLIENT` in `packages/ui/scripts/check-dist.mjs` as well as "Checking a build". `tokens.mjs` and `TokenSwatches` accept Prettier's multi-line `color-mix(…)` values in `theme.css`.
 
 ## Component conventions (`packages/ui/src/components/<Name>/`)
 
 - **Base UI, not Radix.** Components wrap `@base-ui/react`. To render a custom element as a trigger/close, use the `render` prop (`<DialogTrigger render={<Button />}>`), not `asChild`. Icons are Hugeicons (`@hugeicons/react` + `@hugeicons/core-free-icons`), not lucide.
-- **One folder per component:** `<Name>.tsx` + `<Name>.module.css` + `index.ts` + `<Name>.stories.tsx` + `<Name>.md` (usage doc in Thai, see "Component usage docs"). Story files are excluded from `tsconfig.build.json`, and the Vite build only follows imports from `index.ts`, so they never reach `dist`. Storybook is a devDependency of `packages/ui` because stories import `storybook/test`.
+- **One folder per component:** `<Name>.tsx` + `<Name>.module.css` + `index.ts` + `<Name>.stories.tsx` + `<Name>.md` (usage doc in Thai, see "Component usage docs") + `<Name>.dsds.yaml` (context layer in English, see "Context layer"). Story files are excluded from `tsconfig.build.json`, and the Vite build only follows imports from `index.ts`, so they never reach `dist`. Storybook is a devDependency of `packages/ui` because stories import `storybook/test`.
 - **`<Name>.tsx` has no Tailwind class strings.** It maps semantic props to module classes through a typed lookup (`const variantClass = { default: styles.variantDefault, … } as const`; the `XVariant` type is `keyof typeof variantClass`). It merges the caller's `className` last with `cn(styles.root, variantClass[variant], className)`, using the `cn` package (shadcn's clsx + tailwind-merge replacement), and sets `data-slot`/`data-variant`/`data-size`. To add a look, add a prop and a module class; there is no `cva`.
 - **Colours in a module come from component tokens**, written as arbitrary-property utilities: `@apply bg-(--button-primary-bg) text-(--button-primary-fg);`. Don't use semantic colour utilities (`bg-primary`, `text-destructive/90`) for anything a designer would want to change per component. Add a token in `theme.css` instead, and list it in the doc's "Component tokens" table. Layout-only rules can still use semantic utilities (e.g. `bg-border` for a separator).
 - **Focus and invalid states are shared**: `focus-visible:border-(--focus-ring) focus-visible:ring-2 focus-visible:ring-(--focus-ring)` (solid, not a faint halo), and `aria-invalid:border-(--invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--invalid-ring) aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-(--invalid-border)`, so an invalid field still shows focus. Destructive variants use the same focus ring.
@@ -89,13 +124,13 @@ There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm t
 ## Build (`packages/ui/vite.config.ts`)
 
 - Vite library mode with `@tailwindcss/vite`: tsup/esbuild can't run Tailwind `@apply` inside CSS modules.
-- ESM only, with `preserveModules`, so there's one output file per source file. Module classes are scoped as `dsadv_[local]_[hash]`.
+- ESM only, with `preserveModules`, so there's one output file per source file. Module classes are scoped as `labdsnov_[local]_[hash]`.
 - Rollup strips module-level directives. The local `preserveUseClient` plugin re-adds `"use client"` to outputs whose source starts with it.
 - Everything in `dependencies`/`peerDependencies` is external: `react` and `react-dom` are the only peers. Nothing may import `next/*`, because the root entry re-exports every component, so one Next import would break bundling in non-Next apps (FundCard uses a plain `<img>`). `sonner` (a dependency) powers Toaster; unlike shadcn's version it doesn't use `next-themes`, it follows the `.dark` class on `<html>`. Calendar uses `react-day-picker` + `date-fns`, InputOTP uses `input-otp`, Chart uses `recharts`. Types come from `tsc -p tsconfig.build.json`.
 
 ## Storybook (`apps/storybook`)
 
-- **Framework:** `@storybook/nextjs-vite`, matching the DSADV app. The `styled-jsx` "Failed to resolve dependency" warning at startup is harmless.
+- **Framework:** `@storybook/nextjs-vite`, matching the `labdsnovweek1` app. The `styled-jsx` "Failed to resolve dependency" warning at startup is harmless.
 - **Loads the library from source, not `dist`.** `.storybook/main.ts` aliases `@designil/labdsnov` → `packages/ui/src/index.ts` and `@designil/labdsnov/styles.css` → `src/styles/index.css`, and adds `@tailwindcss/vite`, so component edits hot-reload without `pnpm build`. `tsconfig.json` `paths` mirrors the alias for typechecking.
 - **`.storybook/preview.ts`:**
   - imports `@designil/labdsnov/styles.css` exactly as a consumer would, then `preview.css`

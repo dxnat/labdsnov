@@ -1,0 +1,179 @@
+kind: component
+id: date-picker
+name: DatePicker
+description: >-
+  A form button that opens a calendar in a popup to pick one date, shown in Thai with the
+  Buddhist year ("13 พ.ย. 2569"). Composed from Popover + Calendar + Button (shadcn only
+  has a recipe for this).
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, date]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use as a date field in a form, e.g. employment start date, effective date.
+      - level: may
+        statement: >-
+          Use for birth dates or other distant dates when the month/year dropdowns are turned
+          on through `calendarProps` (story `DateOfBirth`).
+        example:
+          ref:
+            href: ./DatePicker.stories.tsx#DateOfBirth
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't use for date ranges (not supported). Compose `Calendar mode="range"` in a
+          <dsds:popover> yourself.
+        alternatives:
+          - to: calendar
+          - to: popover
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use to show a date that can't be edited. Show it as text, "13 พ.ย. 2569".
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: label-by-id
+        level: must
+        statement: >-
+          Put an `id` on DatePicker (it lands on the button) and bind it to `<Label htmlFor>`.
+          Otherwise the button's name is just "เลือกวันที่" (choose a date) or the date,
+          with no hint of what the field is.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+            role: WCAG 2.2 SC 3.3.2 (A)
+        uses:
+          - to: label
+        checkedBy: manual
+      - id: value-is-date
+        level: must
+        statement: >-
+          The value is a `Date` (`value` / `onValueChange`); `onValueChange` gets `undefined`
+          when cleared. Keep it in Client Component state and send it to the server as ISO,
+          not as the displayed text (which uses the Buddhist year).
+        checkedBy: manual
+      - id: limit-range
+        level: must
+        statement: >-
+          Restrict pickable dates through `calendarProps.disabled` (e.g. birth date
+          `{ after: today }`, effective date `{ before: today }`) instead of validating after
+          the pick.
+        uses:
+          - to: calendar
+        checkedBy: manual
+      - id: closes-on-select
+        level: should
+        statement: >-
+          Picking a date closes the popup and returns focus to the button. No "ตกลง" (OK)
+          button is needed.
+        checks:
+          - href: ./DatePicker.stories.tsx#PickDate
+            role: test
+            note: play function checks that after picking, the button shows "20 พ.ย. 2569" and aria-expanded="false"
+        checkedBy: automated
+      - id: full-width-in-form
+        level: should
+        statement: >-
+          It's 240px wide by default. In forms add `className="w-full"` to match other
+          fields.
+        checkedBy: manual
+      - id: placeholder-default
+        level: may
+        statement: >-
+          Use the default `placeholder` "เลือกวันที่" (choose a date). Change it when it adds
+          meaning, e.g. "เลือกวันเกิด" (choose date of birth).
+      - id: no-date-fns-format
+        level: must-not
+        statement: >-
+          Don't format a date shown next to the field with `date-fns` `th` to match the
+          button. Use
+          `Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric" })`.
+        refs:
+          - to: shared-content#buddhist-year
+            rel: relates-to
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: invalid-described
+        level: must
+        statement: >-
+          An invalid field gets `aria-invalid` and `aria-describedby` pointing at the
+          `FieldError` (both props are passed on to the button).
+        refines:
+          - to: shared-a11y#invalid-has-message
+        checkedBy: manual
+      - id: placeholder-contrast
+        level: must
+        statement: >-
+          The muted placeholder text passes 5.97:1 light / 8.43:1 dark on the page
+          background.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "คำอธิบายบนพื้นหน้า"
+        checkedBy: automated
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Date ranges aren't supported, there's no typed date field, and the look (an outline
+          button with a calendar icon) differs from Input / Select (`filled`); it's not
+          decided whether to make them match.
+
+sourceFiles:
+  - platform: react
+    file: ./DatePicker.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { DatePicker } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled
+  - traitType: state
+    kind: boolean
+    id: aria-invalid
+    name: Invalid
+    description: >-
+      Invalid value; red border
+  - traitType: state
+    kind: boolean
+    id: empty
+    description: >-
+      Nothing picked yet; shows the muted placeholder
+
+uses:
+  - to: popover
+  - to: calendar
+  - to: button
+alternatives:
+  - to: calendar
+
+refs:
+  - href: ./DatePicker.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./DatePicker.stories.tsx
+    rel: demo
+    role: CSF stories

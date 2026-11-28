@@ -1,0 +1,206 @@
+kind: component
+id: alert
+name: Alert
+description: >-
+  An in-page message box for important information or a problem users should know
+  about now, which stays visible until it's resolved. Card background, icon on the
+  left, text on the right.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [feedback]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for information about this page that must stay visible until resolved,
+          e.g. invalid bank details, no beneficiary named yet.
+      - level: should
+        statement: >-
+          Use for errors about the whole form (e.g. it couldn't be submitted), placed
+          above the form.
+      - level: must-not
+        statement: >-
+          Never use it for the result of an action that can disappear on its own, such
+          as "บันทึกแล้ว" (saved); use a `toast` (<dsds:toaster>).
+        alternatives:
+          - to: toaster
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use it when users must decide before going on; use <dsds:alert-dialog>
+          or <dsds:dialog>.
+        alternatives:
+          - to: alert-dialog
+          - to: dialog
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use it for an error in a single field; use `FieldError` in
+          <dsds:field>.
+        alternatives:
+          - to: field
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it for a short status of an item in a table or card; use
+          <dsds:badge>.
+        alternatives:
+          - to: badge
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: icon-first-child
+        level: must
+        statement: >-
+          The icon (if any) is the first child of `Alert`. The grid layout puts the
+          icon on the left and the text on the right; an icon placed after
+          `AlertTitle` breaks the layout.
+        checkedBy: manual
+      - id: destructive-is-error
+        level: must
+        statement: >-
+          `destructive` is only for errors or things that must be fixed. General
+          information, advice and things not done yet (e.g. no beneficiary named) use
+          `default`.
+        checkedBy: manual
+      - id: title-says-problem
+        level: should
+        statement: >-
+          `AlertTitle` states the problem in one line ("ไม่สามารถรับเงินสมทบได้",
+          contributions can't be received) and `AlertDescription` gives the cause or
+          what to do.
+        checkedBy: manual
+      - id: action-xs
+        level: should
+        statement: >-
+          The button in `AlertAction` (top right) is `Button size="xs"
+          variant="outline"`, one button only, with verb text such as "ระบุเลย"
+          (add now).
+        example:
+          ref:
+            href: ./Alert.stories.tsx#WithAction
+            rel: demo
+        uses:
+          - to: button
+        checkedBy: manual
+      - id: no-success-variant
+        level: must-not
+        statement: >-
+          Never build a green or yellow Alert yourself with `className`. Even though
+          the `--success` / `--warning` tokens exist, those variants don't yet (see
+          Open decisions).
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: role-alert
+        level: must
+        statement: >-
+          Every Alert has `role="alert"`, so screen readers read it as soon as it
+          appears. Show it only when something has actually happened; never leave a
+          general-information Alert on every page.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/alert/
+            role: WAI-ARIA APG Alert pattern
+        checks:
+          - href: ./Alert.stories.tsx#Playground
+            role: test
+            note: The play function checks role="alert"
+        checkedBy: automated
+      - id: error-text-contrast
+        level: must
+        statement: >-
+          The red text of `destructive` (`--destructive` on `--card`) passes 6.52:1
+          light and 6.98:1 dark. Don't place an Alert on any background other than the
+          page or a card without checking.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "ข้อความผิดพลาดใน Card / Alert" (error text in Card / Alert)
+        checkedBy: automated
+      - id: not-colour-only
+        level: must
+        statement: >-
+          The meaning must be in the text (`AlertTitle`), not only in the red colour or
+          the icon.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+            role: WCAG 2.2 SC 1.4.1 (A)
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Alert
+        definition: >-
+          The frame. Takes `variant` and has `role="alert"`.
+      - term: Icon
+        definition: >-
+          A Hugeicons icon as the first child (optional, see story `WithoutIcon`).
+      - term: AlertTitle
+        definition: >-
+          The title, 14px medium.
+      - term: AlertDescription
+        definition: >-
+          The detail, muted (`default`); links in the text are underlined.
+      - term: AlertAction
+        definition: >-
+          A small button in the top right.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          There are no `success` / `warning` variants yet, and it isn't decided whether
+          non-urgent information should use `role="status"` instead of `role="alert"`.
+
+sourceFiles:
+  - platform: react
+    file: ./Alert.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Alert, AlertAction, AlertDescription, AlertTitle } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: variant
+    description: >-
+      What the message means.
+    values:
+      - id: default
+        description: >-
+          General information. Card background, normal text, muted description.
+      - id: destructive
+        description: >-
+          An error or something to fix. Card background, red text and icon.
+
+uses:
+  - to: button
+alternatives:
+  - to: toaster
+  - to: alert-dialog
+  - to: badge
+
+refs:
+  - href: ./Alert.md
+    rel: relates-to
+    role: Usage doc in Thai
+  - href: ./Alert.stories.tsx
+    rel: demo
+    role: CSF stories
