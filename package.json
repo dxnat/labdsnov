@@ -15,7 +15,9 @@
     "build-storybook": "pnpm --filter @labdsnov/storybook build-storybook",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,md}\"",
     "check:dist": "pnpm --filter @designil/labdsnov check:dist",
-    "changeset": "changeset"
+    "dsds:check": "pnpm --filter @designil/labdsnov dsds:check",
+    "changeset": "changeset",
+    "release": "node packages/ui/scripts/release.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

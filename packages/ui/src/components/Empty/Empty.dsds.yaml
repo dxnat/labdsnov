@@ -1,0 +1,171 @@
+kind: component
+id: empty
+name: Empty
+description: >-
+  A message shown in place of a list or page that has no data yet, saying why and what
+  to do next. Content is centred with 48px padding.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [feedback]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for a list that's still empty, e.g. no beneficiaries or no documents yet.
+      - level: should
+        statement: >-
+          Use for a search or filter with no results ("ไม่พบธุรกรรม", no transactions found).
+      - level: must-not
+        statement: >-
+          Don't show it while loading. Use <dsds:skeleton>, and show "ยังไม่มี…"
+          (nothing yet) only once loading has finished and the list really is empty.
+        alternatives:
+          - to: skeleton
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use it when loading failed. Use a `destructive` <dsds:alert>, because the
+          data may exist.
+        alternatives:
+          - to: alert
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it inside a Select or Combobox list. Use `ComboboxEmpty`
+          (<dsds:combobox>).
+        alternatives:
+          - to: combobox
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: title-states-what
+        level: must
+        statement: >-
+          `EmptyTitle` says what is empty ("ยังไม่มีเอกสาร", no documents yet;
+          "ไม่พบธุรกรรม", no transactions found), not "ไม่มีข้อมูล" (no data).
+        checkedBy: manual
+      - id: description-next-step
+        level: should
+        statement: >-
+          `EmptyDescription` gives the reason or the next step. An empty filter result tells
+          the user to change the filter ("ลองเปลี่ยนช่วงวันที่", try another date range).
+        checkedBy: manual
+      - id: one-action
+        level: should
+        statement: >-
+          A list that's empty because the user hasn't added anything yet has one primary
+          button in `EmptyContent`, worded like the title ("เพิ่มผู้รับผลประโยชน์", add
+          beneficiary). An empty search result needs no button.
+        uses:
+          - to: button
+        checkedBy: manual
+      - id: media-icon
+        level: should
+        statement: >-
+          Prefer `EmptyMedia variant="icon"` (icon in a 40px grey square). Use `default` for
+          a full-size illustration.
+        example:
+          ref:
+            href: ./Empty.stories.tsx#MediaVariants
+            rel: demo
+        checkedBy: manual
+      - id: border-standalone
+        level: may
+        statement: >-
+          Add `className="border"` (dashed outline) when Empty stands in for a whole list
+          area. Leave it off inside a card that already has a border.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: announce-after-filter
+        level: should
+        statement: >-
+          An empty filter result that appears without a page load is wrapped in
+          `role="status"`, so screen readers hear that nothing was found.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+            role: WCAG 2.2 SC 4.1.3 (AA)
+        checkedBy: manual
+      - id: title-not-heading
+        level: should
+        statement: >-
+          `EmptyTitle` is a `<div>`, not a page heading. The section's `h2` belongs outside
+          Empty (see Open decisions).
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Empty
+        definition: >-
+          The container. No border unless you add `border`.
+      - term: EmptyHeader
+        definition: >-
+          Media + Title + Description.
+      - term: EmptyMedia
+        definition: >-
+          Icon or image. Takes `variant`.
+      - term: EmptyTitle
+        definition: >-
+          Heading, 18px medium.
+      - term: EmptyDescription
+        definition: >-
+          Reason or next step. Links in the text are underlined.
+      - term: EmptyContent
+        definition: >-
+          Buttons or the next action.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          The title is a `<div>`; its heading level can't be chosen yet.
+
+sourceFiles:
+  - platform: react
+    file: ./Empty.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: mediaVariant
+    name: EmptyMedia variant
+    description: >-
+      The `variant` prop of `EmptyMedia`.
+    values:
+      - id: default
+        description: >-
+          The icon or image at its own size.
+      - id: icon
+        description: >-
+          The icon in a 40px grey square.
+
+alternatives:
+  - to: skeleton
+  - to: alert
+
+refs:
+  - href: ./Empty.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Empty.stories.tsx
+    rel: demo
+    role: CSF stories

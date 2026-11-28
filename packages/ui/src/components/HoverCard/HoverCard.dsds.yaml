@@ -1,0 +1,157 @@
+kind: component
+id: hover-card
+name: HoverCard
+description: >-
+  A floating card that previews information when a link is hovered or focused, e.g. a
+  fund summary on a fund name. 288px wide, 22px corner radius. Wraps Base UI's
+  `PreviewCard`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [overlay]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for a short preview of what a link leads to, such as a fund's risk and return.
+      - level: must-not
+        statement: >-
+          Don't put buttons or inputs in the card. Use <dsds:popover>, which opens on click.
+        alternatives:
+          - to: popover
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't put information the user needs to finish a task in the card. Show it on the
+          page: mobile has no hover.
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it for a one-line explanation of a button or icon. Use <dsds:tooltip>.
+        alternatives:
+          - to: tooltip
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: trigger-has-href
+        level: must
+        statement: >-
+          `HoverCardTrigger` is an `<a>` and must have an `href` to a page with the full
+          information. On mobile there's no hover, so tapping goes to that page.
+        checkedBy: manual
+      - id: content-duplicated
+        level: must
+        statement: >-
+          Everything in the card must also be available on the linked page. The card is
+          supplementary only.
+        checkedBy: manual
+      - id: trigger-looks-like-link
+        level: should
+        statement: >-
+          The link that opens the card looks like a link
+          (`font-medium text-primary underline underline-offset-4`), not plain text, so users
+          know there's something to hover.
+        example:
+          ref:
+            href: ./HoverCard.stories.tsx#Playground
+            rel: demo
+        checkedBy: manual
+      - id: short-preview
+        level: should
+        statement: >-
+          Keep content to 2–4 lines: the name (and a risk <dsds:badge>), a muted description,
+          and one key figure.
+        uses:
+          - to: badge
+        checkedBy: manual
+      - id: default-delays
+        level: may
+        statement: >-
+          You can tune `delay` / `closeDelay` on `HoverCardTrigger`, but the defaults stop
+          the card popping up when the pointer merely passes over.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: focus-opens
+        level: must
+        statement: >-
+          Focusing the link with the keyboard opens the card and Escape closes it, so
+          keyboard users get the same information as mouse users.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html
+            role: WCAG 2.2 SC 1.4.13 (AA)
+        checks:
+          - href: ./HoverCard.stories.tsx#FocusToOpen
+            role: test
+          - href: ./HoverCard.stories.tsx#HoverToOpen
+            role: test
+            note: play function checks data-open / data-closed on hover and unhover
+        checkedBy: automated
+      - id: hoverable
+        level: must
+        statement: >-
+          The pointer can move from the link into the card without it closing. Don't set
+          `closeDelay={0}`.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html
+            role: WCAG 2.2 SC 1.4.13 (AA)
+        checkedBy: manual
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#assert-by-state
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: HoverCard
+        definition: >-
+          Root. Takes `open` / `onOpenChange`, `defaultOpen`.
+      - term: HoverCardTrigger
+        definition: >-
+          The `<a href>` link. Takes `delay`, `closeDelay`.
+      - term: HoverCardContent
+        definition: >-
+          The floating card. Takes `side` (default `bottom`, flips when there's no room),
+          `align` (`center`), `sideOffset` (4).
+
+sourceFiles:
+  - platform: react
+    file: ./HoverCard.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { HoverCard, HoverCardContent, HoverCardTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      The card is open (`data-open`).
+
+alternatives:
+  - to: tooltip
+  - to: popover
+
+refs:
+  - href: ./HoverCard.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./HoverCard.stories.tsx
+    rel: demo
+    role: CSF stories

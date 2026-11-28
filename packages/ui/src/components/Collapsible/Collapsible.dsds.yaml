@@ -1,0 +1,146 @@
+kind: component
+id: collapsible
+name: Collapsible
+description: >-
+  Hides and shows a single section of content with a button, e.g. fee details. It has
+  no look of its own. Wraps Base UI's `Collapsible`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [disclosure]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for supporting detail most people don't need to read, e.g. how fees are
+          calculated.
+      - level: should
+        statement: >-
+          Use to hide advanced options in a form.
+      - level: must-not
+        statement: >-
+          Don't hide information users need to decide (e.g. the total fee). Show it on the
+          page. Collapsible may only hide the breakdown of a figure that's already shown.
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use for several stacked sections such as an FAQ. Use <dsds:accordion>.
+        alternatives:
+          - to: accordion
+      - level: should-not
+        statement: >-
+          Don't use for content that floats over the page. Use <dsds:popover>.
+        alternatives:
+          - to: popover
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: trigger-is-button
+        level: must
+        statement: >-
+          The trigger has no look of its own. Write it as
+          `<CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>`.
+        refs:
+          - to: shared-composition#render-prop
+            rel: relates-to
+        uses:
+          - to: button
+        checkedBy: assisted
+      - id: trigger-says-what
+        level: should
+        statement: >-
+          The button text says what will be shown ("ดูรายละเอียด", see details). Don't
+          change it to "ซ่อน" (hide) when open: `aria-expanded` and the rotated chevron
+          convey the state.
+        checkedBy: manual
+      - id: rotate-chevron
+        level: may
+        statement: >-
+          Rotate the chevron with `className="[&[data-panel-open]_svg]:rotate-180"` on the
+          trigger.
+      - id: find-in-page
+        level: may
+        statement: >-
+          For content users may search with Ctrl+F, use `keepMounted` together with
+          `hiddenUntilFound` on `CollapsibleContent`.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: aria-expanded
+        level: must
+        statement: >-
+          The trigger has `aria-expanded` matching the state, and Enter or Space opens and
+          closes it.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
+            role: WAI-ARIA APG Disclosure pattern
+        checks:
+          - href: ./Collapsible.stories.tsx#OpenAndClose
+            role: test
+          - href: ./Collapsible.stories.tsx#Keyboard
+            role: test
+        checkedBy: automated
+      - id: content-after-trigger
+        level: should
+        statement: >-
+          Place `CollapsibleContent` right after the trigger in DOM order, so the next Tab
+          goes into the content just opened.
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Collapsible
+        definition: >-
+          Root; takes `open` / `onOpenChange`, `defaultOpen`, `disabled`
+      - term: CollapsibleTrigger
+        definition: >-
+          The open/close button; use `render` with Button
+      - term: CollapsibleContent
+        definition: >-
+          The content; its height animates open/closed in 200ms. Takes `keepMounted`.
+
+sourceFiles:
+  - platform: react
+    file: ./Collapsible.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      Content is open; the trigger has `data-panel-open` and `aria-expanded="true"`
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      The trigger can't open or close
+
+uses:
+  - to: button
+alternatives:
+  - to: accordion
+  - to: popover
+
+refs:
+  - href: ./Collapsible.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Collapsible.stories.tsx
+    rel: demo
+    role: CSF stories

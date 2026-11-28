@@ -36,10 +36,27 @@ It ships no Tailwind utility classes. If your app uses Tailwind, utilities you p
 
 Then, in your app:
 
-- **Heading font**: set the `--font-heading` CSS variable on `<html>`. The DSADV app uses IBM Plex Sans Thai via `next/font` with `variable: "--font-heading"`. Body text uses the system font stack.
+- **Heading font**: set the `--font-heading` CSS variable on `<html>`. The `labdsnovweek1` app uses IBM Plex Sans Thai via `next/font` with `variable: "--font-heading"`. Body text uses the system font stack.
 - **Dark mode**: add the `dark` class to `<html>` (for example with `next-themes` and `attribute="class"`).
 - **Toasts and tooltips**: if you use them, mount `<Toaster />` and `<TooltipProvider>` once near the root.
 - **Theming**: override any token after the import, e.g. `:root { --primary: oklch(0.55 0.2 260); }`. Re-check contrast when you change colours.
+
+## For AI agents (prototypes, screens, designs)
+
+The package ships a machine-readable context layer in the [Design System Doc Spec](https://designsystemdocspec.org) (DSDS) format. Before building UI with these components, an agent should read:
+
+1. `node_modules/@designil/labdsnov/src/index.dsds.yaml`: app setup and the rules every screen shares (accessibility, Thai copy, Buddhist-year dates, composition).
+2. `node_modules/@designil/labdsnov/src/components/<Name>/<Name>.dsds.yaml` for each component it uses: when to use it and what to use instead, rules with a strength (`must` … `must-not`), the variants and sizes that exist, and pairings to avoid.
+
+`must` / `must-not` rules are hard limits. Items under "Open decisions" aren't settled, so don't guess them. The Thai usage doc for each component (`<Name>.md`) sits beside its `.dsds.yaml`.
+
+To point your app's agent at it, add something like this to your `AGENTS.md` or `CLAUDE.md`:
+
+```md
+Before building UI with @designil/labdsnov, read node_modules/@designil/labdsnov/src/index.dsds.yaml,
+then the <Name>.dsds.yaml of every component you use. Follow must/must-not rules; use `alternatives`
+when a when-to-use rule rules a component out.
+```
 
 ## Example
 

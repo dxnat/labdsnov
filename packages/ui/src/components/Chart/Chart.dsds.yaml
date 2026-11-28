@@ -1,0 +1,216 @@
+kind: component
+id: chart
+name: Chart
+description: >-
+  A wrapper for Recharts charts that applies the design system's colours, labels,
+  tooltip and legend. Each series' colour comes from `config` and becomes
+  `var(--color-<key>)`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [data-display]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for trends over time, e.g. monthly balance (area or line chart).
+      - level: should
+        statement: >-
+          Use to compare amounts, e.g. contributions by source (bar chart).
+      - level: must-not
+        statement: >-
+          Don't chart a single number. Show it in a <dsds:card>.
+        alternatives:
+          - to: card
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't chart the share of a single goal. Use <dsds:progress>.
+        alternatives:
+          - to: progress
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't chart values users must read exactly (per-transaction amounts, transaction
+          dates). Use <dsds:table>.
+        alternatives:
+          - to: table
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: config-required
+        level: must
+        statement: >-
+          Always pass `config` (`satisfies ChartConfig`). Each data key has a Thai `label`
+          (e.g. "เงินสมทบจากนายจ้าง", employer contributions) and a `color`. Reference
+          colours in `fill` / `stroke` as `var(--color-<key>)`, never as raw colour values.
+        checks:
+          - href: ./Chart.stories.tsx#Playground
+            role: test
+            note: play function checks the label from config appears in the legend
+        checkedBy: assisted
+      - id: chart-tokens
+        level: must
+        statement: >-
+          Series colours use `var(--chart-1)` to `var(--chart-5)` (or another token such as
+          `--primary`) so dark mode switches by itself. Other mode-specific colours use
+          `theme: { light, dark }` in config.
+        checkedBy: manual
+      - id: max-five-series
+        level: should
+        statement: >-
+          At most 5 series per chart, matching the number of contrast-checked chart tokens.
+          A 6th series has no colour guaranteed to pass 3:1.
+        checkedBy: manual
+      - id: currency-formatter
+        level: must
+        statement: >-
+          Money values in the tooltip need a `formatter` that formats AUD with
+          `Intl.NumberFormat("th-TH", { style: "currency", currency: "AUD" })`. The tooltip
+          only shows the number via `toLocaleString("th-TH")`, with no currency.
+        checkedBy: manual
+      - id: month-labels-thai
+        level: should
+        statement: >-
+          X-axis month labels use short Thai month names ("มิ.ย.", "พ.ย.") and the chart's
+          `aria-label` uses the Buddhist year.
+        refs:
+          - to: shared-content#buddhist-year
+            rel: relates-to
+        checkedBy: manual
+      - id: tooltip-indicator
+        level: may
+        statement: >-
+          `ChartTooltipContent` uses `indicator="line"` for line/area charts and `dot`
+          (default) for bar charts.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: img-role-summary
+        level: must
+        statement: >-
+          `ChartContainer` has `role="img"` and an `aria-label` summarising what the chart
+          shows, including the period, e.g. "ยอดเงินในบัญชี มิถุนายน ถึง พฤศจิกายน 2569"
+          (account balance, June to November 2569).
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
+            role: WCAG 2.2 SC 1.1.1 (A)
+        checkedBy: manual
+      - id: accessibility-layer
+        level: must
+        statement: >-
+          Recharts charts get `accessibilityLayer` so each data point can be explored by
+          keyboard.
+        checkedBy: manual
+      - id: series-contrast
+        level: must
+        statement: >-
+          `--chart-1` to `--chart-5` pass 3:1 on the page and card backgrounds in both modes.
+          The lowest is `--chart-5` on the light background (4.60:1).
+        refines:
+          - to: shared-a11y#non-text-contrast
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "สีกราฟชุดที่ …"
+        checkedBy: automated
+      - id: not-colour-only
+        level: must
+        statement: >-
+          A chart with more than one series needs a legend (`ChartLegendContent`) with labels.
+          Users shouldn't have to tell series apart by colour alone.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+            role: WCAG 2.2 SC 1.4.1 (A)
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: ChartContainer
+        definition: >-
+          The frame, 16:9 and full width by default. Takes `config` (required) and
+          `initialDimension` (320×200 by default, before the real size is measured).
+      - term: ChartTooltip + ChartTooltipContent
+        definition: >-
+          Tooltip; takes `indicator`, `hideLabel`, `hideIndicator`, `formatter`
+      - term: ChartLegend + ChartLegendContent
+        definition: >-
+          Legend built from `config` (`hideIcon` hides the icon)
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Important data should also be readable as a table or text next to the chart; the
+          format isn't decided. The tooltip doesn't show currency automatically yet.
+
+sourceFiles:
+  - platform: react
+    file: ./Chart.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: indicator
+    description: >-
+      The colour marker before each value in `ChartTooltipContent`
+    values:
+      - id: dot
+        description: >-
+          A colour dot (default), suits bar charts
+      - id: line
+        description: >-
+          A vertical line, suits line and area charts
+      - id: dashed
+        description: >-
+          A dashed line
+  - traitType: variant
+    kind: boolean
+    id: hideLabel
+    description: >-
+      Hide the tooltip heading (e.g. the month name)
+  - traitType: variant
+    kind: boolean
+    id: hideIndicator
+    description: >-
+      Hide the colour marker in the tooltip
+
+combos:
+  - subject: hideIndicator
+    level: should-not
+    items: [indicator.dashed, indicator.line]
+    note: >-
+      With the marker hidden, `indicator` has no effect.
+
+alternatives:
+  - to: table
+  - to: progress
+
+refs:
+  - href: ./Chart.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Chart.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://recharts.org
+    rel: relates-to
+    role: Recharts docs

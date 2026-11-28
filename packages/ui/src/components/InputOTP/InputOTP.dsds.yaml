@@ -1,0 +1,184 @@
+kind: component
+id: input-otp
+name: InputOTP
+description: >-
+  A one-time passcode (OTP) field split into one box per character, e.g. a 6-digit
+  SMS code. A single real input sits under the boxes. Built on `input-otp`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, authentication]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for one-time identity codes when signing in or confirming a withdrawal.
+      - level: must-not
+        statement: >-
+          Don't use for passwords or other long numbers (account number, TFN); use
+          <dsds:input>.
+        alternatives:
+          - to: input
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use for a PIN that must hide its digits: there is no option to mask the
+          boxes yet.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: slots-match-length
+        level: must
+        statement: >-
+          Render one `InputOTPSlot` for every character of `maxLength` (required), with
+          `index` starting at 0 and no gaps. A missing box still accepts input, but its
+          character is invisible.
+        checkedBy: manual
+      - id: group-of-three
+        level: should
+        statement: >-
+          Split a 6-digit code into two groups of 3 boxes with an `InputOTPSeparator` between
+          them, so it's easy to read and compare against the SMS.
+        checkedBy: manual
+      - id: verify-on-complete
+        level: should
+        statement: >-
+          Send the code for checking in `onComplete` (called once every box is filled); no
+          separate "ยืนยัน" (confirm) button is needed. Show a checking state (e.g.
+          <dsds:spinner>) and set `disabled` while it runs.
+        checks:
+          - href: ./InputOTP.stories.tsx#Typing
+            role: test
+            note: play function checks that onComplete receives "482913"
+        uses:
+          - to: spinner
+        checkedBy: assisted
+      - id: paste-and-autofill
+        level: must-not
+        statement: >-
+          Don't replace it with 6 separate Inputs, and don't override `autoComplete`. This
+          component uses one real input, so pasting the whole code and SMS autofill on
+          mobile both work.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: label-with-length
+        level: must
+        statement: >-
+          Tie a <dsds:label> to the `id` of `InputOTP` and state the length in it, e.g.
+          "รหัสยืนยัน 6 หลัก" (6-digit verification code).
+        uses:
+          - to: label
+        checkedBy: manual
+      - id: invalid-all-slots
+        level: must
+        statement: >-
+          For a wrong code, put `aria-invalid` on every `InputOTPSlot` (red border; the
+          active box gets a solid red ring) and add a message under the field saying what to
+          do next ("รหัสไม่ถูกต้อง กรุณาลองอีกครั้ง", wrong code, please try again).
+        refines:
+          - to: shared-a11y#invalid-has-message
+        example:
+          ref:
+            href: ./InputOTP.stories.tsx#Invalid
+            rel: demo
+        checkedBy: manual
+      - id: timing
+        level: should
+        statement: >-
+          If the code expires, show the remaining time as text and offer a
+          "ส่งรหัสอีกครั้ง" (resend code) button. Don't clear the field automatically when
+          time runs out.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html
+            role: WCAG 2.2 SC 2.2.1 (A)
+        checkedBy: manual
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#fire-change-for-typing
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: InputOTP
+        definition: >-
+          The real input. Takes `maxLength` (required), `value` / `onChange`, `onComplete`,
+          `pattern`, `disabled`, `containerClassName`.
+      - term: InputOTPGroup
+        definition: >-
+          A run of boxes joined into one capsule.
+      - term: InputOTPSlot
+        definition: >-
+          One 36px box per character. Takes `index` (required) and `aria-invalid`. The active
+          box shows the `--focus-ring` ring and a blinking caret.
+      - term: InputOTPSeparator
+        definition: >-
+          A dash between groups.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          There is no option to mask digits (PIN) yet, and no example of `pattern` (e.g.
+          digits only).
+
+sourceFiles:
+  - platform: react
+    file: ./InputOTP.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled, dimmed to 50%.
+  - traitType: state
+    kind: boolean
+    id: aria-invalid
+    name: Invalid
+    description: >-
+      On `InputOTPSlot`: the code is wrong. Red border.
+  - traitType: state
+    kind: boolean
+    id: active
+    description: >-
+      The box being filled. Solid ring and a blinking caret.
+
+uses:
+  - to: label
+alternatives:
+  - to: input
+
+refs:
+  - href: ./InputOTP.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./InputOTP.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://input-otp.rodz.dev
+    rel: relates-to
+    role: input-otp documentation

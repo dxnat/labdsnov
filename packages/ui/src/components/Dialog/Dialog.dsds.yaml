@@ -1,0 +1,300 @@
+kind: component
+id: dialog
+name: Dialog
+description: >-
+  A modal window centred on screen, where users make a decision or fill in a short form
+  before returning to their task. It has a dark blurred backdrop and a "ปิด" (close)
+  button at the top right. Wraps Base UI's `Dialog`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [overlay]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    description: >-
+      Use sparingly. Carbon, Atlassian and Polaris treat modals as a last resort because
+      they interrupt users.
+    items:
+      - level: should
+        statement: >-
+          Use to confirm an important decision the user started, e.g. changing investment
+          plan.
+      - level: should
+        statement: >-
+          Use for a short form of 1–3 fields that shouldn't leave the page, e.g. editing
+          account details.
+      - level: must-not
+        statement: >-
+          Don't use to confirm an irreversible action. Use <dsds:alert-dialog>, which is
+          announced as `alertdialog` and doesn't close on an outside click.
+        alternatives:
+          - to: alert-dialog
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't open a dialog from a dialog. Merge them into one, or move to a new page.
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use for messages that need no answer ("บันทึกแล้ว", saved). Use a `toast`
+          (<dsds:toaster>).
+        alternatives:
+          - to: toaster
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use for long content, large tables, multi-step forms or frequent tasks. Do
+          them on the page or a new page.
+      - level: should-not
+        statement: >-
+          Don't use for small options next to a button. Use <dsds:popover> or
+          <dsds:dropdown-menu>.
+        alternatives:
+          - to: popover
+          - to: dropdown-menu
+      - level: should-not
+        statement: >-
+          Don't use as a panel sliding from the screen edge on mobile. Use <dsds:drawer>.
+        alternatives:
+          - to: drawer
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: title-required
+        level: must
+        statement: >-
+          Always include `DialogTitle`. It's the dialog's name, read out by screen readers
+          when it opens.
+        checks:
+          - href: ./Dialog.stories.tsx#OpenAndClose
+            role: test
+            note: play function checks toHaveAccessibleName and toHaveAccessibleDescription
+        checkedBy: automated
+      - id: title-matches-trigger
+        level: must
+        statement: >-
+          The title uses the same words as the button that opened it (button
+          "แก้ไขข้อมูลบัญชี" → title "แก้ไขข้อมูลบัญชี", edit account details). A
+          confirmation is phrased as a question ("เปลี่ยนแผนการลงทุน?", change investment
+          plan?).
+        checkedBy: manual
+      - id: cancel-then-primary
+        level: must
+        statement: >-
+          In `DialogFooter` put the cancel button first and the primary button last. The
+          footer is a right-aligned row on wide screens and stacks vertically on narrow ones
+          with the last button on top, so the primary ends up rightmost or topmost.
+        checkedBy: manual
+      - id: max-three-buttons
+        level: must
+        statement: >-
+          At most 3 footer buttons, only one of them primary, each a specific verb.
+        refs:
+          - to: shared-content#actions-are-verbs
+            rel: relates-to
+        checkedBy: manual
+      - id: description-consequence
+        level: should
+        statement: >-
+          `DialogDescription` states the consequence ("การเปลี่ยนแผนจะมีผลกับเงินสมทบงวดถัดไป",
+          the change applies from the next contribution), not what the buttons do.
+        checkedBy: manual
+      - id: controlled-to-close-after-save
+        level: should
+        statement: >-
+          A form that should close after a successful save controls `open` / `onOpenChange`
+          in a Client Component. Don't make the save button a `DialogClose` (it closes before
+          the result is known).
+        example:
+          ref:
+            href: ./Dialog.stories.tsx#EditAccountForm
+            rel: demo
+        checkedBy: manual
+      - id: size-choice
+        level: should
+        statement: >-
+          `sm` (384px) for short forms and confirmations, `default` (448px) for general
+          decisions (`lg` / `xl` have no examples yet). Below 640px every size is full width
+          with 16px side margins.
+        checkedBy: manual
+      - id: close-button-default
+        level: should
+        statement: >-
+          Keep the top-right "ปิด" (close) button. Hide it (`showCloseButton={false}`) only
+          when the footer already has a "ยกเลิก" (cancel) button. An information-only dialog
+          uses `DialogFooter showCloseButton`.
+        checks:
+          - href: ./Dialog.stories.tsx#WithoutCloseButton
+            role: test
+        checkedBy: automated
+      - id: trigger-render
+        level: must
+        statement: >-
+          Write the opening button and footer buttons as `DialogTrigger` / `DialogClose`
+          `render={<Button … />}`.
+        refs:
+          - to: shared-composition#render-prop
+            rel: relates-to
+        checkedBy: assisted
+      - id: no-tall-content
+        level: must-not
+        statement: >-
+          Don't put content taller than the screen in a dialog. Dialog has no max height and
+          no scrolling content area; move it to a new page until this is decided.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: focus-management
+        level: must
+        statement: >-
+          On open, focus moves to the first focusable field (change it with `initialFocus`),
+          stays trapped in the dialog, and returns to the opening button on close
+          (`finalFocus`). Don't drop the focus trap with `modal={false}` on a dialog with a
+          form.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+            role: WAI-ARIA APG Dialog (Modal) pattern
+        checks:
+          - href: ./Dialog.stories.tsx#EditAccountForm
+            role: test
+            note: play function checks the "ชื่อ-นามสกุล" (full name) field gets focus on open
+        checkedBy: automated
+      - id: escape-closes
+        level: must
+        statement: >-
+          Escape always closes the dialog.
+        checks:
+          - href: ./Dialog.stories.tsx#EscapeCloses
+            role: test
+        checkedBy: automated
+      - id: close-label-thai
+        level: must
+        statement: >-
+          The top-right icon button is already named "ปิด" (close). Don't replace it with
+          your own icon button without an `aria-label`.
+        refines:
+          - to: shared-a11y#icon-only-label
+        checkedBy: assisted
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#assert-by-state
+            rel: same-as
+      - refs:
+          - to: shared-testing#query-portal-with-screen
+            rel: same-as
+      - refs:
+          - to: shared-testing#modal-stories-not-autodocs
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Dialog
+        definition: >-
+          Root; takes `open` / `onOpenChange`, `defaultOpen`, `modal`,
+          `disablePointerDismissal`
+      - term: DialogTrigger
+        definition: >-
+          The opening button (`render={<Button />}`)
+      - term: DialogContent
+        definition: >-
+          The centred box (portal + overlay built in); takes `size`, `showCloseButton`,
+          `initialFocus`, `finalFocus`
+      - term: DialogHeader
+        definition: >-
+          DialogTitle (required) + DialogDescription (recommended)
+      - term: DialogFooter
+        definition: >-
+          Buttons; takes `showCloseButton` (an outline "ปิด" button at the end of the row)
+      - term: DialogClose
+        definition: >-
+          A button that closes the dialog when pressed
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Tab / Shift+Tab
+        definition: >-
+          Cycle within the dialog
+      - term: Escape
+        definition: >-
+          Close and return focus to the opening button
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet decided: scrollable long content; whether an outside click should close a
+          dialog that has action buttons (Carbon says no, Base UI closes it); switching to
+          Drawer on mobile automatically. The `ConfirmDelete` example hasn't been moved to
+          AlertDialog yet.
+
+sourceFiles:
+  - platform: react
+    file: ./Dialog.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: size
+    description: >-
+      Max width of `DialogContent` on screens 640px and wider
+    values:
+      - id: sm
+        description: >-
+          384px, delete confirmations and short forms
+      - id: default
+        description: >-
+          448px, general decisions
+      - id: lg
+        description: >-
+          512px, no usage example yet
+      - id: xl
+        description: >-
+          672px, no usage example yet
+  - traitType: variant
+    kind: boolean
+    id: showCloseButton
+    description: >-
+      The top-right "ปิด" (close) icon button (default `true`)
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      The dialog is open (`data-open`); the page behind can't scroll or be clicked
+
+uses:
+  - to: button
+alternatives:
+  - to: alert-dialog
+  - to: drawer
+  - to: popover
+
+refs:
+  - href: ./Dialog.md
+    rel: relates-to
+    role: Thai usage doc (including Content rules and Open questions)
+  - href: ./Dialog.stories.tsx
+    rel: demo
+    role: CSF stories

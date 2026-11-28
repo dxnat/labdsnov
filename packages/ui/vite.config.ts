@@ -29,7 +29,7 @@ export default defineConfig({
   plugins: [tailwindcss(), preserveUseClient()],
   esbuild: { jsx: "automatic" },
   css: {
-    modules: { generateScopedName: "dsadv_[local]_[hash:base64:5]" },
+    modules: { generateScopedName: "labdsnov_[local]_[hash:base64:5]" },
   },
   build: {
     lib: {

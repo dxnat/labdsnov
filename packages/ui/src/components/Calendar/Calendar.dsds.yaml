@@ -1,0 +1,236 @@
+kind: component
+id: calendar
+name: Calendar
+description: >-
+  A month grid for picking a date or a date range, in Thai with the Buddhist year
+  ("พฤศจิกายน 2569"). Built on `react-day-picker`, with dates formatted by `Intl`
+  in the `th-TH` locale.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, date]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use when the user needs to see the month around a date to choose it, e.g. an
+          appointment date.
+      - level: should
+        statement: >-
+          Use `mode="range"` to pick a date range, e.g. a statement period (with
+          `numberOfMonths={2}` on wide screens).
+      - level: may
+        statement: >-
+          Show the calendar inline on the page, e.g. inside a card (its background turns
+          transparent inside a card or popup).
+      - level: must-not
+        statement: >-
+          Don't place a bare Calendar as a date field in a form. Use <dsds:date-picker>,
+          which opens this calendar in a popup and shows the chosen value on its button.
+        alternatives:
+          - to: date-picker
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't make users page month by month to reach a birth date or another date they
+          already know. Until a typed date field exists, use `captionLayout="dropdown"` with
+          `startMonth` / `endMonth`.
+        example:
+          ref:
+            href: ./Calendar.stories.tsx#Dropdowns
+            rel: demo
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: buddhist-year-default
+        level: must
+        statement: >-
+          Keep the built-in Thai and Buddhist-year formatting. Never pass the `date-fns` `th`
+          `locale` or `formatters` built on `date-fns` `format()`: they give the Gregorian
+          year (2026 instead of 2569).
+        refines:
+          - to: shared-content#buddhist-year
+        checks:
+          - href: ./Calendar.stories.tsx#Playground
+            role: test
+            note: play function checks the month caption "พฤศจิกายน 2569"
+        checkedBy: automated
+      - id: disable-impossible
+        level: must
+        statement: >-
+          Disable dates that can't be chosen with `disabled` (e.g. `{ before: today }` for an
+          appointment, `{ after: today }` for a birth date) instead of validating after the
+          pick and showing an error.
+        example:
+          ref:
+            href: ./Calendar.stories.tsx#DisabledDays
+            rel: demo
+        checks:
+          - href: ./Calendar.stories.tsx#DisabledDays
+            role: test
+        checkedBy: automated
+      - id: controlled-in-client
+        level: must
+        statement: >-
+          Keep `selected` / `onSelect` in Client Component state (`"use client"`). A range
+          uses the `DateRange` type from `react-day-picker`.
+        checkedBy: manual
+      - id: month-arrows-ghost
+        level: should
+        statement: >-
+          Keep the default month arrows (`buttonVariant="ghost"`). Switch to `outline` only
+          when the calendar sits on a patterned background.
+        checkedBy: manual
+      - id: outside-days
+        level: may
+        statement: >-
+          `showOutsideDays` (default `true`) shows the previous/next month's days dimmed. Turn
+          it off when several months sit side by side, to avoid confusion.
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: full-day-name
+        level: must
+        statement: >-
+          Each day button has a full Thai name, e.g. "วันศุกร์ที่ 13 พฤศจิกายน พ.ศ. 2569,
+          วันนี้, เลือกแล้ว" (Friday 13 November BE 2569, today, selected). Don't override
+          `labels` with a format that drops the weekday or year.
+        checks:
+          - href: ./Calendar.stories.tsx#Playground
+            role: test
+            note: play function checks the selected day's name contains "เลือกแล้ว" and the "เดือนถัดไป" (next month) button
+        checkedBy: automated
+      - id: selected-contrast
+        level: must
+        statement: >-
+          The selected day passes 4.93:1 light / 6.46:1 dark, mid-range days 17.76:1 /
+          13.79:1, and weekday names 5.97:1 / 7.30:1.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "… ใน Calendar"
+        checkedBy: automated
+      - id: not-only-calendar
+        level: should
+        statement: >-
+          Dates the user already knows should be typeable (no typed field yet, see Open
+          decisions). Picking from the grid alone is slow for screen reader users.
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Left / Right arrow
+        definition: >-
+          Previous / next day
+      - term: Up / Down arrow
+        definition: >-
+          Previous / next week
+      - term: Enter / Space
+        definition: >-
+          Select the focused day
+      - term: Tab
+        definition: >-
+          Move between the "เดือนก่อนหน้า" / "เดือนถัดไป" (previous / next month) buttons
+          and the day grid
+
+  - kind: definitions
+    for: all
+    title: States
+    context: labdsnov.states
+    items:
+      - term: Today
+        definition: >-
+          Grey background
+      - term: Selected
+        definition: >-
+          Primary (orange) background, light text
+      - term: Mid-range
+        definition: >-
+          Grey background (`--calendar-range-bg`)
+      - term: Disabled
+        definition: >-
+          Dimmed, and skipped by arrow-key navigation
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          There's no typed date field (dd/mm/yyyy) yet for birth dates or other dates the
+          user already knows.
+
+sourceFiles:
+  - platform: react
+    file: ./Calendar.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Calendar } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: mode
+    description: >-
+      How dates are picked
+    values:
+      - id: single
+        description: >-
+          One day
+      - id: multiple
+        description: >-
+          Several separate days
+      - id: range
+        description: >-
+          A date range (`from` / `to`)
+  - traitType: variant
+    kind: enum
+    id: captionLayout
+    description: >-
+      The month header
+    values:
+      - id: label
+        description: >-
+          Month name and Buddhist year as text (default)
+      - id: dropdown
+        description: >-
+          Pick month and year from lists, with `startMonth` / `endMonth`
+  - traitType: variant
+    kind: boolean
+    id: showWeekNumber
+    description: >-
+      Show week numbers
+  - traitType: variant
+    kind: boolean
+    id: showOutsideDays
+    description: >-
+      Show the previous/next month's days dimmed (default `true`)
+
+uses:
+  - to: button
+alternatives:
+  - to: date-picker
+
+refs:
+  - href: ./Calendar.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Calendar.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://daypicker.dev
+    rel: relates-to
+    role: react-day-picker docs (all props)

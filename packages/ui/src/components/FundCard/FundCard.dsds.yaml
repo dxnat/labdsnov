@@ -1,0 +1,195 @@
+kind: component
+id: fund-card
+name: FundCard
+description: >-
+  A card showing one investment option with its fund manager, unit price (AUD, 4 decimal
+  places) and price date. The labdsnovweek1 app's own component, not from shadcn.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [data-display, finance]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use on the investment options page, in a grid of 2 columns on mobile and 4 columns
+          from 640px screens (`grid-cols-2 sm:grid-cols-4`).
+        example:
+          ref:
+            href: ./FundCard.stories.tsx#FundOptions
+            rel: demo
+      - level: may
+        statement: >-
+          Show a single investment option, e.g. the member's current plan (no example in the
+          app yet).
+      - level: must-not
+        statement: >-
+          Don't use it to compare figures across funds (past returns, fees): the card has no
+          slots for them. Use <dsds:table>.
+        alternatives:
+          - to: table
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't wrap FundCard in a button or link to make it selectable: it has no hover or
+          selected state. To choose a plan, use <dsds:field>'s choice cards (see Open
+          decisions).
+        alternatives:
+          - to: field
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use it for assets that aren't traded in units or aren't priced in AUD: the
+          price always reads "AU$… ต่อหน่วย" (per unit).
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't show investment options with a generic <dsds:card>. Use FundCard so prices
+          and dates are formatted the same everywhere.
+        alternatives:
+          - to: card
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: price-is-number
+        level: must
+        statement: >-
+          `unitPrice` is a raw number (`1.8342`), not a formatted string. The card formats it
+          as "AU$1.8342" with `Intl` `th-TH`, currency AUD, 4 decimal places.
+        checks:
+          - href: ./FundCard.stories.tsx#Playground
+            role: test
+            note: play function checks the price 1.8342 and <time dateTime>
+        checkedBy: automated
+      - id: price-date-is-date
+        level: must
+        statement: >-
+          `priceDate` is a `Date`, not a string. The card shows
+          "ต่อหน่วย · ณ วันที่ 13 พ.ย. 2569" (per unit · as at 13 Nov, Buddhist year) and
+          adds `<time dateTime>`. If there's no date, omit it and only "ต่อหน่วย" remains.
+        refines:
+          - to: shared-content#buddhist-year
+        checks:
+          - href: ./FundCard.stories.tsx#WithoutPriceDate
+            role: test
+        checkedBy: automated
+      - id: name-thai-english
+        level: should
+        statement: >-
+          Write `name` in Thai followed by the English name in brackets, e.g.
+          "สมดุล (Balanced)". Long names wrap. A `manager` longer than one line is truncated
+          with "…".
+        example:
+          ref:
+            href: ./FundCard.stories.tsx#LongName
+            rel: demo
+        checkedBy: manual
+      - id: image-plain-img
+        level: should
+        statement: >-
+          `image.src` is a URL the browser can load (e.g. `/funds/balanced.svg` in
+          `public`). It renders as a plain lazy `<img>`, not through `next/image`, so use a
+          correctly sized square image or an SVG. Without an image, the card shows a pie
+          chart icon.
+        refs:
+          - to: shared-composition#no-next-imports
+            rel: relates-to
+        checkedBy: manual
+      - id: same-grid-same-data
+        level: should
+        statement: >-
+          Cards in one grid carry the same set of data (all with images or none, all with a
+          `priceDate`), otherwise their heights differ.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: article-h3
+        level: must
+        statement: >-
+          The card is an `<article>` and its name is always an `h3`. Place the grid under an
+          `h2` on the page (e.g. "ตัวเลือกการลงทุน", investment options) so heading levels
+          don't skip.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
+            role: WCAG 2.2 SC 1.3.1 (A)
+        checkedBy: manual
+      - id: image-alt-thai
+        level: must
+        statement: >-
+          `image.alt` describes the image in Thai, e.g. "ภาพประกอบแผนภูมิวงกลม" (pie chart
+          illustration). Whether decorative images should use `alt=""` isn't decided yet
+          (see Open decisions).
+        refs:
+          - to: shared-content#thai-copy
+            rel: relates-to
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: Media
+        definition: >-
+          A square image at the top, or a pie chart icon when there's no image.
+      - term: Manager
+        definition: >-
+          Fund manager, one line, truncated with "…".
+      - term: Name
+        definition: >-
+          `h3` with the investment option's name.
+      - term: Price
+        definition: >-
+          "AU$1.8342" followed by "ต่อหน่วย · ณ วันที่ …" (per unit · as at …).
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet decided whether the card becomes selectable or whether illustrations use an
+          empty `alt`. The `h3` level can't be changed yet, and the app has no single-card
+          example.
+
+sourceFiles:
+  - platform: react
+    file: ./FundCard.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { FundCard } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: boolean
+    id: image
+    description: >-
+      Has an image at the top. Without one, a pie chart icon shows.
+  - traitType: variant
+    kind: boolean
+    id: priceDate
+    description: >-
+      Has a price date, shown as "· ณ วันที่ …" (as at …) after "ต่อหน่วย" (per unit).
+
+alternatives:
+  - to: table
+  - to: card
+
+refs:
+  - href: ./FundCard.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./FundCard.stories.tsx
+    rel: demo
+    role: CSF stories

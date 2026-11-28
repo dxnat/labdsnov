@@ -1,0 +1,350 @@
+kind: component
+id: button
+name: Button
+description: >-
+  A button that triggers an action on the current page, such as submitting a form,
+  saving or opening a dialog. Pill-shaped, 14px medium text. Wraps Base UI's
+  `Button`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [action, form]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for actions that happen on the current page, such as "บันทึก" (save),
+          "เพิ่มเงินสมทบ" (add contribution) or "ลบ" (delete), including form submit
+          buttons and buttons that open a dialog or menu.
+      - level: should
+        statement: >-
+          Use `size="icon"` with `variant="ghost"` for icon-only toolbar buttons, such
+          as "ตั้งค่า" (settings).
+      - level: must-not
+        statement: >-
+          Never use Button to go to another page. Use an `<a>` or `Link` with
+          `className={buttonVariants({ … })}` instead (story `AsLink`).
+        refs:
+          - to: shared-composition#link-looks-like-button
+            rel: same-as
+      - level: must-not
+        statement: Never use Button as a status label that can't be pressed; use <dsds:badge>.
+        alternatives:
+          - to: badge
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use a group of buttons as on/off options; use <dsds:toggle> or
+          <dsds:toggle-group>, which carry `aria-pressed`.
+        alternatives:
+          - to: toggle
+          - to: toggle-group
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: one-primary
+        level: must
+        statement: >-
+          An area (a card, a dialog, a form's button row) has at most one `default`
+          button. Other buttons use `outline`, `secondary` or `ghost`.
+        checkedBy: manual
+      - id: submit-type
+        level: must
+        statement: >-
+          A form's submit button needs `type="submit"`. The default is
+          `type="button"`, which doesn't submit the form.
+        checkedBy: manual
+      - id: destructive-for-irreversible
+        level: must
+        statement: >-
+          Use `destructive` only for actions that delete or can't be undone, and have
+          it open an <dsds:alert-dialog> to confirm first rather than deleting at once.
+        uses:
+          - to: alert-dialog
+        checkedBy: manual
+      - id: cancel-is-outline
+        level: should
+        statement: >-
+          The button paired with the primary one, such as "ยกเลิก" (cancel), uses
+          `outline` (matching `AlertDialogCancel` and the cancel button in Dialog).
+        checkedBy: manual
+      - id: default-size
+        level: should
+        statement: >-
+          Use the default `size` (36px) when unsure. Icon buttons use the `icon*` size
+          that matches the text buttons next to them (`icon` with `default`,
+          `icon-sm` with `sm`).
+        checkedBy: manual
+      - id: full-width-auth
+        level: should
+        statement: >-
+          Login/register submit buttons use `fullWidth`, not `className="w-full"`.
+        checkedBy: manual
+      - id: icon-placement
+        level: should
+        statement: >-
+          An icon in a button with text gets `data-icon="inline-start"` or
+          `"inline-end"` so the padding on that side tightens to fit. Icons are 16px
+          (12px at `xs` and `icon-xs`).
+        example:
+          ref:
+            href: ./Button.stories.tsx#WithIcons
+            rel: demo
+        checkedBy: manual
+      - id: disabled-explain
+        level: should
+        statement: >-
+          If users need to know why they can't press a button, use `disabled` with
+          `focusableWhenDisabled` so it stays focusable and can carry an explanation
+          (e.g. a <dsds:tooltip>). A plain `disabled` button leaves the Tab order.
+        checks:
+          - href: ./Button.stories.tsx#FocusableWhenDisabled
+            role: test
+            note: The play function checks it's focusable, has aria-disabled, and Enter doesn't call onClick
+        checkedBy: automated
+      - id: secondary-vs-outline
+        level: may
+        statement: >-
+          Secondary actions may use either `outline` or `secondary` (no rule yet, see
+          Open decisions).
+      - id: no-classname-variant
+        level: should-not
+        statement: >-
+          Don't build a new button look with `className` repeated in several places;
+          ask for a new variant instead.
+        refs:
+          - to: shared-composition#classname-one-off
+            rel: same-as
+
+  - kind: guidelines
+    for: all
+    title: Content
+    tags: [content]
+    items:
+      - refs:
+          - to: shared-content#actions-are-verbs
+            rel: same-as
+      - refs:
+          - to: shared-content#thai-copy
+            rel: same-as
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: icon-only-aria-label
+        level: must
+        statement: >-
+          An icon-only button (`size="icon*"`) needs a Thai `aria-label`.
+        refines:
+          - to: shared-a11y#icon-only-label
+        checkedBy: assisted
+      - id: contrast-verified
+        level: must
+        statement: >-
+          Every variant's text passes 4.5:1, normal and on hover. The pairs closest to
+          the limit are `destructive` on hover (4.70:1 light, 4.74:1 dark) and
+          `default` (4.93:1 light). Never lighten `--button-destructive-hover-bg` or
+          change `--primary` without running `pnpm tokens:check`.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+            role: WCAG 2.2 SC 1.4.3 (AA)
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: All 10 "Button …" pairs in CONTRAST_PAIRS
+        checkedBy: automated
+      - id: keyboard-focus
+        level: must
+        statement: >-
+          Keyboard focus shows the `--focus-ring` ring on every variant, including
+          `destructive` and `link`.
+        refs:
+          - to: shared-a11y#focus-ring
+            rel: relates-to
+        checks:
+          - href: ./Button.stories.tsx#KeyboardFocus
+            role: test
+            note: The play function checks that Tab focuses the button (not the ring colour)
+        checkedBy: assisted
+      - id: xs-target-size
+        level: should-not
+        statement: >-
+          Don't use `xs` / `icon-xs` (24px) as a primary control on mobile, and don't
+          place them flush together without spacing: they're exactly the 24px minimum.
+        refines:
+          - to: shared-a11y#target-size
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+            role: WCAG 2.2 SC 2.5.8 (AA)
+        checkedBy: manual
+      - refs:
+          - to: shared-a11y#no-focus-ring-override
+            rel: same-as
+
+  - kind: guidelines
+    for: agent
+    items:
+      - id: render-not-aschild
+        level: must
+        statement: >-
+          A button that opens a Dialog, Popover, DropdownMenu, etc. is written
+          `<DialogTrigger render={<Button variant="outline" />}>`, not a Button nested
+          inside the trigger, and never with `asChild`.
+        refines:
+          - to: shared-composition#render-prop
+        checkedBy: assisted
+      - id: data-attributes
+        level: may
+        statement: >-
+          App selectors may read `data-variant` and `data-size` from the button (the
+          `Clicked` story checks they're always present, even when the prop isn't
+          passed).
+        checks:
+          - href: ./Button.stories.tsx#Clicked
+            role: test
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    title: States
+    context: labdsnov.states
+    items:
+      - term: Hover
+        definition: >-
+          The background darkens or appears; `link` gets an underline. Check by hand
+          (can't be forced in a story).
+      - term: Pressed (:active)
+        definition: >-
+          The button moves down 1px.
+      - term: Keyboard focus
+        definition: >-
+          Solid 2px border and ring in `--focus-ring` on every variant.
+      - term: Disabled
+        definition: >-
+          50% opacity and `pointer-events: none`; can't be pressed or focused (except
+          with `focusableWhenDisabled`).
+      - term: aria-invalid
+        definition: >-
+          Red border and ring, for a button that is a choice in a form that isn't
+          valid yet.
+      - term: aria-expanded
+        definition: >-
+          While its menu or popover is open, `outline` and `ghost` keep their hover
+          background so the open state shows.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          There's no rule yet for whether secondary actions use `outline` or
+          `secondary`, and no defined use for the `xs`, `sm` and `lg` sizes. Don't
+          guess: ask the team.
+
+sourceFiles:
+  - platform: react
+    file: ./Button.tsx
+
+imports:
+  - platform: react
+    code: import { Button, buttonVariants } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: variant
+    description: How prominent the button is.
+    values:
+      - id: default
+        description: The area's primary action (one per area). Primary (orange) fill, light text.
+      - id: outline
+        description: The alternative to the primary button, such as "ยกเลิก" (cancel). Page-coloured fill with a border.
+      - id: secondary
+        description: A secondary action. Light grey fill.
+      - id: ghost
+        description: Toolbar and icon buttons. Transparent, with a background on hover.
+      - id: destructive
+        description: Actions that delete or can't be undone. Faint red fill (10% light, 20% dark), red text.
+      - id: link
+        description: An in-page action that looks like a text link. Primary-coloured text, underlined on hover.
+  - traitType: variant
+    kind: enum
+    id: size
+    description: Height and padding. Every size is pill-shaped.
+    values:
+      - id: default
+        description: 36px, the usual button.
+      - id: xs
+        description: 24px, 12px text and 12px icons.
+      - id: sm
+        description: 32px.
+      - id: lg
+        description: 40px.
+      - id: icon
+        description: 36×36px icon-only, pairs with `default`.
+      - id: icon-xs
+        description: 24×24px icon-only, pairs with `xs`.
+      - id: icon-sm
+        description: 32×32px icon-only, e.g. the "ปิด" (close) button in Dialog.
+      - id: icon-lg
+        description: 40×40px icon-only, pairs with `lg`.
+  - traitType: variant
+    kind: boolean
+    id: fullWidth
+    description: Stretches to the container's width, e.g. login/register buttons.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: Disabled, 50% opacity, can't be pressed or focused.
+  - traitType: state
+    kind: boolean
+    id: focusableWhenDisabled
+    description: Disabled but still in the Tab order, with `aria-disabled="true"`, so it can explain why it can't be pressed.
+
+combos:
+  - subject: focusableWhenDisabled
+    level: must
+    items: [disabled]
+    note: Has no effect without `disabled`.
+  - subject: variant.link
+    level: should-not
+    items: [fullWidth]
+    note: A button that looks like an inline link shouldn't span the full width; use `default` or `outline`.
+
+uses:
+  - to: shared-composition
+alternatives:
+  - to: toggle
+  - to: badge
+
+refs:
+  - href: ./Button.md
+    rel: relates-to
+    role: Usage doc in Thai (props, all tokens)
+  - href: ./Button.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=8-674
+    rel: design
+    role: Button in Figma
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=8-915
+    rel: design
+    role: Icon Button in Figma
+  - href: ../../../figma/Button.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "8:674"
+    iconButtonNodeId: "8:915"

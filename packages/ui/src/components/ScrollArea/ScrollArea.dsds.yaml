@@ -1,0 +1,153 @@
+kind: component
+id: scroll-area
+name: ScrollArea
+description: >-
+  A fixed-size box whose content scrolls, with a thin 10px scrollbar that looks the same
+  on every operating system. Wraps Base UI's `ScrollArea`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [layout]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for a long list in a confined space, such as recent activity in a <dsds:card>
+          or <dsds:popover>.
+      - level: may
+        statement: >-
+          Use for a row of cards that scrolls sideways (add
+          `<ScrollBar orientation="horizontal" />`).
+        example:
+          ref:
+            href: ./ScrollArea.stories.tsx#Horizontal
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't wrap the page's main content; let the page scroll normally. Nested scrolling
+          makes the mouse wheel and trackpad hard to use.
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't wrap a <dsds:table> (it already scrolls sideways) or the lists of Select /
+          Combobox / DropdownMenu (they already scroll).
+        alternatives:
+          - to: table
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: fixed-size
+        level: must
+        statement: >-
+          Set a size (`h-…` or `w-…`) with `className`. Otherwise the box grows with its
+          content and never scrolls.
+        checks:
+          - href: ./ScrollArea.stories.tsx#Playground
+            role: test
+            note: play function checks scrollHeight exceeds clientHeight and that it scrolls
+        checkedBy: assisted
+      - id: padding-inside
+        level: must
+        statement: >-
+          Put padding (`p-4`) on the content inside, not on `ScrollArea`, or the scrollbar is
+          pushed inwards too.
+        checkedBy: manual
+      - id: horizontal-nowrap
+        level: should
+        statement: >-
+          For a horizontal row, use `whitespace-nowrap` on the ScrollArea and `flex w-max` on
+          the content.
+        checkedBy: manual
+      - id: hint-more
+        level: should
+        statement: >-
+          Show that there's more: cut the height mid-item (not exactly at an item's edge), or
+          let the last card in a horizontal row peek out halfway.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: keyboard-scroll
+        level: must
+        statement: >-
+          The area can be reached with Tab (with an inset focus ring) and scrolled with the
+          arrow keys. Add an `aria-label` on ScrollArea when nothing inside says what it is.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html
+            role: WCAG 2.2 SC 2.1.1 (A)
+        checkedBy: manual
+      - id: thumb-contrast
+        level: must
+        statement: >-
+          The scrollbar thumb (`--scroll-area-thumb`) passes 3.93:1 light / 4.05:1 dark on
+          the page background.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "แถบเลื่อนของ ScrollArea" (ScrollArea scrollbar)
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: ScrollArea
+        definition: >-
+          The box (viewport plus a built-in vertical scrollbar). Size, border and radius come
+          from `className`.
+      - term: ScrollBar
+        definition: >-
+          An extra scrollbar. Takes `orientation`.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not yet checked that the area takes focus in every browser when it contains no
+          button or link.
+
+sourceFiles:
+  - platform: react
+    file: ./ScrollArea.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { ScrollArea, ScrollBar } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: orientation
+    name: ScrollBar orientation
+    description: >-
+      The `orientation` prop of `ScrollBar`.
+    values:
+      - id: vertical
+        description: >-
+          Vertical (already built into ScrollArea).
+      - id: horizontal
+        description: >-
+          Horizontal; add it yourself when content is too wide.
+
+alternatives:
+  - to: table
+
+refs:
+  - href: ./ScrollArea.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./ScrollArea.stories.tsx
+    rel: demo
+    role: CSF stories

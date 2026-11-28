@@ -1,0 +1,198 @@
+kind: component
+id: switch
+name: Switch
+description: >-
+  An on/off switch for a setting that takes effect immediately. Dark grey track when
+  off, primary (orange) when on. Wraps Base UI `Switch`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, selection]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for settings that take effect as soon as they're switched, with no save
+          button, e.g. notifications, receiving documents by email.
+      - level: must-not
+        statement: >-
+          Never use for a form value that applies on submit (e.g. accepting terms). Use
+          <dsds:checkbox>.
+        alternatives:
+          - to: checkbox
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use to pick one of several options. Use <dsds:radio-group>.
+        alternatives:
+          - to: radio-group
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use as an on/off display option in a toolbar (e.g. bold). Use
+          <dsds:toggle>.
+        alternatives:
+          - to: toggle
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: label-describes-on
+        level: must
+        statement: >-
+          The label says what is on when the switch is on ("รับใบแจ้งยอดทางอีเมล"
+          (receive statements by email)). The label doesn't change with the state and
+          doesn't say "on/off".
+        checkedBy: manual
+      - id: label-bound
+        level: must
+        statement: >-
+          Tie a <dsds:label> with `id` / `htmlFor` so clicking the text toggles it. In
+          settings forms use `Field orientation="horizontal"` or `responsive`.
+        checks:
+          - href: ./Switch.stories.tsx#Toggle
+            role: test
+            note: play function clicks the switch and the label text and checks it toggles
+        uses:
+          - to: label
+          - to: field
+        checkedBy: automated
+      - id: save-immediately
+        level: must
+        statement: >-
+          Save immediately in `onCheckedChange`. If saving fails, put the switch back and
+          tell the user (how isn't defined yet, see Open decisions).
+        checkedBy: manual
+      - id: size-default
+        level: should
+        statement: >-
+          Use `size="default"` (44×20px track). `sm` (28×16px) has no defined use yet.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: space-toggles
+        level: must
+        statement: >-
+          Tab to the switch and press Space to toggle (`role="switch"`, `aria-checked`).
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/switch/
+            role: WAI-ARIA APG Switch pattern
+        checks:
+          - href: ./Switch.stories.tsx#Toggle
+            role: test
+        checkedBy: automated
+      - id: track-contrast
+        level: must
+        statement: >-
+          The off track (`--switch-track`) passes 3.93:1 / 4.05:1, the off thumb
+          3.93:1 / 4.68:1 and the on thumb 4.93:1 / 6.46:1 (light / dark). Never change the
+          off track to a light grey (`--muted`).
+        refines:
+          - to: shared-a11y#non-text-contrast
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "ราง Switch …" and "ปุ่มเลื่อน Switch …"
+        checkedBy: automated
+      - refs:
+          - to: shared-a11y#target-size
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    title: States
+    context: labdsnov.states
+    items:
+      - term: Off
+        definition: >-
+          Dark grey track, thumb on the left.
+      - term: On
+        definition: >-
+          Primary-colour track, thumb moved to the right.
+      - term: aria-invalid
+        definition: >-
+          Red border and faint red ring.
+      - term: Disabled
+        definition: >-
+          50% opacity.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Not defined how to tell the user a setting saved or failed to save (e.g. a
+          toast), and no defined use for size `sm`.
+
+sourceFiles:
+  - platform: react
+    file: ./Switch.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Switch } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: size
+    description: >-
+      Track size.
+    values:
+      - id: default
+        description: >-
+          44×20px.
+      - id: sm
+        description: >-
+          28×16px, no defined use yet.
+  - traitType: state
+    kind: boolean
+    id: checked
+    description: >-
+      Switched on.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled.
+  - traitType: state
+    kind: boolean
+    id: aria-invalid
+    name: Invalid
+    description: >-
+      Invalid value.
+
+uses:
+  - to: label
+alternatives:
+  - to: checkbox
+  - to: toggle
+
+refs:
+  - href: ./Switch.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Switch.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=12-89
+    rel: design
+    role: Switch in Figma
+  - href: ../../../figma/Switch.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "12:89"

@@ -1,0 +1,219 @@
+name: Release
+
+# The only workflow that publishes @designil/labdsnov. npm Trusted Publishing
+# is configured for this file (dxnat/labdsnov, release.yml), so no npm token is
+# stored anywhere. See RELEASING.md.
+#
+#   push to develop -> checks -> publish x.y.z-beta.N under the `beta` dist-tag
+#   push to main    -> checks -> open/update the "Version Packages" PR, or,
+#                      once that PR is merged, publish x.y.z under `latest`,
+#                      tag vX.Y.Z, create the GitHub Release, sync main -> develop
+on:
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  beta:
+    name: Publish beta
+    needs: check
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm Trusted Publishing + provenance
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # No token left in .git/config: this job never pushes.
+          persist-credentials: false
+
+      - name: Check for pending changesets
+        id: pending
+        run: |
+          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l)
+          echo "Pending changesets: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::notice title=Beta skipped::No pending changesets in .changeset/"
+            echo "has_changesets=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changesets=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: pnpm/action-setup@v6
+        if: steps.pending.outputs.has_changesets == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.pending.outputs.has_changesets == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing needs npm >= 11.5.1.
+      - if: steps.pending.outputs.has_changesets == 'true'
+        run: npm install -g npm@^11.5.1 && npm --version
+
+      - if: steps.pending.outputs.has_changesets == 'true'
+        run: pnpm install --frozen-lockfile
+
+      # Snapshot settings live only in this checkout, never in Git.
+      - name: Configure snapshot version (temporary)
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const file = ".changeset/config.json";
+            const config = JSON.parse(fs.readFileSync(file, "utf8"));
+            config.snapshot = {
+              useCalculatedVersion: true,
+              prereleaseTemplate: "{tag}." + process.env.GITHUB_RUN_NUMBER,
+            };
+            fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+            console.log(config.snapshot);
+          '
+
+      - name: Version snapshot
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: npx changeset version --snapshot beta
+
+      - name: Verify x.y.z-beta.N
+        id: version
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: |
+          version=$(node -p 'require("./packages/ui/package.json").version')
+          expected="^[0-9]+\.[0-9]+\.[0-9]+-beta\.${GITHUB_RUN_NUMBER}$"
+          echo "Snapshot version: $version"
+          if ! [[ "$version" =~ $expected ]]; then
+            echo "::error::Expected x.y.z-beta.${GITHUB_RUN_NUMBER}, got $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: pnpm build
+
+      - name: Check build output
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: pnpm check:dist
+
+      - name: Pack
+        id: pack
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          pnpm --filter @designil/labdsnov pack --pack-destination "$RUNNER_TEMP/pack"
+          tgz=$(ls "$RUNNER_TEMP"/pack/*.tgz)
+          ls -l "$tgz"
+          echo "tgz=$tgz" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.pending.outputs.has_changesets == 'true'
+        with:
+          name: labdsnov-${{ steps.version.outputs.version }}
+          path: ${{ steps.pack.outputs.tgz }}
+          if-no-files-found: error
+
+      # Always --tag beta: without it npm would move `latest` to the prerelease.
+      - name: Publish to npm (beta)
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: npm publish "${{ steps.pack.outputs.tgz }}" --tag beta --provenance --access public
+
+      - name: Summary
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: |
+          {
+            echo "### Published @designil/labdsnov@${{ steps.version.outputs.version }} (beta)"
+            echo
+            echo '```bash'
+            echo "pnpm add @designil/labdsnov@${{ steps.version.outputs.version }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  stable:
+    name: Version PR or publish stable
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # version PR branch, git tag, GitHub Release, sync to develop
+      pull-requests: write # open/update the "Version Packages" PR
+      id-token: write # npm Trusted Publishing + provenance
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@^11.5.1 && npm --version
+
+      - run: pnpm install --frozen-lockfile
+
+      # Identity for the annotated release tag and the develop sync.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # Pending changesets: open or update the "Version Packages" PR and stop.
+      # No pending changesets: hasChangesets is false and the next step runs.
+      - name: Version Packages PR
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          title: "chore: version packages"
+          commit: "chore: version packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Publishes only when packages/ui's version isn't on npm yet (that is,
+      # right after the Version Packages PR is merged). Otherwise it exits 0.
+      - name: Publish stable
+        id: release
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: pnpm release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Bring the consumed changesets and the bumped version back to develop,
+      # so the next beta is calculated from the new stable version.
+      - name: Sync main into develop
+        if: steps.release.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git ls-remote --exit-code --heads origin develop >/dev/null; then
+            echo "::notice::No develop branch on origin; skipping the sync."
+            exit 0
+          fi
+          git fetch origin develop
+          git checkout -B develop origin/develop
+          if git merge --no-edit origin/main; then
+            git push origin develop
+          else
+            git merge --abort
+            version="${{ steps.release.outputs.version }}"
+            gh pr create --base develop --head main \
+              --title "chore: sync main into develop after v${version}" \
+              --body "Automatic merge of main into develop hit a conflict after releasing v${version}. Resolve it here."
+          fi

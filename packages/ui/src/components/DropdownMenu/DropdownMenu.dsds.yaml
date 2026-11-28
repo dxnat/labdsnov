@@ -1,0 +1,265 @@
+kind: component
+id: dropdown-menu
+name: DropdownMenu
+description: >-
+  A list of commands opened from a button, such as edit, download or delete for one
+  item. At least 192px wide. Wraps Base UI's `Menu`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [overlay, action]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for several commands on one item that you don't want to show as separate
+          buttons, such as the "…" menu in a table row or a card.
+      - level: may
+        statement: >-
+          Use for small display options, such as choosing columns
+          (`DropdownMenuCheckboxItem`) or a sort order (`DropdownMenuRadioItem`).
+        example:
+          ref:
+            href: ./DropdownMenu.stories.tsx#Choices
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't use it to pick a form value. Use <dsds:select>, which submits with the form
+          and shows the chosen value.
+        alternatives:
+          - to: select
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't hide the page's main action in a menu. Use a <dsds:button> that's always
+          visible.
+        alternatives:
+          - to: button
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use it to navigate to other pages. Use links or <dsds:navigation-menu>.
+        alternatives:
+          - to: navigation-menu
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't put content or inputs in a menu. Use <dsds:popover>.
+        alternatives:
+          - to: popover
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: destructive-last
+        level: must
+        statement: >-
+          Items that delete or can't be undone use `variant="destructive"`, go last after a
+          `DropdownMenuSeparator`, and open an <dsds:alert-dialog> to confirm instead of
+          deleting straight away.
+        uses:
+          - to: alert-dialog
+        checkedBy: manual
+      - id: trigger-render
+        level: must
+        statement: >-
+          Write the opening button as `<DropdownMenuTrigger render={<Button size="icon"
+          variant="ghost" aria-label="…" />}>`, with the "…" icon (`MoreHorizontalIcon`) as
+          the trigger's child.
+        refs:
+          - to: shared-composition#render-prop
+            rel: relates-to
+        uses:
+          - to: button
+        checkedBy: assisted
+      - id: icons-consistent
+        level: should
+        statement: >-
+          If one item has an icon, every item in its group should too, or use `inset` on
+          the items without one so the text lines up.
+        checkedBy: manual
+      - id: group-label
+        level: should
+        statement: >-
+          A menu for a named item (e.g. one beneficiary) puts a `DropdownMenuLabel` in a
+          `DropdownMenuGroup` saying whose menu it is.
+        checkedBy: manual
+      - id: shortcut-display-only
+        level: should
+        statement: >-
+          `DropdownMenuShortcut` only displays a shortcut; it doesn't bind the key. Show
+          only shortcuts the app actually binds.
+        checkedBy: manual
+      - id: max-depth
+        level: should-not
+        statement: >-
+          Don't nest submenus (`DropdownMenuSub`) more than one level deep.
+      - id: no-disabled-hidden-reason
+        level: should-not
+        statement: >-
+          Don't disable an item without a visible reason. If the user can never do it, hide
+          the item instead (disabled items still take focus but can't be chosen).
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: trigger-label
+        level: must
+        statement: >-
+          An icon button that opens a menu has an `aria-label` saying whose menu it is, e.g.
+          "ตัวเลือกผู้รับผลประโยชน์" (beneficiary options), not just "เพิ่มเติม" (more)
+          when there are several rows.
+        refines:
+          - to: shared-a11y#icon-only-label
+        checkedBy: assisted
+      - id: keyboard-menu
+        level: must
+        statement: >-
+          Enter on the trigger opens the menu and focuses the first item. Up/down arrows
+          move, Escape closes and returns focus, and choosing an item closes the menu.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
+            role: WAI-ARIA APG Menu Button pattern
+        checks:
+          - href: ./DropdownMenu.stories.tsx#Keyboard
+            role: test
+          - href: ./DropdownMenu.stories.tsx#ChooseItem
+            role: test
+        checkedBy: automated
+      - id: destructive-contrast
+        level: must
+        statement: >-
+          Destructive items pass 6.52:1 / 6.98:1 on the menu background and 5.46:1 / 4.91:1
+          when highlighted (light / dark).
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "รายการลบในเมนู" and "รายการลบที่ไฮไลต์"
+        checkedBy: automated
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#assert-by-state
+            rel: same-as
+      - refs:
+          - to: shared-testing#query-portal-with-screen
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: DropdownMenu / DropdownMenuTrigger / DropdownMenuContent
+        definition: >-
+          Root, opening button, floating box (`side` defaults to `bottom`, `align` to
+          `start`).
+      - term: DropdownMenuGroup + DropdownMenuLabel
+        definition: >-
+          A group of items with a heading.
+      - term: DropdownMenuItem
+        definition: >-
+          A command. Takes `variant`, `inset`, `disabled`, `onClick`.
+      - term: DropdownMenuCheckboxItem
+        definition: >-
+          Several can be ticked.
+      - term: DropdownMenuRadioGroup + DropdownMenuRadioItem
+        definition: >-
+          Only one can be chosen.
+      - term: DropdownMenuSub / SubTrigger / SubContent
+        definition: >-
+          A submenu.
+      - term: DropdownMenuSeparator
+        definition: >-
+          A divider line.
+      - term: DropdownMenuShortcut
+        definition: >-
+          A shortcut at the end of an item (display only).
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Enter / Space on the trigger
+        definition: >-
+          Opens and focuses the first item.
+      - term: Up / Down arrows
+        definition: >-
+          Move between items.
+      - term: Right / Left arrows
+        definition: >-
+          Open / close a submenu.
+      - term: Escape
+        definition: >-
+          Closes and returns focus to the trigger.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          No story yet shows opening a confirmation dialog from a `destructive` item.
+
+sourceFiles:
+  - platform: react
+    file: ./DropdownMenu.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: itemVariant
+    name: DropdownMenuItem variant
+    description: >-
+      The `variant` prop of `DropdownMenuItem`.
+    values:
+      - id: default
+        description: >-
+          A regular command.
+      - id: destructive
+        description: >-
+          Red text and icon, for actions that delete or can't be undone.
+  - traitType: variant
+    kind: boolean
+    id: inset
+    description: >-
+      Indents to line up with items that have an icon or check mark. Works on Item,
+      Label, SubTrigger, CheckboxItem and RadioItem.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      An item that can't be chosen, dimmed to 50%. It still takes focus.
+  - traitType: state
+    kind: boolean
+    id: highlighted
+    description: >-
+      The item under the pointer or focus, with a `--menu-item-highlight-bg` background.
+
+uses:
+  - to: button
+alternatives:
+  - to: select
+  - to: popover
+  - to: navigation-menu
+
+refs:
+  - href: ./DropdownMenu.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./DropdownMenu.stories.tsx
+    rel: demo
+    role: CSF stories

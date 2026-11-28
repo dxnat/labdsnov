@@ -1,0 +1,215 @@
+kind: component
+id: checkbox
+name: Checkbox
+description: >-
+  A box that turns one option on or off, or lets users pick several options from a list.
+  The box is 16px with a hit area larger than the box. Wraps Base UI's `Checkbox`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form, selection]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to accept terms or confirm a single statement that takes effect when the form
+          is submitted.
+      - level: should
+        statement: >-
+          Use to pick several options from a list, e.g. the channels for receiving documents.
+      - level: should
+        statement: >-
+          Use `indeterminate` for a "select all" with only some items selected (a dash
+          instead of a tick).
+      - level: must-not
+        statement: >-
+          Don't use when only one of several options can be picked. Use <dsds:radio-group>.
+        alternatives:
+          - to: radio-group
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use for a setting that takes effect immediately without saving. Use
+          <dsds:switch>.
+        alternatives:
+          - to: switch
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use a Checkbox to trigger an action such as "ลบรายการที่เลือก" (delete
+          selected). Use <dsds:button>.
+        alternatives:
+          - to: button
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: label-bound
+        level: must
+        statement: >-
+          Always bind a <dsds:label> with `id` / `htmlFor` so clicking the text ticks the
+          box. In forms use `Field orientation="horizontal"` so the Checkbox sits before the
+          text.
+        checks:
+          - href: ./Checkbox.stories.tsx#Toggle
+            role: test
+            note: play function checks that clicking the Label text toggles the value
+        uses:
+          - to: label
+          - to: field
+        checkedBy: automated
+      - id: label-is-positive
+        level: should
+        statement: >-
+          Phrase the label as a statement that's true when ticked ("รับใบแจ้งยอดทางอีเมล",
+          receive statements by email), not a negative ("ไม่ต้องการรับ…", don't want…), which
+          reads backwards when ticked.
+        checkedBy: manual
+      - id: required-consent
+        level: should
+        statement: >-
+          Required consent uses `required` plus a `FieldError` when unticked. Don't disable
+          the submit button until it's ticked: users can't tell why they can't press it.
+        uses:
+          - to: field
+        checkedBy: manual
+      - id: no-default-consent
+        level: must-not
+        statement: >-
+          Never pre-tick consent (terms, marketing, data sharing) with `defaultChecked`.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: space-toggles
+        level: must
+        statement: >-
+          Tab to the box and press Space to tick it (`aria-checked` follows). Indeterminate
+          is announced as `aria-checked="mixed"`.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/
+            role: WAI-ARIA APG Checkbox pattern
+        checks:
+          - href: ./Checkbox.stories.tsx#Keyboard
+            role: test
+        checkedBy: automated
+      - id: border-contrast
+        level: must
+        statement: >-
+          The unticked border (`--control-border`) passes 3.93:1 light / 3.44:1 dark, and the
+          ticked box 5.23:1 / 6.99:1. Don't change the border to `--border` (a decorative
+          colour that fails 3:1).
+        refines:
+          - to: shared-a11y#non-text-contrast
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "ขอบ Checkbox / Radio …" and "Checkbox / Radio ที่เลือกแล้ว"
+        checkedBy: automated
+      - id: hit-area
+        level: must
+        statement: >-
+          The hit area is at least 24×24px even though the box is 16px. Don't set
+          `overflow: hidden` on a wrapper that would clip it.
+        refines:
+          - to: shared-a11y#target-size
+        checkedBy: manual
+      - refs:
+          - to: shared-a11y#invalid-has-message
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    title: States
+    context: labdsnov.states
+    items:
+      - term: Unticked
+        definition: >-
+          Box with a `--control-border` border
+      - term: Ticked / indeterminate
+        definition: >-
+          Primary (orange) box with a light tick or dash
+      - term: aria-invalid
+        definition: >-
+          Red border and faint red ring
+      - term: Disabled
+        definition: >-
+          Dimmed to 50%
+
+sourceFiles:
+  - platform: react
+    file: ./Checkbox.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Checkbox } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: state
+    kind: boolean
+    id: checked
+    description: >-
+      Ticked (`checked` / `defaultChecked`)
+  - traitType: state
+    kind: boolean
+    id: indeterminate
+    description: >-
+      Partly selected; shows a dash instead of a tick
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      Disabled, dimmed to 50%
+  - traitType: state
+    kind: boolean
+    id: required
+    description: >-
+      Must be ticked before the form is submitted
+  - traitType: state
+    kind: boolean
+    id: aria-invalid
+    name: Invalid
+    description: >-
+      Invalid value; red border and faint red ring
+
+combos:
+  - subject: indeterminate
+    level: should-not
+    items: [checked]
+    note: >-
+      indeterminate overrides how checked is shown, so setting both makes the visible state
+      differ from the submitted value.
+
+uses:
+  - to: label
+alternatives:
+  - to: radio-group
+  - to: switch
+
+refs:
+  - href: ./Checkbox.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./Checkbox.stories.tsx
+    rel: demo
+    role: CSF stories
+  - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov?node-id=12-51
+    rel: design
+    role: Checkbox in Figma
+  - href: ../../../figma/Checkbox.figma.ts
+    rel: source
+    role: Code Connect template
+
+$extensions:
+  com.figma:
+    nodeId: "12:51"

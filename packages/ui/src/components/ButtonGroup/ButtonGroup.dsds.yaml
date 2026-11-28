@@ -1,0 +1,193 @@
+kind: component
+id: button-group
+name: ButtonGroup
+description: >-
+  Joins related command buttons (and inputs or a Select) into one bar, with square
+  inner corners and shared borders.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [action, layout]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for commands that belong together, e.g. download in several formats
+          (PDF / Excel), zoom in/out.
+      - level: should
+        statement: >-
+          Use for a split button: a primary button paired with a button that opens a
+          menu of more options (<dsds:dropdown-menu>).
+        example:
+          ref:
+            href: ./ButtonGroup.stories.tsx#SplitButton
+            rel: demo
+        uses:
+          - to: dropdown-menu
+      - level: should
+        statement: >-
+          Use for an input with a unit and a button attached, e.g. "AU$" + amount +
+          "เพิ่ม" (add).
+      - level: must-not
+        statement: >-
+          Never use it to pick one option that stays selected (e.g. monthly/yearly
+          view); use <dsds:toggle-group>, which shows the selected state.
+        alternatives:
+          - to: toggle-group
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never group the confirm/cancel buttons at the end of a form or Dialog; use
+          separate <dsds:button>s with space between them, to avoid mis-taps.
+        alternatives:
+          - to: button
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it just to put a unit or icon in an input; use <dsds:input-group>.
+        alternatives:
+          - to: input-group
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: group-label
+        level: must
+        statement: >-
+          Give `ButtonGroup` an `aria-label` saying what its buttons do together, e.g.
+          "ดาวน์โหลดรายงาน" (download report). The group has `role="group"`.
+        checks:
+          - href: ./ButtonGroup.stories.tsx#Playground
+            role: test
+            note: The play function checks the group role, its name, and the shared corners/borders
+        checkedBy: automated
+      - id: separator-for-borderless
+        level: must
+        statement: >-
+          Borderless buttons (`default`, `secondary`) must be separated with
+          `ButtonGroupSeparator`, or they merge into one block. `outline` already
+          shares its borders.
+        checkedBy: manual
+      - id: same-variant
+        level: should
+        statement: >-
+          Buttons in a group use the same variant and size, except a split button,
+          where the main button and the chevron button share a variant but the chevron
+          is `size="icon"`.
+        checkedBy: manual
+      - id: allowed-children
+        level: should
+        statement: >-
+          Allowed children: `Button`, `Input`, `Select`, `InputGroup`, `ButtonGroupText`
+          and nested `ButtonGroup`s (8px between groups). Other elements don't get the
+          shared corners and borders.
+        example:
+          ref:
+            href: ./ButtonGroup.stories.tsx#Nested
+            rel: demo
+        uses:
+          - to: button
+          - to: input
+          - to: select
+          - to: input-group
+        checkedBy: manual
+      - id: text-is-static
+        level: should
+        statement: >-
+          `ButtonGroupText` is only for text or units that can't be pressed, such as
+          "AU$". Use `render={<Label />}` when the text is the label of an input in the
+          group.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: focus-raised
+        level: must
+        statement: >-
+          A keyboard-focused button is raised (`z-index: 10`) so neighbouring buttons
+          don't cover its focus ring. Never set `z-index` or `overflow: hidden` on the
+          group over it.
+        checks:
+          - href: ./ButtonGroup.stories.tsx#KeyboardFocus
+            role: test
+            note: The play function checks the focused button has zIndex 10
+        checkedBy: automated
+      - id: input-label
+        level: must
+        statement: >-
+          An `Input` in a group needs its own name (`aria-label`, or `ButtonGroupText`
+          with `render={<Label htmlFor="…" />}`). The "AU$" next to it isn't the
+          input's name.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+            role: WCAG 2.2 SC 3.3.2 (A)
+        checkedBy: manual
+      - id: text-contrast
+        level: must
+        statement: >-
+          Text in `ButtonGroupText` passes 17.76:1 light, 13.79:1 dark.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "ข้อความใน ButtonGroup" (text in ButtonGroup)
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: ButtonGroup
+        definition: >-
+          The frame, `role="group"`. Takes `orientation`.
+      - term: ButtonGroupText
+        definition: >-
+          Text or a unit that can't be pressed; tinted background with a border
+          (`render` changes the element).
+      - term: ButtonGroupSeparator
+        definition: >-
+          A line between borderless buttons. `orientation` defaults to `vertical`.
+
+sourceFiles:
+  - platform: react
+    file: ./ButtonGroup.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: orientation
+    description: >-
+      Direction of the group.
+    values:
+      - id: horizontal
+        description: >-
+          One row; left/right inner corners are square.
+      - id: vertical
+        description: >-
+          One column; top/bottom inner corners are square.
+
+uses:
+  - to: button
+alternatives:
+  - to: toggle-group
+  - to: input-group
+
+refs:
+  - href: ./ButtonGroup.md
+    rel: relates-to
+    role: Usage doc in Thai
+  - href: ./ButtonGroup.stories.tsx
+    rel: demo
+    role: CSF stories

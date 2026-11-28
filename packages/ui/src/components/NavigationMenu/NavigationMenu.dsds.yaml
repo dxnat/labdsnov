@@ -1,0 +1,196 @@
+kind: component
+id: navigation-menu
+name: NavigationMenu
+description: >-
+  The site's main menu bar, with direct links and triggers that open panels of sub-links.
+  All panels share one container that resizes and slides between them. Wraps Base UI's
+  `NavigationMenu`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [navigation]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use as the main menu on wide screens when there are categories with sub-links, e.g.
+          บัญชีของฉัน / ลงทุน / เอกสาร (my account / invest / documents).
+      - level: must-not
+        statement: >-
+          Don't use for actions on an item (edit / delete); use <dsds:dropdown-menu>.
+        alternatives:
+          - to: dropdown-menu
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use to switch views within one page; use <dsds:tabs>.
+        alternatives:
+          - to: tabs
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use to show where the current page sits in a deep structure; use
+          <dsds:breadcrumb>.
+        alternatives:
+          - to: breadcrumb
+      - level: should-not
+        statement: >-
+          Don't use as the mobile menu (not designed yet, see Open decisions).
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: top-link-style
+        level: must
+        statement: >-
+          A top-level link with no panel gets `className={navigationMenuTriggerStyle()}` so
+          it looks like the triggers.
+        checkedBy: manual
+      - id: next-link-render
+        level: must
+        statement: >-
+          Next.js links use `<NavigationMenuLink render={<Link href="…" />}>`.
+        checkedBy: manual
+      - id: active-page
+        level: must
+        statement: >-
+          The current page's link gets `active` (faint grey background), both at the top
+          level and inside panels.
+        checkedBy: manual
+      - id: content-width
+        level: should
+        statement: >-
+          `NavigationMenuContent` has no width of its own; set it on the child, e.g.
+          `<ul className="grid w-64 gap-1">`.
+        checkedBy: manual
+      - id: trigger-not-link
+        level: should
+        statement: >-
+          `NavigationMenuTrigger` only opens a panel; it doesn't navigate. If the category
+          has an overview page, make it the first link in the panel.
+        checkedBy: manual
+      - id: few-top-items
+        level: should
+        statement: >-
+          Keep the top level to about 5–6 items, each named in 1–2 words.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: nav-label
+        level: must
+        statement: >-
+          Give `NavigationMenu` a Thai `aria-label` (e.g. "เมนูหลัก", main menu) when the
+          page has more than one navigation menu.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/
+            role: WAI-ARIA APG Landmark Regions
+        checkedBy: manual
+      - id: keyboard-panel
+        level: must
+        statement: >-
+          Tab to a trigger, Enter/Space opens its panel (`aria-expanded="true"`), Escape
+          closes it.
+        checks:
+          - href: ./NavigationMenu.stories.tsx#OpenPanel
+            role: test
+        checkedBy: automated
+      - id: aria-current
+        level: should
+        statement: >-
+          An `active` link should also be announced as `aria-current="page"` (check with a
+          screen reader before relying on it).
+        checkedBy: manual
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: NavigationMenu
+        definition: >-
+          The `<nav>`. Takes `align` (`start` default, `center`, `end`) and `value` /
+          `onValueChange`.
+      - term: NavigationMenuList / NavigationMenuItem
+        definition: >-
+          The top-level row and its items.
+      - term: NavigationMenuTrigger
+        definition: >-
+          Opens a panel. Its arrow rotates when open.
+      - term: NavigationMenuContent
+        definition: >-
+          A panel of sub-links.
+      - term: NavigationMenuLink
+        definition: >-
+          A link. Takes `active` and `render`.
+      - term: NavigationMenuIndicator
+        definition: >-
+          A small arrow under the open trigger (optional).
+      - term: navigationMenuTriggerStyle()
+        definition: >-
+          The trigger classes, for direct top-level links.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          The mobile menu (e.g. inside a Drawer) isn't designed yet, and arrow-key movement
+          between triggers hasn't been checked.
+
+sourceFiles:
+  - platform: react
+    file: ./NavigationMenu.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: align
+    description: >-
+      How a panel lines up with its trigger.
+    values:
+      - id: start
+        description: >-
+          Aligned to the trigger's left edge (default).
+      - id: center
+        description: >-
+          Centred on the trigger.
+      - id: end
+        description: >-
+          Aligned to the trigger's right edge.
+  - traitType: state
+    kind: boolean
+    id: active
+    description: >-
+      The current page's link. Faint grey background.
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      A panel is open.
+
+alternatives:
+  - to: breadcrumb
+  - to: tabs
+  - to: dropdown-menu
+
+refs:
+  - href: ./NavigationMenu.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./NavigationMenu.stories.tsx
+    rel: demo
+    role: CSF stories

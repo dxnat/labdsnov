@@ -1,0 +1,191 @@
+kind: component
+id: badge
+name: Badge
+description: >-
+  A short text label giving the status or level of the thing next to it, such as
+  an item's status or a fund's risk level. 20px high, 12px text, pill-shaped, one
+  size only.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [display, status]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for an item's status, e.g. succeeded / pending / failed.
+      - level: should
+        statement: >-
+          Use for a fund's risk level.
+      - level: may
+        statement: >-
+          Make it a link with `render={<a href="…" />}` when the label has a
+          destination page, e.g. "แนะนำ" (recommended) linking to the fund page.
+        example:
+          ref:
+            href: ./Badge.stories.tsx#AsLink
+            rel: demo
+      - level: must-not
+        statement: >-
+          Never use it as a button for an action (save, send, cancel). A badge isn't a
+          button and has no hover style; use <dsds:button>.
+        alternatives:
+          - to: button
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never put long text or sentences in it. The badge has a fixed height and the
+          text doesn't wrap, so it overflows the badge.
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it for a message users must act on; use <dsds:alert>.
+        alternatives:
+          - to: alert
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: risk-mapping
+        level: must
+        statement: >-
+          Low risk = `success`, medium = `warning`, high = `destructive`. Use this set
+          everywhere a fund's risk is shown, with the full text ("ความเสี่ยงต่ำ" low
+          risk).
+        example:
+          ref:
+            href: ./Badge.stories.tsx#RiskLevels
+            rel: demo
+        checkedBy: manual
+      - id: status-mapping
+        level: must
+        statement: >-
+          Item status: succeeded = `success`, pending = `warning`, failed =
+          `destructive`. General labels (e.g. "แนะนำ" recommended) use `outline`.
+        checkedBy: manual
+      - id: short-label
+        level: should
+        statement: >-
+          1–2 words. Icons in a badge are 12px, placed before the text.
+        checkedBy: manual
+      - id: tinted-is-quieter
+        level: should
+        statement: >-
+          Status badges (`success` / `warning` / `destructive`) use a 10% tint (20% in
+          dark mode), so they're quieter than `default` with its solid fill. Don't use
+          `default` for status: it competes with primary buttons of the same colour.
+        checkedBy: manual
+      - id: no-classname-colour
+        level: should-not
+        statement: >-
+          Don't create new badge colours with `className` (e.g. a blue badge); ask for
+          a new variant that passes `tokens:check` instead.
+        refs:
+          - to: shared-composition#classname-one-off
+            rel: relates-to
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: text-not-colour
+        level: must
+        statement: >-
+          The meaning must be in the badge's text ("ความเสี่ยงสูง" high risk), not a
+          bare red badge.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+            role: WCAG 2.2 SC 1.4.1 (A)
+        checkedBy: manual
+      - id: badge-contrast
+        level: must
+        statement: >-
+          Every variant passes 4.5:1. The pairs closest to the limit are `destructive`
+          in a Card in dark mode (4.91:1) and `default` in light mode (4.93:1). Placing
+          a badge on any background other than the page or a card needs an extra check.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: The "Badge …" pairs in CONTRAST_PAIRS
+        checkedBy: automated
+      - id: link-focus
+        level: must
+        statement: >-
+          A badge that's a link is focusable, shows the `--focus-ring` ring, and gets
+          an underline on hover. A badge that isn't a link isn't in the Tab order.
+        refs:
+          - to: shared-a11y#focus-ring
+            rel: relates-to
+        checks:
+          - href: ./Badge.stories.tsx#AsLink
+            role: test
+            note: The play function checks it renders as an <a> with an href
+        checkedBy: assisted
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          No defined use yet for `default` and `secondary`, whether badges may show
+          counts (e.g. number of notifications), or when a badge should have
+          `aria-invalid`.
+
+sourceFiles:
+  - platform: react
+    file: ./Badge.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { Badge } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: variant
+    description: >-
+      What the label means.
+    values:
+      - id: default
+        description: >-
+          Solid primary (orange) fill, light text. No defined use yet.
+      - id: secondary
+        description: >-
+          Light grey fill, dark text. No defined use yet.
+      - id: outline
+        description: >-
+          General labels such as "แนะนำ" (recommended). Transparent with a border.
+      - id: destructive
+        description: >-
+          Failed, high risk. Faint red fill, red text.
+      - id: success
+        description: >-
+          Succeeded, low risk. Faint green fill, green text.
+      - id: warning
+        description: >-
+          Pending, medium risk. Faint amber fill, amber text.
+  - traitType: variant
+    kind: boolean
+    id: link
+    description: >-
+      The badge is a link (`render={<a />}`): underlined on hover and focusable.
+
+alternatives:
+  - to: button
+  - to: alert
+
+refs:
+  - href: ./Badge.md
+    rel: relates-to
+    role: Usage doc in Thai
+  - href: ./Badge.stories.tsx
+    rel: demo
+    role: CSF stories

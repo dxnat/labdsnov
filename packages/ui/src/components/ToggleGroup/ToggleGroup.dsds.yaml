@@ -1,0 +1,230 @@
+kind: component
+id: toggle-group
+name: ToggleGroup
+description: >-
+  A group of press-and-hold buttons for picking one option (or several with
+  `multiple`) with an immediate effect, such as a chart's time range. Each item
+  looks like a Toggle and takes its `variant` and `size` from the group.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [action, selection]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to change how data on the same page is shown, such as a
+          <dsds:chart>'s range ("1 เดือน" / "6 เดือน" / "1 ปี", 1 month / 6
+          months / 1 year).
+        uses:
+          - to: chart
+      - level: may
+        statement: >-
+          Use `multiple` for formatting that can combine, such as bold and italic.
+        example:
+          ref:
+            href: ./ToggleGroup.stories.tsx#Multiple
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't use to switch between different sections of content. Use
+          <dsds:tabs>.
+        alternatives:
+          - to: tabs
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use for a form value that is sent on submit. Use
+          <dsds:radio-group> (or <dsds:checkbox> for several values).
+        alternatives:
+          - to: radio-group
+          - to: checkbox
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use for more than 5 options. Use <dsds:select>.
+        alternatives:
+          - to: select
+      - level: should-not
+        statement: >-
+          Don't use for a row of command buttons. Use <dsds:button-group>.
+        alternatives:
+          - to: button-group
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: value-is-array
+        level: must
+        statement: >-
+          `value` / `defaultValue` are always arrays, even with one choice
+          (`defaultValue={["6m"]}`). A plain string selects nothing.
+        checks:
+          - href: ./ToggleGroup.stories.tsx#SingleChoice
+            role: test
+            note: play function checks the preset item is pressed and clicking another moves the selection
+        checkedBy: automated
+      - id: preselect-one
+        level: should
+        statement: >-
+          When the group picks one view, set a `defaultValue` so a view is always
+          shown. Whether pressing the selected item again may clear it isn't
+          decided (see Open decisions).
+        checkedBy: manual
+      - id: joined-bar
+        level: should
+        statement: >-
+          A range picker uses `variant="outline"`, `size="sm"` and `spacing={0}`
+          to form one bar. `spacing` is in 4px units (default 2).
+        example:
+          ref:
+            href: ./ToggleGroup.stories.tsx#Playground
+            rel: demo
+        checkedBy: manual
+      - id: short-labels
+        level: should
+        statement: >-
+          Item labels are 1–2 words and the same length class, so the bar stays
+          even.
+        checkedBy: manual
+      - id: item-value-required
+        level: must
+        statement: >-
+          Every `ToggleGroupItem` has a unique `value` (required). Styling comes
+          from the group, so don't set `variant` or `size` per item.
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: group-label
+        level: must
+        statement: >-
+          Always give the group an `aria-label` saying what is being chosen
+          ("ช่วงเวลาของกราฟ", chart time range).
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+            role: WCAG 2.2 SC 4.1.2 (A)
+        checkedBy: manual
+      - id: icon-only-label
+        level: must
+        statement: >-
+          An icon-only item has a Thai `aria-label`, such as "ตัวหนา" (bold).
+        refines:
+          - to: shared-a11y#icon-only-label
+        checkedBy: assisted
+      - id: arrow-keys
+        level: must
+        statement: >-
+          Tab enters the group, the arrow keys move between items (left/right, or
+          up/down when `orientation="vertical"`), and Space or Enter selects.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/
+            role: WAI-ARIA APG Toolbar pattern
+        checks:
+          - href: ./ToggleGroup.stories.tsx#Keyboard
+            role: test
+        checkedBy: automated
+      - id: pressed-contrast
+        level: must
+        statement: >-
+          The selected item uses the Toggle pressed tokens: text 17.76:1 /
+          13.79:1 and edge 3.93:1 / 4.05:1. Unselected text is 5.97:1 / 8.43:1.
+        refs:
+          - to: toggle#toggle-contrast
+            rel: relates-to
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "Toggle …"
+        checkedBy: automated
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: ToggleGroup
+        definition: >-
+          The group. Takes `variant`, `size`, `spacing`, `orientation`,
+          `multiple`, `value` / `onValueChange`, `defaultValue`, `disabled`.
+      - term: ToggleGroupItem
+        definition: >-
+          One option. Takes `value` (required), `disabled`, `aria-label`.
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Tab
+        definition: >-
+          Enter or leave the group.
+      - term: Arrow keys
+        definition: >-
+          Move between items along `orientation`.
+      - term: Space / Enter
+        definition: >-
+          Select the focused item.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          Without `multiple`, whether pressing the selected item again may clear
+          the selection isn't decided.
+
+sourceFiles:
+  - platform: react
+    file: ./ToggleGroup.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { ToggleGroup, ToggleGroupItem } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: boolean
+    id: multiple
+    description: >-
+      Several items can be selected.
+  - traitType: variant
+    kind: enum
+    id: orientation
+    description: >-
+      Direction of the group, and which arrow keys move.
+    values:
+      - id: horizontal
+        description: >-
+          A row (default).
+      - id: vertical
+        description: >-
+          A column.
+  - traitType: state
+    kind: boolean
+    id: disabled
+    description: >-
+      The whole group, or one item, is disabled.
+
+uses:
+  - to: toggle
+alternatives:
+  - to: tabs
+  - to: radio-group
+  - to: button-group
+
+refs:
+  - href: ./ToggleGroup.md
+    rel: relates-to
+    role: usage doc (Thai)
+  - href: ./ToggleGroup.stories.tsx
+    rel: demo
+    role: CSF stories

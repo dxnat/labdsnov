@@ -1,0 +1,243 @@
+kind: component
+id: alert-dialog
+name: AlertDialog
+description: >-
+  A modal that must be answered before going on, used to confirm actions that
+  can't be undone. No close button in the top right, and clicking outside doesn't
+  close it. Wraps Base UI's `AlertDialog`.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [overlay, feedback]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use to confirm actions that can't be undone, e.g. removing a beneficiary or
+          cancelling a withdrawal request.
+      - level: should
+        statement: >-
+          Use for messages users must acknowledge and answer before going on.
+      - level: must-not
+        statement: >-
+          Never use it to confirm an action that can be undone. Do it at once and show
+          a `toast` with an "เลิกทำ" (undo) button (<dsds:toaster>); asking every time
+          teaches users to confirm without reading.
+        alternatives:
+          - to: toaster
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Never use it for forms or content that can be closed at will; use
+          <dsds:dialog>.
+        alternatives:
+          - to: dialog
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it for information that needs no decision; use <dsds:alert> or a
+          `toast`.
+        alternatives:
+          - to: alert
+          - to: toaster
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: action-closes-itself
+        level: must
+        statement: >-
+          `AlertDialogAction` doesn't close the dialog. Control `open` /
+          `onOpenChange` and call `setOpen(false)` once the work succeeds; if it fails,
+          the dialog must stay open so the user can retry (the component that controls
+          `open` must be in a `"use client"` file).
+        checkedBy: manual
+      - id: cancel-first
+        level: must
+        statement: >-
+          Put `AlertDialogCancel` ("ยกเลิก" cancel) before `AlertDialogAction` in the
+          footer. The dialog focuses the first button when it opens, so the safest
+          button must get focus first.
+        evidence:
+          - href: https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/
+            role: WAI-ARIA APG Alert and Message Dialogs pattern
+        checks:
+          - href: ./AlertDialog.stories.tsx#OpenAndCancel
+            role: test
+            note: The play function checks that "ยกเลิก" gets focus when the dialog opens
+        checkedBy: automated
+      - id: destructive-action
+        level: must
+        statement: >-
+          A delete confirmation uses `AlertDialogAction variant="destructive"` with
+          text naming what will be deleted ("ลบ" delete, "ลบผู้รับผลประโยชน์" remove
+          beneficiary), not "ตกลง" (OK).
+        refs:
+          - to: shared-content#actions-are-verbs
+            rel: relates-to
+        checkedBy: manual
+      - id: title-is-question
+        level: should
+        statement: >-
+          `AlertDialogTitle` is a question naming the action ("ลบผู้รับผลประโยชน์?"
+          remove beneficiary?) and `AlertDialogDescription` states the consequence
+          ("การลบนี้ไม่สามารถย้อนกลับได้" this can't be undone).
+        checkedBy: manual
+      - id: size-sm-short
+        level: should
+        statement: >-
+          Use `size="sm"` (320px, centred text, two equal buttons side by side) for a
+          short question with `AlertDialogMedia`, such as a bin icon. Use `default`
+          (448px, left-aligned) when the description runs past two lines.
+        example:
+          ref:
+            href: ./AlertDialog.stories.tsx#SmallWithMedia
+            rel: demo
+        checkedBy: manual
+      - id: trigger-render
+        level: must
+        statement: >-
+          The opening button is written `<AlertDialogTrigger render={<Button
+          variant="destructive" />}>`.
+        refs:
+          - to: shared-composition#render-prop
+            rel: relates-to
+        checkedBy: assisted
+      - id: no-close-button
+        level: must-not
+        statement: >-
+          Never add a close button or close-on-outside-click. Users must choose
+          "ยกเลิก" (cancel) or the confirm button (Escape still closes). If you need
+          those behaviours, use <dsds:dialog>.
+        alternatives:
+          - to: dialog
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: role-alertdialog
+        level: must
+        statement: >-
+          The dialog is announced as `alertdialog`, with its description bound through
+          `AlertDialogDescription`. Never drop the Description: screen readers use it
+          as the accessible description.
+        checks:
+          - href: ./AlertDialog.stories.tsx#OpenAndCancel
+            role: test
+            note: The play function checks toHaveAccessibleDescription
+        checkedBy: automated
+      - id: escape-closes
+        level: must
+        statement: >-
+          Escape closes the dialog and returns focus to the button that opened it (the
+          trigger has `aria-expanded="false"`).
+        checks:
+          - href: ./AlertDialog.stories.tsx#OpenAndCancel
+            role: test
+        checkedBy: automated
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#assert-by-state
+            rel: same-as
+      - refs:
+          - to: shared-testing#query-portal-with-screen
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: AlertDialog
+        definition: >-
+          Root. Takes `open` / `onOpenChange` / `defaultOpen`.
+      - term: AlertDialogTrigger
+        definition: >-
+          The opening button; use `render` with Button.
+      - term: AlertDialogContent
+        definition: >-
+          The dialog (portal and overlay built in). Takes `size`.
+      - term: AlertDialogHeader
+        definition: >-
+          Groups Media, Title and Description.
+      - term: AlertDialogMedia
+        definition: >-
+          An icon in a 64px grey circle above the title (top left on wide screens for
+          `default`).
+      - term: AlertDialogFooter
+        definition: >-
+          The buttons: a right-aligned row on wide screens; on narrow screens the last
+          button is on top.
+      - term: AlertDialogAction
+        definition: >-
+          The confirm button. Takes Button's props; doesn't close the dialog.
+      - term: AlertDialogCancel
+        definition: >-
+          The cancel button, `outline` by default. Always closes the dialog.
+
+  - kind: definitions
+    for: all
+    context: keyboard
+    items:
+      - term: Open
+        definition: >-
+          Focus moves to the first button in the footer.
+      - term: Tab / Shift+Tab
+        definition: >-
+          Cycle within the dialog.
+      - term: Escape
+        definition: >-
+          Close and return focus to the trigger.
+
+sourceFiles:
+  - platform: react
+    file: ./AlertDialog.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: size
+    description: >-
+      Size of `AlertDialogContent`. On narrow screens every size is 320px wide with
+      centred text.
+    values:
+      - id: default
+        description: >-
+          448px wide from 640px screens, left-aligned text.
+      - id: sm
+        description: >-
+          320px wide, centred text, two equal-width buttons side by side.
+  - traitType: state
+    kind: boolean
+    id: open
+    description: >-
+      The dialog is open (`data-open`); the rest of the page can't be used.
+
+uses:
+  - to: button
+alternatives:
+  - to: dialog
+  - to: toaster
+
+refs:
+  - href: ./AlertDialog.md
+    rel: relates-to
+    role: Usage doc in Thai
+  - href: ./AlertDialog.stories.tsx
+    rel: demo
+    role: CSF stories

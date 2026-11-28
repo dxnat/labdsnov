@@ -1,0 +1,234 @@
+kind: component
+id: input-group
+name: InputGroup
+description: >-
+  A text field with an icon, text or button inside the same frame, such as "AU$" before
+  an amount or a copy button. Looks like a `filled` Input, 36px high.
+metadata:
+  status: {status: stable}
+  since: 1.0.0
+  tags: [form]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for a unit or currency attached to the value, such as "AU$" or "%".
+      - level: should
+        statement: >-
+          Use for a search icon in a search field, and for buttons that act on the field's
+          value, such as show/hide password or copy.
+      - level: should
+        statement: >-
+          Use `InputGroupTextarea` for a text area with a row below it, such as a character
+          counter.
+        example:
+          ref:
+            href: ./InputGroup.stories.tsx#TextareaWithFooter
+            rel: demo
+      - level: must-not
+        statement: >-
+          Don't put the form's submit button in the group. Place a <dsds:button> outside the
+          field (or use <dsds:button-group> when the button really is part of the field).
+        alternatives:
+          - to: button
+          - to: button-group
+        checkedBy: manual
+      - level: must-not
+        statement: >-
+          Don't use `InputGroupText` as the field's label. Use <dsds:label> / `FieldLabel`.
+        alternatives:
+          - to: label
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it to choose from a list. Use <dsds:select> or <dsds:combobox>.
+        alternatives:
+          - to: select
+          - to: combobox
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: group-parts
+        level: must
+        statement: >-
+          Use `InputGroupInput` / `InputGroupTextarea` instead of `Input` / `Textarea` inside
+          the group (they have no background or frame of their own). A plain `Input` in the
+          group gives a frame inside a frame.
+        checkedBy: manual
+      - id: addon-after-in-code
+        level: should
+        statement: >-
+          Always place `InputGroupAddon` after the input in code and set where it shows with
+          `align` (default `inline-start`). The DOM order is then field first, addon second.
+        checkedBy: manual
+      - id: button-ghost-xs
+        level: should
+        statement: >-
+          Buttons in the group use `InputGroupButton` (`ghost`, default `size="xs"`, or
+          `icon-xs` for icons), not a regular-size `Button`, which is as tall as the field.
+        checkedBy: manual
+      - id: disabled-manual
+        level: must
+        statement: >-
+          To disable the whole group, set `data-disabled="true"` on `InputGroup` yourself and
+          `disabled` on the input. The group doesn't set this state automatically.
+        checkedBy: manual
+      - id: readonly-copy
+        level: should
+        statement: >-
+          A value offered for copying (e.g. a member number) uses `readOnly`, not
+          `disabled`, so it can still be focused and selected.
+        example:
+          ref:
+            href: ./InputGroup.stories.tsx#WithButtons
+            rel: demo
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: button-label
+        level: must
+        statement: >-
+          An icon-only `InputGroupButton` has a Thai `aria-label`, such as "คัดลอก" (copy) or
+          "แสดง" (show).
+        refines:
+          - to: shared-a11y#icon-only-label
+        checks:
+          - href: ./InputGroup.stories.tsx#WithButtons
+            role: test
+            note: play function finds the button by the name "คัดลอก"
+        checkedBy: automated
+      - id: addon-click-focuses
+        level: must
+        statement: >-
+          Clicking an addon (outside its buttons) focuses the input. Don't stop click events
+          in the addon.
+        checks:
+          - href: ./InputGroup.stories.tsx#SearchIcon
+            role: test
+        checkedBy: automated
+      - id: group-focus-invalid
+        level: must
+        statement: >-
+          When the input is focused the whole group shows the ring, and when the input has
+          `aria-invalid` the whole group turns red. Put `aria-invalid` on `InputGroupInput`,
+          not on `InputGroup`.
+        refs:
+          - to: shared-a11y#invalid-has-message
+            rel: relates-to
+        checkedBy: manual
+      - id: unit-not-in-name
+        level: should
+        statement: >-
+          The unit in `InputGroupText` ("AU$") isn't part of the field's name. Put the unit
+          in the label too when it matters, e.g. "จำนวนเงิน (AUD)" (amount).
+        checkedBy: manual
+
+  - kind: guidelines
+    for: agent
+    items:
+      - refs:
+          - to: shared-testing#fire-change-for-typing
+            rel: same-as
+
+  - kind: definitions
+    for: all
+    context: anatomy
+    items:
+      - term: InputGroup
+        definition: >-
+          The frame. Gets the ring when an input inside it is focused.
+      - term: InputGroupInput / InputGroupTextarea
+        definition: >-
+          Text fields with no background or frame.
+      - term: InputGroupAddon
+        definition: >-
+          The addon. Takes `align`.
+      - term: InputGroupText
+        definition: >-
+          Muted text or icon.
+      - term: InputGroupButton
+        definition: >-
+          A `ghost` button. Takes `size`.
+
+  - kind: section
+    for: all
+    title: Open decisions
+    freeform:
+      - title: TODO
+        body: >-
+          There's no automatic disabled state for the whole group yet.
+
+sourceFiles:
+  - platform: react
+    file: ./InputGroup.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+traits:
+  - traitType: variant
+    kind: enum
+    id: addonAlign
+    name: InputGroupAddon align
+    description: >-
+      The `align` prop of `InputGroupAddon`.
+    values:
+      - id: inline-start
+        description: >-
+          Left of the input (default).
+      - id: inline-end
+        description: >-
+          Right of the input.
+      - id: block-start
+        description: >-
+          A row above; the group grows vertically.
+      - id: block-end
+        description: >-
+          A row below, e.g. a character counter.
+  - traitType: variant
+    kind: enum
+    id: buttonSize
+    name: InputGroupButton size
+    description: >-
+      The `size` prop of `InputGroupButton`.
+    values:
+      - id: xs
+        description: >-
+          24px high, with text (default).
+      - id: sm
+        description: >-
+          Button's `sm` size.
+      - id: icon-xs
+        description: >-
+          24×24px, icon only.
+      - id: icon-sm
+        description: >-
+          32×32px, icon only.
+
+uses:
+  - to: input
+  - to: textarea
+  - to: button
+alternatives:
+  - to: button-group
+  - to: combobox
+
+refs:
+  - href: ./InputGroup.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./InputGroup.stories.tsx
+    rel: demo
+    role: CSF stories
