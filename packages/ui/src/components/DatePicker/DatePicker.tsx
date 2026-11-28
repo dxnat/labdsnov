@@ -74,7 +74,11 @@ function DatePicker({
           />
         }
       >
-        <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} data-icon="inline-start" />
+        <HugeiconsIcon
+          icon={Calendar03Icon}
+          strokeWidth={2}
+          data-icon="inline-start"
+        />
         {selected ? dateFormat.format(selected) : placeholder}
       </PopoverTrigger>
       <PopoverContent align="start" className={styles.content}>

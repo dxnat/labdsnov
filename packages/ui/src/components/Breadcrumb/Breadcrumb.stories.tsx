@@ -51,7 +51,10 @@ export const Playground: Story = {
     const nav = canvas.getByRole("navigation", { name: "เส้นทางนำทาง" })
     await expect(nav).toBeVisible()
     await expect(canvas.getAllByRole("link")).toHaveLength(3)
-    await expect(canvas.getByText("ผู้รับผลประโยชน์")).toHaveAttribute("aria-current", "page")
+    await expect(canvas.getByText("ผู้รับผลประโยชน์")).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
   },
 }
 
@@ -86,7 +89,9 @@ export const CustomLink: Story = {
     <Breadcrumb {...args}>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink render={<a href="#home" data-next-link="" />}>หน้าแรก</BreadcrumbLink>
+          <BreadcrumbLink render={<a href="#home" data-next-link="" />}>
+            หน้าแรก
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>/</BreadcrumbSeparator>
         <BreadcrumbItem>

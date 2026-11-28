@@ -25,8 +25,7 @@ function subscribeToDarkClass(onChange: () => void) {
   return () => observer.disconnect()
 }
 
-const isDarkClassSet = () =>
-  document.documentElement.classList.contains("dark")
+const isDarkClassSet = () => document.documentElement.classList.contains("dark")
 
 /**
  * Renders toasts sent with `toast()`. Mount it once, near the root of the app.
@@ -45,13 +44,25 @@ function Toaster({ className, theme, style, ...props }: ToasterProps) {
       className={cn(styles.toaster, className)}
       icons={{
         success: (
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} className={styles.icon} />
+          <HugeiconsIcon
+            icon={CheckmarkCircle02Icon}
+            strokeWidth={2}
+            className={styles.icon}
+          />
         ),
         info: (
-          <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} className={styles.icon} />
+          <HugeiconsIcon
+            icon={InformationCircleIcon}
+            strokeWidth={2}
+            className={styles.icon}
+          />
         ),
         warning: (
-          <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className={styles.icon} />
+          <HugeiconsIcon
+            icon={Alert02Icon}
+            strokeWidth={2}
+            className={styles.icon}
+          />
         ),
         error: (
           <HugeiconsIcon
@@ -61,7 +72,11 @@ function Toaster({ className, theme, style, ...props }: ToasterProps) {
           />
         ),
         loading: (
-          <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} className={styles.spinner} />
+          <HugeiconsIcon
+            icon={Loading03Icon}
+            strokeWidth={2}
+            className={styles.spinner}
+          />
         ),
       }}
       style={

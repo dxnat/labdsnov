@@ -82,11 +82,15 @@ pnpm storybook        # http://localhost:6006
 ## Before you open a pull request
 
 ```bash
+pnpm format          # จัดรูปแบบโค้ดก่อน CI ตรวจด้วย pnpm format:check
 pnpm typecheck
 pnpm lint
-pnpm build
 pnpm tokens:check
+pnpm build
+pnpm check:dist      # ตรวจ dist หลัง build
 ```
+
+- คำสั่งชุดนี้คือสิ่งที่ GitHub Actions (`.github/workflows/ci.yml`) รันกับทุก pull request ที่เข้า `main` ถ้าไม่ผ่านจะ merge ไม่ได้ (เมื่อตั้ง branch protection แล้ว)
 
 - เปิด Storybook ดูทุก story ที่แก้ ทั้งโหมดสว่างและมืด และดูว่า `play` ผ่านในแผง Interactions
 - hover และสถานะ `:active` บังคับใน story ไม่ได้ ตรวจด้วยมือ

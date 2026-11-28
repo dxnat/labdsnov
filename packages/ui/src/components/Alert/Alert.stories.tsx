@@ -1,7 +1,4 @@
-import {
-  Alert02Icon,
-  InformationCircleIcon,
-} from "@hugeicons/core-free-icons"
+import { Alert02Icon, InformationCircleIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect } from "storybook/test"
@@ -42,7 +39,9 @@ const meta = {
     <Alert {...args} className="w-96">
       <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
       <AlertTitle>ใบแจ้งยอดประจำปีพร้อมแล้ว</AlertTitle>
-      <AlertDescription>ดาวน์โหลดได้ที่แท็บเอกสาร ภายในวันที่ 31 ธ.ค. 2569</AlertDescription>
+      <AlertDescription>
+        ดาวน์โหลดได้ที่แท็บเอกสาร ภายในวันที่ 31 ธ.ค. 2569
+      </AlertDescription>
     </Alert>
   ),
 } satisfies Meta<typeof Alert>
@@ -53,7 +52,9 @@ type Story = StoryObj<typeof meta>
 /** Every prop is editable in the Controls panel. */
 export const Playground: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("alert")).toHaveTextContent("ใบแจ้งยอดประจำปีพร้อมแล้ว")
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "ใบแจ้งยอดประจำปีพร้อมแล้ว"
+    )
   },
 }
 
@@ -85,7 +86,9 @@ export const WithAction: Story = {
     <Alert className="w-96">
       <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
       <AlertTitle>ยังไม่ได้ระบุผู้รับผลประโยชน์</AlertTitle>
-      <AlertDescription>ระบุผู้รับผลประโยชน์เพื่อให้เงินไปถึงคนที่คุณต้องการ</AlertDescription>
+      <AlertDescription>
+        ระบุผู้รับผลประโยชน์เพื่อให้เงินไปถึงคนที่คุณต้องการ
+      </AlertDescription>
       <AlertAction>
         <Button size="xs" variant="outline">
           ระบุเลย

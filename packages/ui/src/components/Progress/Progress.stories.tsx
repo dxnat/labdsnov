@@ -33,7 +33,9 @@ type Story = StoryObj<typeof meta>
 /** Every prop is editable in the Controls panel. */
 export const Playground: Story = {
   play: async ({ canvas }) => {
-    const bar = canvas.getByRole("progressbar", { name: "เงินสมทบปีนี้เทียบกับเพดาน" })
+    const bar = canvas.getByRole("progressbar", {
+      name: "เงินสมทบปีนี้เทียบกับเพดาน",
+    })
     await expect(bar).toHaveAttribute("aria-valuenow", "62")
   },
 }
@@ -49,7 +51,9 @@ export const BarOnly: Story = {
 export const Indeterminate: Story = {
   args: { value: null },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow")
+    await expect(canvas.getByRole("progressbar")).not.toHaveAttribute(
+      "aria-valuenow"
+    )
   },
 }
 

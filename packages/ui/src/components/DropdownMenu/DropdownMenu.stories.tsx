@@ -53,7 +53,13 @@ const meta = {
   render: (args) => (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button size="icon" variant="outline" aria-label="ตัวเลือกผู้รับผลประโยชน์" />}
+        render={
+          <Button
+            size="icon"
+            variant="outline"
+            aria-label="ตัวเลือกผู้รับผลประโยชน์"
+          />
+        }
       >
         <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
       </DropdownMenuTrigger>
@@ -96,7 +102,9 @@ export const ChooseItem: Story = {
     await screen.findByRole("menu")
     await userEvent.click(screen.getByRole("menuitem", { name: "แก้ไข" }))
     await expect(onEdit).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
   },
 }
 
@@ -110,17 +118,25 @@ export const Keyboard: Story = {
     trigger.focus()
     await userEvent.keyboard("{Enter}")
     await screen.findByRole("menu")
-    await waitFor(() => expect(screen.getByRole("menuitem", { name: "แก้ไข" })).toHaveFocus())
-    await userEvent.keyboard("{ArrowDown}")
     await waitFor(() =>
-      expect(screen.getByRole("menuitem", { name: /ดาวน์โหลดแบบฟอร์ม/ })).toHaveFocus()
+      expect(screen.getByRole("menuitem", { name: "แก้ไข" })).toHaveFocus()
     )
     await userEvent.keyboard("{ArrowDown}")
     await waitFor(() =>
-      expect(screen.getByRole("menuitem", { name: "ส่งต่อให้ที่ปรึกษา" })).toHaveFocus()
+      expect(
+        screen.getByRole("menuitem", { name: /ดาวน์โหลดแบบฟอร์ม/ })
+      ).toHaveFocus()
+    )
+    await userEvent.keyboard("{ArrowDown}")
+    await waitFor(() =>
+      expect(
+        screen.getByRole("menuitem", { name: "ส่งต่อให้ที่ปรึกษา" })
+      ).toHaveFocus()
     )
     await userEvent.keyboard("{Escape}")
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
   },
 }
 
@@ -129,20 +145,30 @@ export const Choices: Story = {
   tags: ["!autodocs"],
   render: (args) => (
     <DropdownMenu defaultOpen>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>การแสดงผล</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        การแสดงผล
+      </DropdownMenuTrigger>
       <DropdownMenuContent {...args}>
         <DropdownMenuGroup>
           <DropdownMenuLabel>คอลัมน์</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem defaultChecked>วันที่</DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem defaultChecked>จำนวนเงิน</DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem defaultChecked>
+            วันที่
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem defaultChecked>
+            จำนวนเงิน
+          </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem>สถานะ</DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>เรียงตาม</DropdownMenuLabel>
           <DropdownMenuRadioGroup defaultValue="newest">
-            <DropdownMenuRadioItem value="newest">ล่าสุดก่อน</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="oldest">เก่าสุดก่อน</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="newest">
+              ล่าสุดก่อน
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="oldest">
+              เก่าสุดก่อน
+            </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

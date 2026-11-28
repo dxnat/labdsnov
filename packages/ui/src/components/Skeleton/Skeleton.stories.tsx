@@ -26,7 +26,9 @@ type Story = StoryObj<typeof meta>
 /** Size it with `className`. */
 export const Playground: Story = {
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-slot="skeleton"]')).toBeVisible()
+    await expect(
+      canvasElement.querySelector('[data-slot="skeleton"]')
+    ).toBeVisible()
   },
 }
 
@@ -45,7 +47,9 @@ export const FundCardLoading: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status", { name: "กำลังโหลดตัวเลือกการลงทุน" })).toBeVisible()
+    await expect(
+      canvas.getByRole("status", { name: "กำลังโหลดตัวเลือกการลงทุน" })
+    ).toBeVisible()
   },
 }
 

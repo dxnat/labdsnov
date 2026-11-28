@@ -60,7 +60,9 @@ export const InButton: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /กำลังบันทึก/ })).toBeDisabled()
+    await expect(
+      canvas.getByRole("button", { name: /กำลังบันทึก/ })
+    ).toBeDisabled()
   },
 }
 

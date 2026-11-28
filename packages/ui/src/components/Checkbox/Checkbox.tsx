@@ -17,7 +17,11 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         data-slot="checkbox-indicator"
         className={styles.indicator}
       >
-        <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} className={styles.check} />
+        <HugeiconsIcon
+          icon={Tick02Icon}
+          strokeWidth={2.5}
+          className={styles.check}
+        />
         <HugeiconsIcon
           icon={MinusSignIcon}
           strokeWidth={2.5}

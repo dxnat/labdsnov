@@ -111,14 +111,26 @@
   --button-primary-hover-bg: color-mix(in oklab, var(--primary) 88%, black);
   --button-secondary-bg: var(--secondary);
   --button-secondary-fg: var(--secondary-foreground);
-  --button-secondary-hover-bg: color-mix(in oklab, var(--secondary) 95%, var(--foreground));
+  --button-secondary-hover-bg: color-mix(
+    in oklab,
+    var(--secondary) 95%,
+    var(--foreground)
+  );
   --button-outline-bg: var(--background);
   --button-outline-border: var(--border);
   --button-outline-hover-bg: var(--muted);
   --button-ghost-hover-bg: var(--muted);
   --button-hover-fg: var(--foreground);
-  --button-destructive-bg: color-mix(in oklab, var(--destructive) 10%, transparent);
-  --button-destructive-hover-bg: color-mix(in oklab, var(--destructive) 18%, transparent);
+  --button-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    transparent
+  );
+  --button-destructive-hover-bg: color-mix(
+    in oklab,
+    var(--destructive) 18%,
+    transparent
+  );
   --button-destructive-fg: var(--destructive);
   --button-link-fg: var(--primary);
 
@@ -129,7 +141,11 @@
   --badge-secondary-fg: var(--secondary-foreground);
   --badge-outline-border: var(--border);
   --badge-outline-fg: var(--foreground);
-  --badge-destructive-bg: color-mix(in oklab, var(--destructive) 10%, transparent);
+  --badge-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    transparent
+  );
   --badge-destructive-fg: var(--destructive);
   --badge-success-bg: color-mix(in oklab, var(--success) 10%, transparent);
   --badge-success-fg: var(--success);
@@ -166,7 +182,11 @@
   --menu-item-highlight-fg: var(--accent-foreground);
   --menu-label-fg: var(--muted-foreground);
   --menu-destructive-fg: var(--destructive);
-  --menu-destructive-highlight-bg: color-mix(in oklab, var(--destructive) 10%, transparent);
+  --menu-destructive-highlight-bg: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    transparent
+  );
 
   /* Tooltip */
   --tooltip-bg: var(--foreground);
@@ -216,15 +236,31 @@
   --button-outline-bg: transparent;
   --button-outline-hover-bg: var(--input);
   --button-ghost-hover-bg: color-mix(in oklab, var(--muted) 50%, transparent);
-  --button-destructive-bg: color-mix(in oklab, var(--destructive) 20%, transparent);
-  --button-destructive-hover-bg: color-mix(in oklab, var(--destructive) 30%, transparent);
-  --badge-destructive-bg: color-mix(in oklab, var(--destructive) 20%, transparent);
+  --button-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
+  --button-destructive-hover-bg: color-mix(
+    in oklab,
+    var(--destructive) 30%,
+    transparent
+  );
+  --badge-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
   --badge-success-bg: color-mix(in oklab, var(--success) 20%, transparent);
   --badge-warning-bg: color-mix(in oklab, var(--warning) 20%, transparent);
   --control-bg: color-mix(in oklab, var(--input) 50%, transparent);
   --switch-thumb: var(--foreground);
   --tabs-trigger-active-bg: var(--input);
-  --menu-destructive-highlight-bg: color-mix(in oklab, var(--destructive) 20%, transparent);
+  --menu-destructive-highlight-bg: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
   --kbd-tooltip-bg: color-mix(in oklab, var(--tooltip-fg) 12%, transparent);
 }
 
@@ -277,4 +313,3 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
-

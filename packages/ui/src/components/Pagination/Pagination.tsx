@@ -86,7 +86,11 @@ function PaginationPrevious({
       className={cn(styles.previous, className)}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} data-icon="inline-start" />
+      <HugeiconsIcon
+        icon={ArrowLeft01Icon}
+        strokeWidth={2}
+        data-icon="inline-start"
+      />
       <span className={styles.stepText}>{text}</span>
     </PaginationLink>
   )
@@ -106,7 +110,11 @@ function PaginationNext({
       {...props}
     >
       <span className={styles.stepText}>{text}</span>
-      <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" />
+      <HugeiconsIcon
+        icon={ArrowRight01Icon}
+        strokeWidth={2}
+        data-icon="inline-end"
+      />
     </PaginationLink>
   )
 }

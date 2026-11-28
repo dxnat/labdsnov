@@ -44,12 +44,10 @@
     @apply data-vertical:after:inset-y-0 data-vertical:after:-right-1 data-vertical:after:w-0.5;
   }
 
-
   /* ---------- Variant: line (after the base trigger rules) ---------- */
   .listLine .trigger {
     @apply bg-transparent data-active:bg-transparent data-active:after:opacity-100;
   }
-
 
   /* ---------- Panel ---------- */
   .content {

@@ -81,11 +81,17 @@ export const OpenAndCancel: Story = {
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "ลบผู้รับผลประโยชน์" })
     await userEvent.click(trigger)
-    const dialog = await screen.findByRole("alertdialog", { name: "ลบผู้รับผลประโยชน์?" })
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "ลบผู้รับผลประโยชน์?",
+    })
     await expect(dialog).toHaveAccessibleDescription(/ไม่สามารถย้อนกลับได้/)
-    await waitFor(() => expect(screen.getByRole("button", { name: "ยกเลิก" })).toHaveFocus())
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "ยกเลิก" })).toHaveFocus()
+    )
     await userEvent.keyboard("{Escape}")
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
   },
 }
 

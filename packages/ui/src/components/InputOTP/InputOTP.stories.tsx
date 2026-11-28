@@ -4,7 +4,12 @@ import { expect, fireEvent, fn } from "storybook/test"
 import { usageDoc } from "../../storybook/usageDoc"
 
 import { Label } from "../Label"
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "./InputOTP"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "./InputOTP"
 import guidelines from "./InputOTP.md?raw"
 
 const onComplete = fn()
@@ -32,7 +37,12 @@ const meta = {
   render: (args) => (
     <div className="grid gap-2">
       <Label htmlFor="otp-code">รหัสยืนยัน 6 หลัก</Label>
-      <InputOTP id="otp-code" maxLength={6} disabled={args.disabled} onComplete={args.onComplete}>
+      <InputOTP
+        id="otp-code"
+        maxLength={6}
+        disabled={args.disabled}
+        onComplete={args.onComplete}
+      >
         <InputOTPGroup>
           <InputOTPSlot index={0} />
           <InputOTPSlot index={1} />

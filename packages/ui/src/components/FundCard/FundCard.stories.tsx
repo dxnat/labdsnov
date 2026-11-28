@@ -59,7 +59,10 @@ const meta = {
   // Card width is set here (not in a decorator) so the grid story can opt out.
   render: ({ priceDate, ...args }) => (
     <div className="w-64">
-      <FundCard {...args} priceDate={priceDate ? new Date(priceDate) : undefined} />
+      <FundCard
+        {...args}
+        priceDate={priceDate ? new Date(priceDate) : undefined}
+      />
     </div>
   ),
 } satisfies Meta<typeof FundCard>
@@ -72,11 +75,18 @@ export const Playground: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("article")
     await expect(card).toHaveAttribute("data-slot", "fund-card")
-    await expect(canvas.getByRole("heading", { name: "สมดุล (Balanced)" })).toBeVisible()
-    await expect(canvas.getByRole("img", { name: "ภาพประกอบแผนภูมิวงกลม" })).toBeVisible()
+    await expect(
+      canvas.getByRole("heading", { name: "สมดุล (Balanced)" })
+    ).toBeVisible()
+    await expect(
+      canvas.getByRole("img", { name: "ภาพประกอบแผนภูมิวงกลม" })
+    ).toBeVisible()
     // AUD with 4 decimals, th-TH locale.
     await expect(card).toHaveTextContent(/1\.8342/)
-    await expect(card.querySelector("time")).toHaveAttribute("datetime", "2026-11-13")
+    await expect(card.querySelector("time")).toHaveAttribute(
+      "datetime",
+      "2026-11-13"
+    )
   },
 }
 

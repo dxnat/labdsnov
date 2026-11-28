@@ -25,7 +25,9 @@ const meta = {
     className: { control: "text" },
   },
   render: function Render(args) {
-    const [date, setDate] = React.useState<Date | undefined>(new Date(2026, 10, 13))
+    const [date, setDate] = React.useState<Date | undefined>(
+      new Date(2026, 10, 13)
+    )
     return (
       <Calendar
         {...args}
@@ -46,12 +48,16 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("พฤศจิกายน 2569")).toBeVisible()
-    const selected = canvas.getByRole("button", { name: /13 พฤศจิกายน พ\.ศ\. 2569/ })
+    const selected = canvas.getByRole("button", {
+      name: /13 พฤศจิกายน พ\.ศ\. 2569/,
+    })
     await expect(selected).toHaveAccessibleName(/เลือกแล้ว/)
-    await userEvent.click(canvas.getByRole("button", { name: /20 พฤศจิกายน พ\.ศ\. 2569/ }))
-    await expect(canvas.getByRole("button", { name: /20 พฤศจิกายน พ\.ศ\. 2569/ })).toHaveAccessibleName(
-      /เลือกแล้ว/
+    await userEvent.click(
+      canvas.getByRole("button", { name: /20 พฤศจิกายน พ\.ศ\. 2569/ })
     )
+    await expect(
+      canvas.getByRole("button", { name: /20 พฤศจิกายน พ\.ศ\. 2569/ })
+    ).toHaveAccessibleName(/เลือกแล้ว/)
     await userEvent.click(canvas.getByRole("button", { name: "เดือนถัดไป" }))
     await expect(canvas.getByText("ธันวาคม 2569")).toBeVisible()
   },
@@ -80,7 +86,11 @@ export const Range: Story = {
 
 /** Month and year dropdowns, for dates far away such as a date of birth. */
 export const Dropdowns: Story = {
-  args: { captionLayout: "dropdown", startMonth: new Date(1940, 0), endMonth: new Date(2026, 11) },
+  args: {
+    captionLayout: "dropdown",
+    startMonth: new Date(1940, 0),
+    endMonth: new Date(2026, 11),
+  },
 }
 
 /** Days before today's date in the story (13 Nov 2569) can't be chosen. */
@@ -94,7 +104,9 @@ export const DisabledDays: Story = {
     />
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /12 พฤศจิกายน พ\.ศ\. 2569/ })).toBeDisabled()
+    await expect(
+      canvas.getByRole("button", { name: /12 พฤศจิกายน พ\.ศ\. 2569/ })
+    ).toBeDisabled()
   },
 }
 

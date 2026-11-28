@@ -16,8 +16,16 @@ import guidelines from "./NavigationMenu.md?raw"
 
 const accountLinks = [
   { href: "#balance", title: "ยอดเงิน", description: "ยอดเงินและผลตอบแทนล่าสุด" },
-  { href: "#transactions", title: "ธุรกรรม", description: "เงินสมทบและการถอนย้อนหลัง" },
-  { href: "#beneficiaries", title: "ผู้รับผลประโยชน์", description: "ผู้ที่จะได้รับเงินของคุณ" },
+  {
+    href: "#transactions",
+    title: "ธุรกรรม",
+    description: "เงินสมทบและการถอนย้อนหลัง",
+  },
+  {
+    href: "#beneficiaries",
+    title: "ผู้รับผลประโยชน์",
+    description: "ผู้ที่จะได้รับเงินของคุณ",
+  },
 ]
 
 const meta = {
@@ -37,7 +45,10 @@ const meta = {
       <NavigationMenu {...args} aria-label="เมนูหลัก">
         <NavigationMenuList>
           <NavigationMenuItem>
-            <NavigationMenuLink href="#home" className={navigationMenuTriggerStyle()}>
+            <NavigationMenuLink
+              href="#home"
+              className={navigationMenuTriggerStyle()}
+            >
               หน้าแรก
             </NavigationMenuLink>
           </NavigationMenuItem>
@@ -47,9 +58,14 @@ const meta = {
               <ul className="grid w-80 gap-1">
                 {accountLinks.map((link) => (
                   <li key={link.href}>
-                    <NavigationMenuLink href={link.href} className="flex-col items-start gap-0.5">
+                    <NavigationMenuLink
+                      href={link.href}
+                      className="flex-col items-start gap-0.5"
+                    >
                       <span className="font-medium">{link.title}</span>
-                      <span className="text-muted-foreground">{link.description}</span>
+                      <span className="text-muted-foreground">
+                        {link.description}
+                      </span>
                     </NavigationMenuLink>
                   </li>
                 ))}
@@ -61,10 +77,14 @@ const meta = {
             <NavigationMenuContent>
               <ul className="grid w-64 gap-1">
                 <li>
-                  <NavigationMenuLink href="#options">ตัวเลือกการลงทุน</NavigationMenuLink>
+                  <NavigationMenuLink href="#options">
+                    ตัวเลือกการลงทุน
+                  </NavigationMenuLink>
                 </li>
                 <li>
-                  <NavigationMenuLink href="#switch">เปลี่ยนแผน</NavigationMenuLink>
+                  <NavigationMenuLink href="#switch">
+                    เปลี่ยนแผน
+                  </NavigationMenuLink>
                 </li>
               </ul>
             </NavigationMenuContent>
@@ -89,13 +109,16 @@ export const OpenPanel: Story = {
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "บัญชีของฉัน" })
     await userEvent.click(trigger)
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"))
-    await expect(await screen.findByRole("link", { name: /ธุรกรรม/ })).toHaveAttribute(
-      "href",
-      "#transactions"
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "true")
     )
+    await expect(
+      await screen.findByRole("link", { name: /ธุรกรรม/ })
+    ).toHaveAttribute("href", "#transactions")
     await userEvent.keyboard("{Escape}")
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
   },
 }
 

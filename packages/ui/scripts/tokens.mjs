@@ -282,7 +282,11 @@ function parseTheme() {
       isComp = sel === ":root,.dark"
     if (!isRoot && !isDark && !isComp) continue
     let group = null
-    for (const line of body.split("\n")) {
+    // Prettier wraps long values (e.g. color-mix) over several lines: join each declaration onto one.
+    const flat = body.replace(/--[\w-]+:[^;]*;/g, (d) =>
+      d.replace(/\s*\n\s*/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")"),
+    )
+    for (const line of flat.split("\n")) {
       const c = line.match(/^\s*\/\*\s*(.+?)\s*\*\/\s*$/)
       if (c && isComp) {
         group = { name: c[1], tokens: [] }

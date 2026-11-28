@@ -60,12 +60,16 @@ type Story = StoryObj<typeof meta>
 /** Page 2 of 12; the current page is marked for screen readers. */
 export const Playground: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("navigation", { name: "การแบ่งหน้า" })).toBeVisible()
-    await expect(canvas.getByRole("link", { name: "2" })).toHaveAttribute("aria-current", "page")
-    await expect(canvas.getByRole("link", { name: "ไปหน้าก่อนหน้า" })).toHaveAttribute(
-      "href",
-      "#page-1"
+    await expect(
+      canvas.getByRole("navigation", { name: "การแบ่งหน้า" })
+    ).toBeVisible()
+    await expect(canvas.getByRole("link", { name: "2" })).toHaveAttribute(
+      "aria-current",
+      "page"
     )
+    await expect(
+      canvas.getByRole("link", { name: "ไปหน้าก่อนหน้า" })
+    ).toHaveAttribute("href", "#page-1")
     await expect(canvas.getByRole("link", { name: "ไปหน้าถัดไป" })).toBeVisible()
   },
 }

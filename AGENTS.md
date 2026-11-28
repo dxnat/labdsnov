@@ -39,15 +39,19 @@ pnpm build                          # every package (packages/ui: vite build, th
 pnpm typecheck
 pnpm lint                           # eslint (typescript-eslint + react-hooks) over the repo
 pnpm format                         # prettier with prettier-plugin-tailwindcss
+pnpm format:check                   # fail if any file isn't Prettier-formatted (CI runs this)
 pnpm pack:dry                       # what labdsnov would publish
 pnpm tokens:check                   # WCAG AA contrast of every token pair, light and dark (exit 1 on failure)
 pnpm tokens:docs                    # regenerate the token and contrast tables in packages/ui/docs
+pnpm check:dist                     # after build: the "use client" list and dist/styles.css layers (see "Checking a build")
 pnpm --filter labdsnov build        # one package
 pnpm storybook                      # http://localhost:6006
 pnpm build-storybook                # static build to apps/storybook/storybook-static
 ```
 
 There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm tokens:check`, by inspecting `packages/ui/dist/` (see "Checking a build"), and in Storybook: story `play` functions are interaction checks, shown as pass/fail in the Interactions panel.
+
+**CI** (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to `main`: `format:check`, `lint`, `typecheck`, `tokens:check`, `build`, then `check:dist`. Run the same commands locally before opening a PR. CI doesn't run Storybook or the `play` functions. When the `"use client"` list changes, update `EXPECTED_CLIENT` in `packages/ui/scripts/check-dist.mjs` as well as "Checking a build". `tokens.mjs` and `TokenSwatches` accept Prettier's multi-line `color-mix(…)` values in `theme.css`.
 
 ## Component conventions (`packages/ui/src/components/<Name>/`)
 

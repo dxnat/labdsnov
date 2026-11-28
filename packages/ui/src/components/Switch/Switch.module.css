@@ -20,7 +20,7 @@
 
   /* ---------- Thumb ---------- */
   .thumb {
-    @apply pointer-events-none block rounded-full bg-(--switch-thumb) bg-clip-padding data-checked:bg-(--switch-thumb-checked) shadow-sm ring-0 transition-transform;
+    @apply pointer-events-none block rounded-full bg-(--switch-thumb) bg-clip-padding shadow-sm ring-0 transition-transform data-checked:bg-(--switch-thumb-checked);
     @apply data-checked:translate-x-[calc(100%-8px)] data-unchecked:translate-x-0;
   }
 

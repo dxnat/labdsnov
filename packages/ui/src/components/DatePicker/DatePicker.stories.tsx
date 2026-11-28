@@ -46,10 +46,14 @@ export const PickDate: Story = {
     const trigger = canvas.getByRole("button", { name: /วันที่เริ่มงาน|เลือกวันที่/ })
     await expect(trigger).toHaveTextContent("เลือกวันที่")
     await userEvent.click(trigger)
-    await userEvent.click(await screen.findByRole("button", { name: /20 พฤศจิกายน พ\.ศ\. 2569/ }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: /20 พฤศจิกายน พ\.ศ\. 2569/ })
+    )
     await waitFor(() => expect(trigger).toHaveTextContent("20 พ.ย. 2569"))
     await expect(args.onValueChange).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
   },
 }
 

@@ -17,10 +17,30 @@ import {
 import guidelines from "./Table.md?raw"
 
 const transactions = [
-  { date: "13 พ.ย. 2569", type: "เงินสมทบจากนายจ้าง", status: "success", amount: "AU$1,245.00" },
-  { date: "31 ต.ค. 2569", type: "เงินสมทบเพิ่มเติม", status: "success", amount: "AU$500.00" },
-  { date: "15 ต.ค. 2569", type: "ค่าธรรมเนียมบริหาร", status: "success", amount: "-AU$12.50" },
-  { date: "1 ต.ค. 2569", type: "เงินสมทบจากนายจ้าง", status: "warning", amount: "AU$1,245.00" },
+  {
+    date: "13 พ.ย. 2569",
+    type: "เงินสมทบจากนายจ้าง",
+    status: "success",
+    amount: "AU$1,245.00",
+  },
+  {
+    date: "31 ต.ค. 2569",
+    type: "เงินสมทบเพิ่มเติม",
+    status: "success",
+    amount: "AU$500.00",
+  },
+  {
+    date: "15 ต.ค. 2569",
+    type: "ค่าธรรมเนียมบริหาร",
+    status: "success",
+    amount: "-AU$12.50",
+  },
+  {
+    date: "1 ต.ค. 2569",
+    type: "เงินสมทบจากนายจ้าง",
+    status: "warning",
+    amount: "AU$1,245.00",
+  },
 ] as const
 
 const statusLabel = { success: "สำเร็จ", warning: "รอดำเนินการ" } as const
@@ -30,7 +50,10 @@ const meta = {
   component: Table,
   tags: ["autodocs"],
   // Usage guidelines from the doc beside the component, shown on the Docs page.
-  parameters: { docs: { description: { component: usageDoc(guidelines) } }, layout: "padded" },
+  parameters: {
+    docs: { description: { component: usageDoc(guidelines) } },
+    layout: "padded",
+  },
   argTypes: {
     className: { control: "text" },
   },
@@ -53,7 +76,9 @@ const meta = {
             <TableCell>
               <Badge variant={row.status}>{statusLabel[row.status]}</Badge>
             </TableCell>
-            <TableCell className="text-right tabular-nums">{row.amount}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {row.amount}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

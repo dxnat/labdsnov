@@ -42,13 +42,9 @@
     @apply bg-(--badge-warning-bg) text-(--badge-warning-fg);
   }
 
-
-
-
   /* ---------- States (after variants so they take precedence) ---------- */
   .root {
     @apply focus-visible:border-(--focus-ring) focus-visible:ring-2 focus-visible:ring-(--focus-ring);
     @apply aria-invalid:border-(--invalid-border) aria-invalid:ring-(--invalid-ring) aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-(--invalid-border);
   }
-
 }

@@ -23,7 +23,8 @@
     "typecheck": "tsc --noEmit",
     "pack:dry": "pnpm pack --dry-run",
     "tokens:check": "node scripts/tokens.mjs check",
-    "tokens:docs": "node scripts/tokens.mjs docs"
+    "tokens:docs": "node scripts/tokens.mjs docs",
+    "check:dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -28,7 +28,9 @@ import "labdsnov/styles.css"
 ```tsx
 import { Button } from "labdsnov"
 
-<Button fullWidth type="submit">เข้าสู่ระบบ</Button>
+;<Button fullWidth type="submit">
+  เข้าสู่ระบบ
+</Button>
 ```
 
 ### What `styles.css` contains

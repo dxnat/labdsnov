@@ -91,15 +91,27 @@ export const WithIcons: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
       <Badge {...args} variant="success">
-        <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} data-icon="inline-start" />
+        <HugeiconsIcon
+          icon={CheckmarkCircle02Icon}
+          strokeWidth={2}
+          data-icon="inline-start"
+        />
         สำเร็จ
       </Badge>
       <Badge {...args} variant="warning">
-        <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} data-icon="inline-start" />
+        <HugeiconsIcon
+          icon={Clock01Icon}
+          strokeWidth={2}
+          data-icon="inline-start"
+        />
         รอดำเนินการ
       </Badge>
       <Badge {...args} variant="destructive">
-        <HugeiconsIcon icon={CancelCircleIcon} strokeWidth={2} data-icon="inline-start" />
+        <HugeiconsIcon
+          icon={CancelCircleIcon}
+          strokeWidth={2}
+          data-icon="inline-start"
+        />
         ไม่สำเร็จ
       </Badge>
     </div>
@@ -113,7 +125,11 @@ export const AsLink: Story = {
     render: <a href="#fund-options" />,
     children: (
       <>
-        <HugeiconsIcon icon={StarIcon} strokeWidth={2} data-icon="inline-start" />
+        <HugeiconsIcon
+          icon={StarIcon}
+          strokeWidth={2}
+          data-icon="inline-start"
+        />
         แนะนำ
       </>
     ),

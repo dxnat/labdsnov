@@ -137,7 +137,9 @@ function AlertDialogAction({
   className,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  return <Button data-slot="alert-dialog-action" className={className} {...props} />
+  return (
+    <Button data-slot="alert-dialog-action" className={className} {...props} />
+  )
 }
 
 /** Closes the dialog. Outline button by default. */

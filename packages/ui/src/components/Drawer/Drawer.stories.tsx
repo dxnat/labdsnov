@@ -30,12 +30,17 @@ const meta = {
     showSwipeHandle: true,
   },
   argTypes: {
-    swipeDirection: { control: "select", options: ["down", "up", "left", "right"] },
+    swipeDirection: {
+      control: "select",
+      options: ["down", "up", "left", "right"],
+    },
     showSwipeHandle: { control: "boolean" },
   },
   render: (args) => (
     <Drawer {...args}>
-      <DrawerTrigger render={<Button variant="outline" />}>เพิ่มเงินสมทบ</DrawerTrigger>
+      <DrawerTrigger render={<Button variant="outline" />}>
+        เพิ่มเงินสมทบ
+      </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>เพิ่มเงินสมทบ</DrawerTitle>
@@ -66,9 +71,13 @@ export const OpenAndClose: Story = {
     const trigger = canvas.getByRole("button", { name: "เพิ่มเงินสมทบ" })
     await userEvent.click(trigger)
     const dialog = await screen.findByRole("dialog", { name: "เพิ่มเงินสมทบ" })
-    await expect(dialog).toHaveAccessibleDescription("เงินจะเข้าบัญชีภายใน 3 วันทำการ")
+    await expect(dialog).toHaveAccessibleDescription(
+      "เงินจะเข้าบัญชีภายใน 3 วันทำการ"
+    )
     await userEvent.click(screen.getByRole("button", { name: "ยกเลิก" }))
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
   },
 }
 

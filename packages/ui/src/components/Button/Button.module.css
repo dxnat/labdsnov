@@ -40,9 +40,6 @@
     @apply text-(--button-link-fg) underline-offset-4 hover:underline;
   }
 
-
-
-
   /* ---------- Sizes ---------- */
   .sizeDefault {
     @apply h-9 gap-1.5 px-3 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5;
@@ -88,5 +85,4 @@
     @apply disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50;
     @apply aria-invalid:border-(--invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--invalid-ring) aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-(--invalid-border);
   }
-
 }

@@ -97,7 +97,10 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** `Label` for a field. Wrap a whole `Field` in it to make a selectable card. */
-function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
+function FieldLabel({
+  className,
+  ...props
+}: React.ComponentProps<typeof Label>) {
   return (
     <Label
       data-slot="field-label"

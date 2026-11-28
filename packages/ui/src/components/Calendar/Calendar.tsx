@@ -30,7 +30,8 @@ const monthFormat = new Intl.DateTimeFormat("th-TH", { month: "short" })
 const yearFormat = new Intl.DateTimeFormat("th-TH", { year: "numeric" })
 // "พ.ศ. 2569" → "2569" for the year dropdown.
 const formatYear = (date: Date) =>
-  yearFormat.formatToParts(date).find((part) => part.type === "year")?.value ?? ""
+  yearFormat.formatToParts(date).find((part) => part.type === "year")?.value ??
+  ""
 const dayLabelFormat = new Intl.DateTimeFormat("th-TH", { dateStyle: "full" })
 
 type CalendarProps = React.ComponentProps<typeof DayPicker> & {
@@ -131,7 +132,12 @@ function Calendar({
       }}
       components={{
         Root: ({ className, rootRef, ...props }) => (
-          <div data-slot="calendar" ref={rootRef} className={className} {...props} />
+          <div
+            data-slot="calendar"
+            ref={rootRef}
+            className={className}
+            {...props}
+          />
         ),
         Chevron: ({ className, orientation, ...props }) => {
           const icon =

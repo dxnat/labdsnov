@@ -1,8 +1,4 @@
-import {
-  Copy01Icon,
-  Search01Icon,
-  ViewIcon,
-} from "@hugeicons/core-free-icons"
+import { Copy01Icon, Search01Icon, ViewIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fireEvent, fn } from "storybook/test"
@@ -76,7 +72,9 @@ export const SearchIcon: Story = {
   ),
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "ค้นหาธุรกรรม" })
-    const addon = canvasElement.querySelector<HTMLElement>('[data-slot="input-group-addon"]')
+    const addon = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="input-group-addon"]'
+    )
     await userEvent.click(addon!)
     await expect(input).toHaveFocus()
   },
@@ -112,7 +110,10 @@ export const WithButtons: Story = {
 export const TextareaWithFooter: Story = {
   render: () => (
     <InputGroup className="w-96">
-      <InputGroupTextarea placeholder="พิมพ์ข้อความถึงเจ้าหน้าที่" aria-label="ข้อความ" />
+      <InputGroupTextarea
+        placeholder="พิมพ์ข้อความถึงเจ้าหน้าที่"
+        aria-label="ข้อความ"
+      />
       <InputGroupAddon align="block-end">
         <InputGroupText>0/500 ตัวอักษร</InputGroupText>
       </InputGroupAddon>

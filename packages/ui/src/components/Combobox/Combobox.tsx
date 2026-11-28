@@ -60,7 +60,11 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
       className={className}
       {...props}
     >
-      <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className={styles.iconNoPointer} />
+      <HugeiconsIcon
+        icon={Cancel01Icon}
+        strokeWidth={2}
+        className={styles.iconNoPointer}
+      />
     </ComboboxPrimitive.Clear>
   )
 }
@@ -163,7 +167,11 @@ function ComboboxItem({
       <ComboboxPrimitive.ItemIndicator
         render={<span className={styles.itemIndicator} />}
       >
-        <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className={styles.iconNoPointer} />
+        <HugeiconsIcon
+          icon={Tick02Icon}
+          strokeWidth={2}
+          className={styles.iconNoPointer}
+        />
       </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>
   )
@@ -260,7 +268,11 @@ function ComboboxChip({
           className={styles.chipRemove}
           data-slot="combobox-chip-remove"
         >
-          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className={styles.iconNoPointer} />
+          <HugeiconsIcon
+            icon={Cancel01Icon}
+            strokeWidth={2}
+            className={styles.iconNoPointer}
+          />
         </ComboboxPrimitive.ChipRemove>
       )}
     </ComboboxPrimitive.Chip>

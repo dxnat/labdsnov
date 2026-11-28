@@ -110,11 +110,17 @@ export const MultipleChips: Story = {
     return (
       <div className="grid w-96 gap-2">
         <Label htmlFor="cb-chips">ประเทศที่เคยทำงาน</Label>
-        <Combobox items={countries} multiple defaultValue={["ไทย", "ออสเตรเลีย"]}>
+        <Combobox
+          items={countries}
+          multiple
+          defaultValue={["ไทย", "ออสเตรเลีย"]}
+        >
           <ComboboxChips ref={anchor}>
             <ComboboxValue>
               {(values: string[]) =>
-                values.map((value) => <ComboboxChip key={value}>{value}</ComboboxChip>)
+                values.map((value) => (
+                  <ComboboxChip key={value}>{value}</ComboboxChip>
+                ))
               }
             </ComboboxValue>
             <ComboboxChipsInput id="cb-chips" placeholder="เพิ่มประเทศ" />

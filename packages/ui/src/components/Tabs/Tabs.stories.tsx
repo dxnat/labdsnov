@@ -89,12 +89,17 @@ type Story = StoryObj<typeof meta>
 /** Every prop is editable in the Controls panel. */
 export const Playground: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("tablist")).toHaveAttribute("data-slot", "tabs-list")
+    await expect(canvas.getByRole("tablist")).toHaveAttribute(
+      "data-slot",
+      "tabs-list"
+    )
     await expect(canvas.getByRole("tab", { name: "ภาพรวม" })).toHaveAttribute(
       "aria-selected",
       "true"
     )
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(sections[0].body)
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
+      sections[0].body
+    )
   },
 }
 
@@ -103,7 +108,11 @@ export const Variants: Story = {
     <div className="grid w-96 gap-8">
       {variants.map((variant) => (
         <Tabs key={variant} defaultValue="overview">
-          <TabsList {...args} variant={variant} aria-label={variantLabels[variant]}>
+          <TabsList
+            {...args}
+            variant={variant}
+            aria-label={variantLabels[variant]}
+          >
             {sections.map((section) => (
               <TabsTrigger key={section.value} value={section.value}>
                 {section.label}
@@ -121,7 +130,12 @@ export const Vertical: Story = {
   render: (args) => (
     <div className="grid gap-8">
       {variants.map((variant) => (
-        <Tabs key={variant} defaultValue="overview" orientation="vertical" className="w-96">
+        <Tabs
+          key={variant}
+          defaultValue="overview"
+          orientation="vertical"
+          className="w-96"
+        >
           <TabsList {...args} variant={variant}>
             {sections.map((section) => (
               <TabsTrigger key={section.value} value={section.value}>
@@ -152,7 +166,11 @@ export const WithIcons: Story = {
       <TabsList {...args}>
         {sections.map((section) => (
           <TabsTrigger key={section.value} value={section.value}>
-            <HugeiconsIcon icon={section.icon} strokeWidth={2} data-icon="inline-start" />
+            <HugeiconsIcon
+              icon={section.icon}
+              strokeWidth={2}
+              data-icon="inline-start"
+            />
             {section.label}
           </TabsTrigger>
         ))}
@@ -168,7 +186,11 @@ export const Switching: Story = {
   render: (args) => {
     const onValueChange = fn()
     return (
-      <Tabs defaultValue="overview" className="w-96" onValueChange={onValueChange}>
+      <Tabs
+        defaultValue="overview"
+        className="w-96"
+        onValueChange={onValueChange}
+      >
         <TabsList {...args}>
           {sections.map((section) => (
             <TabsTrigger key={section.value} value={section.value}>
@@ -192,7 +214,9 @@ export const Switching: Story = {
       "aria-selected",
       "false"
     )
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(sections[1].body)
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
+      sections[1].body
+    )
   },
 }
 

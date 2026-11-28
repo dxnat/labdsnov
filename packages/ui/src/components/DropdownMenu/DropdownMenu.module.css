@@ -51,7 +51,6 @@
     @apply text-(--menu-destructive-fg) focus:bg-(--menu-destructive-highlight-bg) focus:text-(--menu-destructive-fg) *:[svg]:text-(--menu-destructive-fg);
   }
 
-
   .subTrigger {
     @apply gap-2 focus:**:text-(--menu-item-highlight-fg);
     @apply data-popup-open:bg-(--menu-item-highlight-bg) data-popup-open:text-(--menu-item-highlight-fg) data-open:bg-(--menu-item-highlight-bg) data-open:text-(--menu-item-highlight-fg);

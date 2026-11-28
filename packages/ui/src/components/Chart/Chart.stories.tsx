@@ -67,11 +67,26 @@ const meta = {
     >
       <BarChart accessibilityLayer data={contributions}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+        />
         <ChartTooltip content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="employer" stackId="a" fill="var(--color-employer)" radius={[0, 0, 6, 6]} />
-        <Bar dataKey="personal" stackId="a" fill="var(--color-personal)" radius={[6, 6, 0, 0]} />
+        <Bar
+          dataKey="employer"
+          stackId="a"
+          fill="var(--color-employer)"
+          radius={[0, 0, 6, 6]}
+        />
+        <Bar
+          dataKey="personal"
+          stackId="a"
+          fill="var(--color-personal)"
+          radius={[6, 6, 0, 0]}
+        />
       </BarChart>
     </ChartContainer>
   ),
@@ -84,7 +99,9 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("img", { name: "เงินสมทบรายเดือน มิถุนายน ถึง พฤศจิกายน 2569" })
+      canvas.getByRole("img", {
+        name: "เงินสมทบรายเดือน มิถุนายน ถึง พฤศจิกายน 2569",
+      })
     ).toBeVisible()
     await expect(await canvas.findByText("เงินสมทบจากนายจ้าง")).toBeVisible()
   },
@@ -101,7 +118,12 @@ export const BalanceArea: Story = {
     >
       <AreaChart accessibilityLayer data={balance}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+        />
         <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
         <Area
           dataKey="balance"

@@ -58,7 +58,9 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("ยังไม่มีผู้รับผลประโยชน์")).toBeVisible()
-    await expect(canvas.getByRole("button", { name: "เพิ่มผู้รับผลประโยชน์" })).toBeVisible()
+    await expect(
+      canvas.getByRole("button", { name: "เพิ่มผู้รับผลประโยชน์" })
+    ).toBeVisible()
   },
 }
 
@@ -70,7 +72,11 @@ export const MediaVariants: Story = {
         <Empty key={variant} className="w-96 border">
           <EmptyHeader>
             <EmptyMedia variant={variant}>
-              <HugeiconsIcon icon={File01Icon} strokeWidth={2} className="size-8" />
+              <HugeiconsIcon
+                icon={File01Icon}
+                strokeWidth={2}
+                className="size-8"
+              />
             </EmptyMedia>
             <EmptyTitle>ยังไม่มีเอกสาร ({variant})</EmptyTitle>
             <EmptyDescription>ใบแจ้งยอดประจำปีจะแสดงที่นี่</EmptyDescription>

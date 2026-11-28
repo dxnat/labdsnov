@@ -186,7 +186,9 @@ function ChartTooltipContent({
       return null
     }
 
-    return <div className={cn(styles.tooltipLabel, labelClassName)}>{value}</div>
+    return (
+      <div className={cn(styles.tooltipLabel, labelClassName)}>{value}</div>
+    )
   }, [
     label,
     labelFormatter,
@@ -250,7 +252,9 @@ function ChartTooltipContent({
                     <div
                       className={cn(
                         styles.tooltipRow,
-                        nestLabel ? styles.tooltipRowEnd : styles.tooltipRowCenter
+                        nestLabel
+                          ? styles.tooltipRowEnd
+                          : styles.tooltipRowCenter
                       )}
                     >
                       <div className={styles.tooltipItems}>
