@@ -41,9 +41,10 @@ pnpm storybook        # http://localhost:6006
 ## Add or change a token
 
 1. แก้ `packages/ui/src/styles/theme.css`
-   - **semantic token**: ใส่ทั้งใน `:root` และ `.dark` และเพิ่มใน `@theme inline` ถ้าต้องการ utility ชื่อสั้น
+   - **primitive token** (`--palette-*`): เพิ่มเฉพาะเมื่อ semantic token ต้องการสีที่ยังไม่มี ใส่ในบล็อก `:root` แรกของ `theme.css` ตั้งชื่อตามสเกล Tailwind (ถ้าค่าตรงกับ Tailwind ใช้ระดับเดียวกัน) ใช้ใน semantic token เท่านั้น
+   - **semantic token**: ใส่ทั้งใน `:root` และ `.dark` ค่าเป็น `var(--palette-…)` (สีโปร่งแสงเพิ่มเป็น primitive แยก เช่น `--palette-white-a10` ไม่ใช้ `color-mix()` เพราะ fallback ของ build เป็นสีทึบ) และเพิ่มใน `@theme inline` ถ้าต้องการ utility ชื่อสั้น
    - **component token**: ใส่ใน `:root, .dark` ใต้ความเห็นชื่อกลุ่ม (เช่น `/* Button */`) ชี้ไปที่ semantic token ค่าที่ต่างในโหมดมืดใส่ใน `.dark` ด้านล่าง
-2. เพิ่มคำอธิบายภาษาไทยของ token ใน `SEMANTIC_DESC` / `COMPONENT_DESC` ใน `packages/ui/scripts/tokens.mjs`
+2. เพิ่มคำอธิบายภาษาไทยของ token ใน `SEMANTIC_DESC` / `COMPONENT_DESC` ใน `packages/ui/scripts/tokens.mjs` (primitive ไม่ต้อง ตารางจะบอกเองว่าตรงกับสีไหนของ Tailwind)
 3. ถ้า token วางตัวอักษรหรือขอบบนพื้นใหม่ เพิ่มคู่ใน `CONTRAST_PAIRS`
 4. รัน
 

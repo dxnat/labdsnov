@@ -171,8 +171,42 @@ export function ComponentTokenSwatches() {
   )
 }
 
+export const primitiveTokens = Object.keys(light).filter((k) =>
+  k.startsWith("palette-")
+)
+
+/** The raw palette: one swatch per primitive (they don't change by mode). */
+export function PrimitiveSwatches() {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+        gap: 12,
+        margin: "16px 0",
+      }}
+    >
+      {primitiveTokens.map((t) => (
+        <div key={t} style={{ display: "grid", gap: 4 }}>
+          <div
+            style={{
+              height: 48,
+              borderRadius: 10,
+              background: `linear-gradient(${light[t]}, ${light[t]}), ${checker}`,
+              boxShadow: "inset 0 0 0 1px oklch(0.5 0 0 / 20%)",
+            }}
+          />
+          <code style={{ fontSize: 11 }}>--{t}</code>
+          <code style={{ fontSize: 11, opacity: 0.7 }}>{light[t]}</code>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export const semanticTokens = Object.keys(light).filter(
   (k) =>
+    !k.startsWith("palette-") &&
     !groups.some((g) => g.tokens.includes(k)) &&
     k !== "radius" &&
     !k.startsWith("sidebar") &&
