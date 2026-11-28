@@ -23,7 +23,14 @@ const meta = {
   argTypes: {
     position: {
       control: "select",
-      options: ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"],
+      options: [
+        "top-left",
+        "top-center",
+        "top-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+      ],
     },
     richColors: { control: "boolean" },
     closeButton: { control: "boolean" },
@@ -45,13 +52,22 @@ const meta = {
         >
           สำเร็จ
         </Button>
-        <Button variant="outline" onClick={() => toast.info("มีเอกสารใหม่ในบัญชีของคุณ")}>
+        <Button
+          variant="outline"
+          onClick={() => toast.info("มีเอกสารใหม่ในบัญชีของคุณ")}
+        >
           ข้อมูล
         </Button>
-        <Button variant="outline" onClick={() => toast.warning("เซสชันจะหมดอายุใน 2 นาที")}>
+        <Button
+          variant="outline"
+          onClick={() => toast.warning("เซสชันจะหมดอายุใน 2 นาที")}
+        >
           คำเตือน
         </Button>
-        <Button variant="outline" onClick={() => toast.error("ไม่สามารถบันทึกได้ กรุณาลองอีกครั้ง")}>
+        <Button
+          variant="outline"
+          onClick={() => toast.error("ไม่สามารถบันทึกได้ กรุณาลองอีกครั้ง")}
+        >
           ผิดพลาด
         </Button>
         <Button
@@ -95,7 +111,10 @@ export const ShowToast: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "สำเร็จ" }))
     const title = await screen.findByText("เปลี่ยนแผนการลงทุนแล้ว")
-    await expect(title.closest("[data-sonner-toast]")).toHaveAttribute("data-type", "success")
+    await expect(title.closest("[data-sonner-toast]")).toHaveAttribute(
+      "data-type",
+      "success"
+    )
     await expect(screen.getByText("มีผลกับเงินสมทบงวดถัดไป")).toBeInTheDocument()
   },
 }

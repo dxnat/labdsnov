@@ -75,17 +75,32 @@ export const Types: Story = {
         <Label htmlFor="input-email" required>
           อีเมล
         </Label>
-        <Input {...args} id="input-email" type="email" placeholder="you@example.com" />
+        <Input
+          {...args}
+          id="input-email"
+          type="email"
+          placeholder="you@example.com"
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="input-password" required>
           รหัสผ่าน
         </Label>
-        <Input {...args} id="input-password" type="password" defaultValue="password123" />
+        <Input
+          {...args}
+          id="input-password"
+          type="password"
+          defaultValue="password123"
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="input-phone">เบอร์โทรศัพท์</Label>
-        <Input {...args} id="input-phone" type="tel" placeholder="04xx xxx xxx" />
+        <Input
+          {...args}
+          id="input-phone"
+          type="tel"
+          placeholder="04xx xxx xxx"
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="input-file">อัปโหลดไฟล์</Label>
@@ -150,9 +165,13 @@ export const Invalid: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    const input = canvas.getByRole("textbox", { name: "เลขประจำตัวผู้เสียภาษี (TFN)" })
+    const input = canvas.getByRole("textbox", {
+      name: "เลขประจำตัวผู้เสียภาษี (TFN)",
+    })
     await expect(input).toBeInvalid()
-    await expect(input).toHaveAccessibleDescription("เลขประจำตัวผู้เสียภาษี (TFN) ต้องมี 9 หลัก")
+    await expect(input).toHaveAccessibleDescription(
+      "เลขประจำตัวผู้เสียภาษี (TFN) ต้องมี 9 หลัก"
+    )
   },
 }
 

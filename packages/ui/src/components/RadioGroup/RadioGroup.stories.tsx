@@ -47,11 +47,12 @@ type Story = StoryObj<typeof meta>
 /** Every prop is editable in the Controls panel. */
 export const Playground: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("radiogroup", { name: "แผนการลงทุน" })).toBeVisible()
-    await expect(canvas.getByRole("radio", { name: "สมดุล (Balanced)" })).toHaveAttribute(
-      "aria-checked",
-      "true"
-    )
+    await expect(
+      canvas.getByRole("radiogroup", { name: "แผนการลงทุน" })
+    ).toBeVisible()
+    await expect(
+      canvas.getByRole("radio", { name: "สมดุล (Balanced)" })
+    ).toHaveAttribute("aria-checked", "true")
   },
 }
 
@@ -81,10 +82,9 @@ export const States: Story = {
 export const Choosing: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByText("เติบโตสูง (High Growth)"))
-    await expect(canvas.getByRole("radio", { name: "เติบโตสูง (High Growth)" })).toHaveAttribute(
-      "aria-checked",
-      "true"
-    )
+    await expect(
+      canvas.getByRole("radio", { name: "เติบโตสูง (High Growth)" })
+    ).toHaveAttribute("aria-checked", "true")
     await expect(args.onValueChange).toHaveBeenCalledTimes(1)
   },
 }
@@ -93,7 +93,9 @@ export const Choosing: Story = {
 export const Keyboard: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab()
-    await expect(canvas.getByRole("radio", { name: "สมดุล (Balanced)" })).toHaveFocus()
+    await expect(
+      canvas.getByRole("radio", { name: "สมดุล (Balanced)" })
+    ).toHaveFocus()
     await userEvent.keyboard("{ArrowDown}")
     const growth = canvas.getByRole("radio", { name: "เติบโตสูง (High Growth)" })
     await expect(growth).toHaveFocus()

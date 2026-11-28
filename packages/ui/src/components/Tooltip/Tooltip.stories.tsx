@@ -6,7 +6,12 @@ import { expect, screen, waitFor } from "storybook/test"
 import { usageDoc } from "../../storybook/usageDoc"
 
 import { Button } from "../Button"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./Tooltip"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./Tooltip"
 import guidelines from "./Tooltip.md?raw"
 
 /**
@@ -32,11 +37,19 @@ const meta = {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger
-          render={<Button size="icon-sm" variant="ghost" aria-label="ค่าธรรมเนียมคืออะไร" />}
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="ค่าธรรมเนียมคืออะไร"
+            />
+          }
         >
           <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
         </TooltipTrigger>
-        <TooltipContent {...args}>หักจากบัญชีทุกเดือน 0.15% ของยอดเงิน</TooltipContent>
+        <TooltipContent {...args}>
+          หักจากบัญชีทุกเดือน 0.15% ของยอดเงิน
+        </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   ),
@@ -56,7 +69,9 @@ export const Playground: Story = {}
 export const KeyboardFocus: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab()
-    await expect(canvas.getByRole("button", { name: "ค่าธรรมเนียมคืออะไร" })).toHaveFocus()
+    await expect(
+      canvas.getByRole("button", { name: "ค่าธรรมเนียมคืออะไร" })
+    ).toHaveFocus()
     const text = await screen.findByText("หักจากบัญชีทุกเดือน 0.15% ของยอดเงิน")
     const bubble = text.closest('[data-slot="tooltip-content"]')
     await expect(bubble).toHaveAttribute("data-open")
@@ -73,7 +88,9 @@ export const Sides: Story = {
       <div className="grid grid-cols-2 gap-x-40 gap-y-16 p-16">
         {(["top", "right", "bottom", "left"] as const).map((side) => (
           <Tooltip key={side} defaultOpen>
-            <TooltipTrigger render={<Button variant="outline" />}>{side}</TooltipTrigger>
+            <TooltipTrigger render={<Button variant="outline" />}>
+              {side}
+            </TooltipTrigger>
             <TooltipContent {...args} side={side}>
               ข้อความช่วยเหลือ
             </TooltipContent>

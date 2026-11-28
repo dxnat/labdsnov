@@ -24,7 +24,10 @@ function Switch({ className, size = "default", ...props }: SwitchProps) {
       className={cn(styles.root, sizeClass[size], className)}
       {...props}
     >
-      <SwitchPrimitive.Thumb data-slot="switch-thumb" className={styles.thumb} />
+      <SwitchPrimitive.Thumb
+        data-slot="switch-thumb"
+        className={styles.thumb}
+      />
     </SwitchPrimitive.Root>
   )
 }

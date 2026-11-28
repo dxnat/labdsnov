@@ -210,7 +210,11 @@ export const EditAccountForm: Story = {
             <Label htmlFor="dlg-email" required>
               อีเมล
             </Label>
-            <Input id="dlg-email" type="email" defaultValue="somchai@example.com" />
+            <Input
+              id="dlg-email"
+              type="email"
+              defaultValue="somchai@example.com"
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="dlg-phone">เบอร์โทรศัพท์</Label>
@@ -245,13 +249,14 @@ export const ConfirmDelete: Story = {
         <DialogHeader>
           <DialogTitle>ลบบัญชีผู้รับผลประโยชน์?</DialogTitle>
           <DialogDescription>
-            การลบนี้ไม่สามารถย้อนกลับได้
-            ข้อมูลผู้รับผลประโยชน์จะถูกลบออกจากบัญชีของคุณ
+            การลบนี้ไม่สามารถย้อนกลับได้ ข้อมูลผู้รับผลประโยชน์จะถูกลบออกจากบัญชีของคุณ
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>ยกเลิก</DialogClose>
-          <DialogClose render={<Button variant="destructive" />}>ลบ</DialogClose>
+          <DialogClose render={<Button variant="destructive" />}>
+            ลบ
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

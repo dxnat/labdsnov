@@ -21,13 +21,20 @@
   "scripts": {
     "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "pack:dry": "pnpm pack --dry-run"
+    "pack:dry": "pnpm pack --dry-run",
+    "tokens:check": "node scripts/tokens.mjs check",
+    "tokens:docs": "node scripts/tokens.mjs docs",
+    "check:dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
     "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
+    "input-otp": "^1.5.0",
+    "react-day-picker": "^10.0.2",
+    "recharts": "3.8.0",
     "sonner": "^2.0.8"
   },
   "peerDependencies": {

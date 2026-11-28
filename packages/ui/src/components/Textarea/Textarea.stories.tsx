@@ -44,7 +44,9 @@ export const Typing: Story = {
   play: async ({ args, canvas }) => {
     const textarea = canvas.getByRole("textbox", { name: "ข้อความ" })
     await expect(textarea).toHaveAttribute("data-slot", "textarea")
-    await fireEvent.change(textarea, { target: { value: "ขอเปลี่ยนที่อยู่สำหรับจัดส่งเอกสาร" } })
+    await fireEvent.change(textarea, {
+      target: { value: "ขอเปลี่ยนที่อยู่สำหรับจัดส่งเอกสาร" },
+    })
     await expect(textarea).toHaveValue("ขอเปลี่ยนที่อยู่สำหรับจัดส่งเอกสาร")
     await expect(args.onChange).toHaveBeenCalledTimes(1)
   },
@@ -62,7 +64,12 @@ export const Invalid: Story = {
   render: (args) => (
     <div className="grid w-80 gap-2">
       <Label htmlFor="ta-reason">เหตุผลในการถอนเงิน</Label>
-      <Textarea {...args} id="ta-reason" aria-invalid aria-describedby="ta-reason-error" />
+      <Textarea
+        {...args}
+        id="ta-reason"
+        aria-invalid
+        aria-describedby="ta-reason-error"
+      />
       <p id="ta-reason-error" className="text-sm text-destructive">
         กรุณาระบุเหตุผลอย่างน้อย 20 ตัวอักษร
       </p>
@@ -71,7 +78,9 @@ export const Invalid: Story = {
   play: async ({ canvas }) => {
     const textarea = canvas.getByRole("textbox", { name: "เหตุผลในการถอนเงิน" })
     await expect(textarea).toBeInvalid()
-    await expect(textarea).toHaveAccessibleDescription("กรุณาระบุเหตุผลอย่างน้อย 20 ตัวอักษร")
+    await expect(textarea).toHaveAccessibleDescription(
+      "กรุณาระบุเหตุผลอย่างน้อย 20 ตัวอักษร"
+    )
   },
 }
 

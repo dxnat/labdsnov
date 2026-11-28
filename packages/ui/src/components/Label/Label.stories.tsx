@@ -67,13 +67,20 @@ export const WithInput: Story = {
 export const DisabledPeer: Story = {
   render: (args) => (
     <div className="flex w-80 flex-col-reverse gap-2">
-      <Input id="label-peer" className="peer" disabled defaultValue="แก้ไขไม่ได้" />
+      <Input
+        id="label-peer"
+        className="peer"
+        disabled
+        defaultValue="แก้ไขไม่ได้"
+      />
       <Label {...args} htmlFor="label-peer" />
     </div>
   ),
   args: { children: "ชื่อ-นามสกุล" },
   play: async ({ canvas }) => {
-    await expect(getComputedStyle(canvas.getByText("ชื่อ-นามสกุล")).opacity).toBe("0.5")
+    await expect(getComputedStyle(canvas.getByText("ชื่อ-นามสกุล")).opacity).toBe(
+      "0.5"
+    )
   },
 }
 
@@ -87,7 +94,9 @@ export const DisabledGroup: Story = {
   ),
   args: { children: "ชื่อ-นามสกุล" },
   play: async ({ canvas }) => {
-    await expect(getComputedStyle(canvas.getByText("ชื่อ-นามสกุล")).opacity).toBe("0.5")
+    await expect(getComputedStyle(canvas.getByText("ชื่อ-นามสกุล")).opacity).toBe(
+      "0.5"
+    )
   },
 }
 

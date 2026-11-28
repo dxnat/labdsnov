@@ -50,7 +50,11 @@ const meta = {
       <FieldLabel htmlFor="field-email" required>
         อีเมล
       </FieldLabel>
-      <Input id="field-email" type="email" aria-describedby="field-email-desc" />
+      <Input
+        id="field-email"
+        type="email"
+        aria-describedby="field-email-desc"
+      />
       <FieldDescription id="field-email-desc">
         เราจะส่งใบแจ้งยอดประจำปีไปที่อีเมลนี้
       </FieldDescription>
@@ -65,8 +69,13 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {
   play: async ({ canvas }) => {
     const input = canvas.getByRole("textbox", { name: "อีเมล" })
-    await expect(input).toHaveAccessibleDescription("เราจะส่งใบแจ้งยอดประจำปีไปที่อีเมลนี้")
-    await expect(canvas.getByRole("group")).toHaveAttribute("data-orientation", "vertical")
+    await expect(input).toHaveAccessibleDescription(
+      "เราจะส่งใบแจ้งยอดประจำปีไปที่อีเมลนี้"
+    )
+    await expect(canvas.getByRole("group")).toHaveAttribute(
+      "data-orientation",
+      "vertical"
+    )
   },
 }
 
@@ -154,19 +163,27 @@ export const RadioSet: Story = {
     </FieldSet>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("group", { name: "ความถี่ของใบแจ้งยอด" })).toBeVisible()
+    await expect(
+      canvas.getByRole("group", { name: "ความถี่ของใบแจ้งยอด" })
+    ).toBeVisible()
   },
 }
 
 /** A `FieldLabel` wrapping a whole `Field` becomes a selectable card. */
 export const ChoiceCards: Story = {
   render: () => (
-    <RadioGroup defaultValue="balanced" className="w-96" aria-label="แผนการลงทุน">
+    <RadioGroup
+      defaultValue="balanced"
+      className="w-96"
+      aria-label="แผนการลงทุน"
+    >
       <FieldLabel htmlFor="card-balanced">
         <Field orientation="horizontal">
           <FieldContent>
             <FieldTitle>สมดุล (Balanced)</FieldTitle>
-            <FieldDescription>ความเสี่ยงปานกลาง เหมาะกับการลงทุน 5 ปีขึ้นไป</FieldDescription>
+            <FieldDescription>
+              ความเสี่ยงปานกลาง เหมาะกับการลงทุน 5 ปีขึ้นไป
+            </FieldDescription>
           </FieldContent>
           <RadioGroupItem value="balanced" id="card-balanced" />
         </Field>
@@ -175,7 +192,9 @@ export const ChoiceCards: Story = {
         <Field orientation="horizontal">
           <FieldContent>
             <FieldTitle>เติบโตสูง (High Growth)</FieldTitle>
-            <FieldDescription>ความเสี่ยงสูง เหมาะกับการลงทุน 7 ปีขึ้นไป</FieldDescription>
+            <FieldDescription>
+              ความเสี่ยงสูง เหมาะกับการลงทุน 7 ปีขึ้นไป
+            </FieldDescription>
           </FieldContent>
           <RadioGroupItem value="growth" id="card-growth" />
         </Field>

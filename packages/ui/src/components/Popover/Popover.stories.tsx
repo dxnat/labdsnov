@@ -37,7 +37,9 @@ const meta = {
   },
   render: (args) => (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>ตั้งเป้าหมายการออม</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        ตั้งเป้าหมายการออม
+      </PopoverTrigger>
       <PopoverContent {...args}>
         <PopoverHeader>
           <PopoverTitle>เป้าหมายการออม</PopoverTitle>
@@ -67,7 +69,9 @@ export const OpenAndClose: Story = {
     await expect(panel).toHaveAccessibleDescription("ยอดเงินที่อยากมีเมื่อเกษียณ")
     await expect(trigger).toHaveAttribute("aria-expanded", "true")
     await userEvent.keyboard("{Escape}")
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"))
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+    )
     await waitFor(() => expect(trigger).toHaveFocus())
   },
 }
@@ -77,7 +81,9 @@ export const Open: Story = {
   tags: ["!autodocs"],
   render: (args) => (
     <Popover defaultOpen>
-      <PopoverTrigger render={<Button variant="outline" />}>ตั้งเป้าหมายการออม</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        ตั้งเป้าหมายการออม
+      </PopoverTrigger>
       <PopoverContent {...args}>
         <PopoverHeader>
           <PopoverTitle>เป้าหมายการออม</PopoverTitle>

@@ -139,7 +139,9 @@ export const Choosing: Story = {
     const trigger = canvas.getByRole("combobox", { name: "รัฐที่อยู่อาศัย" })
     await expect(trigger).toHaveTextContent("เลือกรัฐ")
     await userEvent.click(trigger)
-    await userEvent.click(await screen.findByRole("option", { name: "ควีนส์แลนด์" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: "ควีนส์แลนด์" })
+    )
     await waitFor(() => expect(trigger).toHaveTextContent("ควีนส์แลนด์"))
     await expect(trigger).toHaveAttribute("aria-expanded", "false")
   },
