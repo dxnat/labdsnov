@@ -8,13 +8,13 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,css,md}\"",
-    "pack:dry": "pnpm --filter labdsnov pack:dry",
-    "tokens:check": "pnpm --filter labdsnov tokens:check",
-    "tokens:docs": "pnpm --filter labdsnov tokens:docs",
+    "pack:dry": "pnpm --filter @designil/labdsnov pack:dry",
+    "tokens:check": "pnpm --filter @designil/labdsnov tokens:check",
+    "tokens:docs": "pnpm --filter @designil/labdsnov tokens:docs",
     "storybook": "pnpm --filter @labdsnov/storybook storybook",
     "build-storybook": "pnpm --filter @labdsnov/storybook build-storybook",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,md}\"",
-    "check:dist": "pnpm --filter labdsnov check:dist"
+    "check:dist": "pnpm --filter @designil/labdsnov check:dist"
   },
   "devDependencies": {
     "@eslint/js": "^9",

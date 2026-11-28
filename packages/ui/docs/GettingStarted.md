@@ -2,21 +2,21 @@
 
 ## Purpose
 
-ตั้งค่าแอป Next.js ให้ใช้ `labdsnov` ได้ ทำครั้งเดียวต่อแอป แล้ว import คอมโพเนนต์ไหนก็ได้
+ตั้งค่าแอป Next.js ให้ใช้ `@designil/labdsnov` ได้ ทำครั้งเดียวต่อแอป แล้ว import คอมโพเนนต์ไหนก็ได้
 
 ## Requirements
 
 - React 19 และ `react-dom` 19
-- Next.js 16 (`FundCard` ใช้ `next/image`)
-- Tailwind ในแอป **ไม่จำเป็น** `labdsnov/styles.css` มีสไตล์ครบในตัว
+- ใช้ได้กับแอป React 19 ทุกแบบ (Next.js, Vite ฯลฯ) ตัวอย่างในหน้านี้เป็น Next.js
+- Tailwind ในแอป **ไม่จำเป็น** `@designil/labdsnov/styles.css` มีสไตล์ครบในตัว
 
 ## 1. Install
 
 ```bash
-pnpm add labdsnov
+pnpm add @designil/labdsnov
 ```
 
-TODO: ยังไม่ได้เผยแพร่บน npm ตอนนี้ใช้ได้เฉพาะใน monorepo นี้ ด้วย `"labdsnov": "workspace:*"` ใน `package.json` ของแอป
+ในแอปที่อยู่ใน monorepo นี้ ใช้ `"@designil/labdsnov": "workspace:*"` ใน `package.json` ของแอปแทน
 
 ไลบรารีที่คอมโพเนนต์ใช้ (`@base-ui/react`, `sonner`, `react-day-picker`, `date-fns`, `input-otp`, `recharts`, Hugeicons) ติดตั้งมาด้วยเอง
 
@@ -25,8 +25,8 @@ TODO: ยังไม่ได้เผยแพร่บน npm ตอนนี
 ```tsx
 // app/layout.tsx
 import { IBM_Plex_Sans_Thai } from "next/font/google"
-import { Toaster, TooltipProvider } from "labdsnov"
-import "labdsnov/styles.css"
+import { Toaster, TooltipProvider } from "@designil/labdsnov"
+import "@designil/labdsnov/styles.css"
 
 const heading = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
@@ -50,7 +50,7 @@ export default function RootLayout({
 }
 ```
 
-- **`import "labdsnov/styles.css"`** ครั้งเดียว: มี token สี มุมโค้ง ค่าเริ่มต้นของ `body` และสไตล์ของทุกคอมโพเนนต์ ถ้าแอปมี CSS ของตัวเอง ให้ import ไฟล์ของแอป **หลัง** บรรทัดนี้
+- **`import "@designil/labdsnov/styles.css"`** ครั้งเดียว: มี token สี มุมโค้ง ค่าเริ่มต้นของ `body` และสไตล์ของทุกคอมโพเนนต์ ถ้าแอปมี CSS ของตัวเอง ให้ import ไฟล์ของแอป **หลัง** บรรทัดนี้
 - **`--font-heading`**: ฟอนต์หัวข้อ แอปต้องโหลดเอง (ดู [Typography](./Typography.md)) ไม่กำหนด = หัวข้อใช้ฟอนต์เบราว์เซอร์
 - **`lang="th"`**: ให้โปรแกรมอ่านหน้าจออ่านเป็นภาษาไทย
 - **`<TooltipProvider>`** ครั้งเดียว ถ้าใช้ `Tooltip`
@@ -75,7 +75,7 @@ import { ThemeProvider } from "next-themes"
 ## 4. Use components
 
 ```tsx
-import { Button, Field, FieldLabel, Input } from "labdsnov"
+import { Button, Field, FieldLabel, Input } from "@designil/labdsnov"
 
 <Field>
   <FieldLabel htmlFor="email">อีเมล</FieldLabel>

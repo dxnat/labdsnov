@@ -8,8 +8,8 @@
 
 **ตั้งค่าครั้งเดียวในแอป** (ใช้ร่วมกันทุกคอมโพเนนต์):
 
-1. ติดตั้ง `labdsnov` พร้อม `react`, `react-dom` และ `next` (ต้องเป็นแอป Next.js) TODO: ยังไม่ได้เผยแพร่บน npm ตอนนี้ใช้ได้เฉพาะใน monorepo นี้ (`"labdsnov": "workspace:*"`)
-2. import สไตล์ครั้งเดียวที่ root layout: `import "labdsnov/styles.css"`
+1. ติดตั้ง `@designil/labdsnov` (`pnpm add @designil/labdsnov`) พร้อม `react` และ `react-dom` 19
+2. import สไตล์ครั้งเดียวที่ root layout: `import "@designil/labdsnov/styles.css"`
 3. กำหนดตัวแปร `--font-heading` (แอปใช้ IBM Plex Sans Thai) และใส่ class `dark` ที่ `<html>` เมื่อต้องการโหมดมืด
 
 ```tsx
@@ -18,7 +18,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "labdsnov"
+} from "@designil/labdsnov"
 
 ;<Accordion>
   <AccordionItem value="withdraw">

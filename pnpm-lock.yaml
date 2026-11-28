@@ -32,7 +32,7 @@ importers:
 
   apps/storybook:
     dependencies:
-      labdsnov:
+      '@designil/labdsnov':
         specifier: workspace:*
         version: link:../../packages/ui
       next:

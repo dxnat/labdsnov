@@ -1,8 +1,26 @@
 {
-  "name": "labdsnov",
-  "version": "0.0.1",
+  "name": "@designil/labdsnov",
+  "version": "1.0.0",
   "description": "DSADV design system: Thai-first shadcn/ui components on Base UI, styled with Tailwind CSS v4 CSS modules.",
-  "license": "UNLICENSED",
+  "keywords": [
+    "design-system",
+    "react",
+    "shadcn",
+    "base-ui",
+    "tailwindcss",
+    "thai",
+    "components"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dxnat/labdsnov.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/dxnat/labdsnov/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/dxnat/labdsnov/issues"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -16,8 +34,13 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs/*.md",
+    "src/components/*/*.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
@@ -38,7 +61,6 @@
     "sonner": "^2.0.8"
   },
   "peerDependencies": {
-    "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

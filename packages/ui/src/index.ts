@@ -1,4 +1,4 @@
-// Compiled into dist/styles.css (exported as "labdsnov/styles.css").
+// Compiled into dist/styles.css (exported as "@designil/labdsnov/styles.css").
 import "./styles/index.css"
 
 export * from "./components/Accordion"
