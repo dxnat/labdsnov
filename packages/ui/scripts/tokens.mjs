@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Reads src/styles/theme.css and
+ * Reads src/styles/theme.css (primitive → semantic → component tokens) and
  *   check  – computes WCAG contrast for every pair in CONTRAST_PAIRS, in light
  *            and dark mode, and exits 1 if one fails.
  *   docs   – rewrites the generated tables in docs/*.md (between
@@ -10,6 +10,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
+import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -141,7 +142,9 @@ const CONTRAST_PAIRS = [
 ]
 
 // ---------- Descriptions (Thai) for the docs tables ----------
-// Every token in theme.css needs one, so a new token can't ship undocumented.
+// Every semantic and component token in theme.css needs one, so a new token
+// can't ship undocumented. Primitives (--palette-*) are described by their
+// comparison with Tailwind's palette instead (see primitiveRows).
 const SEMANTIC_DESC = {
   background: "พื้นหน้า",
   foreground: "ตัวอักษรหลัก",
@@ -264,7 +267,8 @@ const COMPONENT_DESC = {
 // ---------- Parse theme.css ----------
 function parseTheme() {
   const css = fs.readFileSync(themePath, "utf8")
-  const semLight = {},
+  const prim = {},
+    semLight = {},
     semDark = {},
     comp = {},
     compDark = {},
@@ -297,7 +301,8 @@ function parseTheme() {
       if (!m) continue
       const [, k, v] = m,
         val = v.trim().replace(/\s+/g, " ")
-      if (isComp) {
+      if (k.startsWith("palette-")) prim[k] = val
+      else if (isComp) {
         comp[k] = val
         group?.tokens.push(k)
       } else if (isRoot) semLight[k] = val
@@ -305,7 +310,7 @@ function parseTheme() {
       else semDark[k] = val
     }
   }
-  return { semLight, semDark, comp, compDark, groups }
+  return { prim, semLight, semDark, comp, compDark, groups }
 }
 
 // ---------- Colour maths (OKLab, WCAG 2 relative luminance) ----------
@@ -401,8 +406,9 @@ const contrast = (a, b) => {
 }
 function measure(theme) {
   const modes = {
-    light: { ...theme.semLight, ...theme.comp },
+    light: { ...theme.prim, ...theme.semLight, ...theme.comp },
     dark: {
+      ...theme.prim,
       ...theme.semLight,
       ...theme.semDark,
       ...theme.comp,
@@ -470,6 +476,42 @@ async function flush() {
     fs.writeFileSync(p, await prettier.format(s, { ...options, filepath: p }))
   }
 }
+// Tailwind's own palette, to say which primitives are exactly Tailwind colours.
+function tailwindPalette() {
+  const require = createRequire(import.meta.url)
+  const css = fs.readFileSync(require.resolve("tailwindcss/theme.css"), "utf8")
+  const out = {}
+  for (const [, name, l, c, h] of css.matchAll(
+    /--color-([a-z]+-\d+): oklch\(([\d.]+)% ([\d.]+) ([\d.]+|none)\)/g
+  ))
+    out[name] = [+l / 100, +c, h === "none" ? 0 : +h]
+  return out
+}
+function primitiveRows(prim) {
+  const tw = tailwindPalette()
+  const same = (a, b) =>
+    Math.abs(a[0] - b[0]) < 1e-6 &&
+    Math.abs(a[1] - b[1]) < 1e-6 &&
+    (a[1] === 0 || Math.abs(a[2] - b[2]) < 1e-6)
+  return Object.entries(prim).map(([k, v]) => {
+    const name = k.replace(/^palette-/, "")
+    const m = v.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/)
+    const alpha = v.match(/\/ (\d+)%\)$/)
+    const ours = m && [+m[1], +m[2], +m[3]]
+    const match =
+      ours &&
+      (tw[name] && same(ours, tw[name])
+        ? name
+        : Object.keys(tw).find((n) => same(ours, tw[n])))
+    let note
+    if (alpha) note = `ขาวโปร่ง ${alpha[1]}%`
+    else if (name === "white") note = "ขาว"
+    else if (match) note = `ตรงกับ \`${match}\``
+    else if (tw[name]) note = `ค่าต่างจาก \`${name}\` ของ Tailwind`
+    else note = "ระดับนี้ไม่มีใน Tailwind"
+    return [`\`--${k}\``, `\`${v}\``, note]
+  })
+}
 function writeDocs(theme, results) {
   const missing = [
     ...Object.keys(theme.semLight).filter((k) => !(k in SEMANTIC_DESC)),
@@ -485,8 +527,8 @@ function writeDocs(theme, results) {
       .filter(filter)
       .map((k) => [
         `\`--${k}\``,
-        `\`${theme.semLight[k]}\``,
-        k in theme.semDark ? `\`${theme.semDark[k]}\`` : "–",
+        showRef(theme.semLight[k]),
+        showRef(theme.semDark[k]),
         SEMANTIC_DESC[k],
       ])
   const head = ["Token", "โหมดสว่าง", "โหมดมืด", "ใช้กับ"]
@@ -500,6 +542,11 @@ function writeDocs(theme, results) {
       head,
       semRows((k) => !isChart(k) && !isSidebar(k) && !isRadius(k))
     )
+  )
+  replaceGenerated(
+    "Colors.md",
+    "primitive",
+    table(["Token", "ค่า", "เทียบกับ Tailwind"], primitiveRows(theme.prim))
   )
   replaceGenerated("Colors.md", "chart", table(head, semRows(isChart)))
   replaceGenerated("Colors.md", "sidebar", table(head, semRows(isSidebar)))
