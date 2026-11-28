@@ -48,6 +48,8 @@ pnpm check:dist                     # after build: the "use client" list and dis
 pnpm --filter @designil/labdsnov build        # one package
 pnpm storybook                      # http://localhost:6006
 pnpm build-storybook                # static build to apps/storybook/storybook-static
+pnpm --filter @designil/labdsnov figma:parse     # check the Code Connect templates parse
+pnpm --filter @designil/labdsnov figma:publish   # publish them to Figma (needs FIGMA_ACCESS_TOKEN)
 ```
 
 There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm tokens:check`, by inspecting `packages/ui/dist/` (see "Checking a build"), and in Storybook: story `play` functions are interaction checks, shown as pass/fail in the Interactions panel.
@@ -114,6 +116,13 @@ There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm t
   - **Disabled controls:** disabled styles set `pointer-events: none`, so `userEvent.click` on them throws instead of doing nothing. Check by keyboard or by `aria-disabled` / computed style (see the Tabs `DisabledTab` story).
 - **Static files:** `.storybook/main.ts` `staticDirs: ["../public"]` serves `apps/storybook/public`. The FundCard stories use `/funds/*.svg`, copied from the app's `public/funds`.
 - **Storybook `date` controls yield a timestamp:** convert to `Date` in the story's `render` (see `FundCard.stories.tsx`).
+
+## Code Connect (`packages/ui/figma`)
+
+- Dev Mode in the Figma file ([labdsnov](https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov)) shows code for each component from a parserless template: `packages/ui/figma/<Name>.figma.ts` (icons in `figma/icons/`). Each one starts with `// url=` (the component set's node), `// source=` and `// component=`, and its default export is a `` figma.code`…` `` snippet. Don't write `.figma.tsx` / `figma.connect()` files: that's the parser-based format.
+- `packages/ui/figma.config.json` includes `figma/**/*.figma.ts`. The folder is outside `src`, so nothing in it reaches `dist`. `figma/tsconfig.json` loads `@figma/code-connect/figma-types`, and `pnpm typecheck` checks the templates through it.
+- Map every Figma property to a real prop, or leave it out with a comment (e.g. Hover/Focus states). Omit default values (`variant="default"`). Nested instances are rendered with `executeTemplate()`, never hardcoded. Icon templates pass their Hugeicons name up in `metadata.props.icon`, and Label passes `label`/`required`, so Button and Field can write `data-icon` and `FieldLabel`.
+- The Figma file is on a Professional plan: mappings can't be created through the Figma MCP server, so publish with the CLI (`figma:publish`, with a personal access token that has Code Connect write access in `FIGMA_ACCESS_TOKEN`). Renaming a Figma property or variant value breaks its template: update both together.
 
 ## Checking a build
 

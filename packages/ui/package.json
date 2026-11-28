@@ -43,11 +43,13 @@
   },
   "scripts": {
     "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p figma",
     "pack:dry": "pnpm pack --dry-run",
     "tokens:check": "node scripts/tokens.mjs check",
     "tokens:docs": "node scripts/tokens.mjs docs",
-    "check:dist": "node scripts/check-dist.mjs"
+    "check:dist": "node scripts/check-dist.mjs",
+    "figma:parse": "figma connect parse --exit-on-unreadable-files > /dev/null",
+    "figma:publish": "figma connect publish --exit-on-unreadable-files"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -65,6 +67,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@figma/code-connect": "2.1.1",
     "@storybook/nextjs-vite": "10.6.7",
     "@tailwindcss/vite": "^4",
     "@types/react": "^19",
