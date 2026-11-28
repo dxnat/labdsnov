@@ -14,9 +14,11 @@
     "storybook": "pnpm --filter @labdsnov/storybook storybook",
     "build-storybook": "pnpm --filter @labdsnov/storybook build-storybook",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,md}\"",
-    "check:dist": "pnpm --filter @designil/labdsnov check:dist"
+    "check:dist": "pnpm --filter @designil/labdsnov check:dist",
+    "changeset": "changeset"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@eslint/js": "^9",
     "eslint": "^9",
     "eslint-plugin-react-hooks": "^7",

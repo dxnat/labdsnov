@@ -88,9 +88,11 @@ pnpm lint
 pnpm tokens:check
 pnpm build
 pnpm check:dist      # ตรวจ dist หลัง build
+pnpm changeset       # เพิ่ม changeset ถ้า change นี้กระทบสิ่งที่ publish ใน packages/ui
 ```
 
-- คำสั่งชุดนี้คือสิ่งที่ GitHub Actions (`.github/workflows/ci.yml`) รันกับทุก pull request ที่เข้า `main` ถ้าไม่ผ่านจะ merge ไม่ได้ (เมื่อตั้ง branch protection แล้ว)
+- คำสั่งชุดนี้คือสิ่งที่ GitHub Actions (`.github/workflows/ci.yml`) รันกับทุก pull request ที่เข้า `main` หรือ `develop` ถ้าไม่ผ่านจะ merge ไม่ได้ (เมื่อตั้ง branch protection แล้ว)
+- push เข้า `develop` ที่มี changeset ค้างอยู่ CI จะสร้าง beta snapshot (`x.y.z-beta.N`) เป็นไฟล์ `.tgz` ให้ดาวน์โหลด แต่ไม่ publish ขั้นตอน publish ดูที่ `RELEASING.md`
 
 - เปิด Storybook ดูทุก story ที่แก้ ทั้งโหมดสว่างและมืด และดูว่า `play` ผ่านในแผง Interactions
 - hover และสถานะ `:active` บังคับใน story ไม่ได้ ตรวจด้วยมือ

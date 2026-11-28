@@ -8,7 +8,7 @@ A pnpm monorepo for **`@designil/labdsnov`**, a public npm design system based o
 
 - `packages/ui`: the library (Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Chart, Checkbox, Collapsible, Combobox, DatePicker, Dialog, Drawer, DropdownMenu, Empty, Field, FundCard, HoverCard, Input, InputGroup, InputOTP, Kbd, Label, NavigationMenu, Pagination, Popover, Progress, RadioGroup, ScrollArea, Select, Separator, Skeleton, Slider, Spinner, Switch, Table, Tabs, Textarea, Toaster, Toggle, ToggleGroup, Tooltip). Most are ported from shadcn's `base-luma` style (the app's `components.json` style); FundCard is the app's own, and DatePicker composes Popover + Calendar + Button (shadcn only has a recipe for it).
 - `apps/storybook`: Storybook 10 config only (private, not published). It renders the `*.stories.tsx` files that sit next to each component in `packages/ui`. Every component has stories; add one for each new component.
-- Publishing is planned for a later milestone (Week 4). Don't `npm publish`/`pnpm publish`, and set `license`/access before doing so.
+- Versions are managed with Changesets (`.changeset/`), starting from the stable 1.0.0 on npm. Publishing is manual and done by the maintainer (see `RELEASING.md`): never run `npm publish`/`pnpm publish` or `changeset publish`, and never commit snapshot versions.
 
 ## Guides and Foundations docs (read first)
 
@@ -41,6 +41,7 @@ pnpm lint                           # eslint (typescript-eslint + react-hooks) o
 pnpm format                         # prettier with prettier-plugin-tailwindcss
 pnpm format:check                   # fail if any file isn't Prettier-formatted (CI runs this)
 pnpm pack:dry                       # what @designil/labdsnov would publish
+pnpm changeset                      # add a changeset for a change that ships in packages/ui
 pnpm tokens:check                   # WCAG AA contrast of every token pair, light and dark (exit 1 on failure)
 pnpm tokens:docs                    # regenerate the token and contrast tables in packages/ui/docs
 pnpm check:dist                     # after build: the "use client" list and dist/styles.css layers (see "Checking a build")
@@ -51,7 +52,7 @@ pnpm build-storybook                # static build to apps/storybook/storybook-s
 
 There's no unit-test runner. Verify changes with typecheck, lint, build, `pnpm tokens:check`, by inspecting `packages/ui/dist/` (see "Checking a build"), and in Storybook: story `play` functions are interaction checks, shown as pass/fail in the Interactions panel.
 
-**CI** (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to `main`: `format:check`, `lint`, `typecheck`, `tokens:check`, `build`, then `check:dist`. Run the same commands locally before opening a PR. CI doesn't run Storybook or the `play` functions. When the `"use client"` list changes, update `EXPECTED_CLIENT` in `packages/ui/scripts/check-dist.mjs` as well as "Checking a build". `tokens.mjs` and `TokenSwatches` accept Prettier's multi-line `color-mix(…)` values in `theme.css`.
+**CI** (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `develop`: `format:check`, `lint`, `typecheck`, `tokens:check`, `build`, then `check:dist`. On a push to `develop`, after those pass, the `beta-snapshot` job versions a `x.y.z-beta.<run number>` snapshot in its own checkout (skipped when no changesets are pending), builds it and uploads the packed `.tgz` as an artifact. It doesn't publish or commit (see `RELEASING.md`). Run the same commands locally before opening a PR. CI doesn't run Storybook or the `play` functions. When the `"use client"` list changes, update `EXPECTED_CLIENT` in `packages/ui/scripts/check-dist.mjs` as well as "Checking a build". `tokens.mjs` and `TokenSwatches` accept Prettier's multi-line `color-mix(…)` values in `theme.css`.
 
 ## Component conventions (`packages/ui/src/components/<Name>/`)
 
