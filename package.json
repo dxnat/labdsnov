@@ -19,14 +19,17 @@
     "changeset": "changeset",
     "release": "node packages/ui/scripts/release.mjs",
     "test:storybook": "pnpm --filter @labdsnov/storybook test",
-    "test:visual": "pnpm --filter @labdsnov/storybook test:visual"
+    "test:visual": "pnpm --filter @labdsnov/storybook test:visual",
+    "test:codemods": "node codemods/test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^9",
+    "@types/jscodeshift": "^17.3.0",
     "eslint": "^9",
     "eslint-plugin-react-hooks": "^7",
     "globals": "^16",
+    "jscodeshift": "^17.4.0",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript-eslint": "^8"

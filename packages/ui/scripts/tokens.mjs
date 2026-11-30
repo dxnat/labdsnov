@@ -203,7 +203,7 @@ const COMPONENT_DESC = {
   "button-destructive-bg": "พื้น `destructive`",
   "button-destructive-hover-bg": "พื้น `destructive` ตอน hover",
   "button-destructive-fg": "ตัวอักษร `destructive`",
-  "button-link-fg": "ตัวอักษร `link` (deprecated ใช้ TextLink แทน)",
+  "button-link-fg": "deprecated ไม่มีคอมโพเนนต์ไหนใช้แล้ว ใช้ `--text-link-fg` แทน",
   "text-link-fg": "ตัวอักษรลิงก์",
   "text-link-hover-fg": "ตัวอักษรลิงก์ตอน hover",
   "badge-default-bg": "พื้น `default`",

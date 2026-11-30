@@ -12,7 +12,6 @@ const variant = instance.getEnum("Variant", {
   Secondary: "secondary",
   Ghost: "ghost",
   Destructive: "destructive",
-  Link: "link",
 })
 const size = instance.getEnum("Size", {
   XS: "xs",

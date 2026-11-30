@@ -27,7 +27,7 @@ import { TextLink } from "@designil/labdsnov"
 
 - ลิงก์ในประโยค เช่น "ติดต่อฝ่ายบริการสมาชิก"
 - ลิงก์บรรทัดเดียวใต้เนื้อหา เช่น "ดูเงินสมทบทั้งหมด" ใต้ Card
-- ใช้แทน `Button variant="link"` และ `buttonVariants({ variant: "link" })` ที่ deprecated ตั้งแต่ 1.2.0
+- ใช้แทน `Button variant="link"` ที่ถูกลบใน 2.0.0 (ดู `docs/Migrating.md`)
 
 ## When not to use
 

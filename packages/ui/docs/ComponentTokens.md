@@ -42,23 +42,23 @@ TODO: ยังไม่ได้ตัดสินใจว่า component tok
 
 ### Button
 
-| Token                           | โหมดสว่าง                            | โหมดมืด                 | ใช้กับ                                       |
-| ------------------------------- | ----------------------------------- | ---------------------- | ------------------------------------------ |
-| `--button-primary-bg`           | `--primary`                         | –                      | พื้น `default`                               |
-| `--button-primary-fg`           | `--primary-foreground`              | –                      | ตัวอักษร `default`                           |
-| `--button-primary-hover-bg`     | `--primary` ผสมดำ 12%               | `--primary` ผสมขาว 12% | พื้น `default` ตอน hover                     |
-| `--button-secondary-bg`         | `--secondary`                       | –                      | พื้น `secondary`                             |
-| `--button-secondary-fg`         | `--secondary-foreground`            | –                      | ตัวอักษร `secondary`                         |
-| `--button-secondary-hover-bg`   | `--secondary` ผสม `--foreground` 5% | –                      | พื้น `secondary` ตอน hover                   |
-| `--button-outline-bg`           | `--background`                      | `transparent`          | พื้น `outline`                               |
-| `--button-outline-border`       | `--border`                          | –                      | เส้นขอบ `outline`                           |
-| `--button-outline-hover-bg`     | `--muted`                           | `--input`              | พื้น `outline` ตอน hover / เปิดเมนู            |
-| `--button-ghost-hover-bg`       | `--muted`                           | `--muted` 50%          | พื้น `ghost` ตอน hover / เปิดเมนู              |
-| `--button-hover-fg`             | `--foreground`                      | –                      | ตัวอักษร `outline` / `ghost` ตอน hover       |
-| `--button-destructive-bg`       | `--destructive` 10%                 | `--destructive` 20%    | พื้น `destructive`                           |
-| `--button-destructive-hover-bg` | `--destructive` 18%                 | `--destructive` 30%    | พื้น `destructive` ตอน hover                 |
-| `--button-destructive-fg`       | `--destructive`                     | –                      | ตัวอักษร `destructive`                       |
-| `--button-link-fg`              | `--primary`                         | –                      | ตัวอักษร `link` (deprecated ใช้ TextLink แทน) |
+| Token                           | โหมดสว่าง                            | โหมดมืด                 | ใช้กับ                                                    |
+| ------------------------------- | ----------------------------------- | ---------------------- | ------------------------------------------------------- |
+| `--button-primary-bg`           | `--primary`                         | –                      | พื้น `default`                                            |
+| `--button-primary-fg`           | `--primary-foreground`              | –                      | ตัวอักษร `default`                                        |
+| `--button-primary-hover-bg`     | `--primary` ผสมดำ 12%               | `--primary` ผสมขาว 12% | พื้น `default` ตอน hover                                  |
+| `--button-secondary-bg`         | `--secondary`                       | –                      | พื้น `secondary`                                          |
+| `--button-secondary-fg`         | `--secondary-foreground`            | –                      | ตัวอักษร `secondary`                                      |
+| `--button-secondary-hover-bg`   | `--secondary` ผสม `--foreground` 5% | –                      | พื้น `secondary` ตอน hover                                |
+| `--button-outline-bg`           | `--background`                      | `transparent`          | พื้น `outline`                                            |
+| `--button-outline-border`       | `--border`                          | –                      | เส้นขอบ `outline`                                        |
+| `--button-outline-hover-bg`     | `--muted`                           | `--input`              | พื้น `outline` ตอน hover / เปิดเมนู                         |
+| `--button-ghost-hover-bg`       | `--muted`                           | `--muted` 50%          | พื้น `ghost` ตอน hover / เปิดเมนู                           |
+| `--button-hover-fg`             | `--foreground`                      | –                      | ตัวอักษร `outline` / `ghost` ตอน hover                    |
+| `--button-destructive-bg`       | `--destructive` 10%                 | `--destructive` 20%    | พื้น `destructive`                                        |
+| `--button-destructive-hover-bg` | `--destructive` 18%                 | `--destructive` 30%    | พื้น `destructive` ตอน hover                              |
+| `--button-destructive-fg`       | `--destructive`                     | –                      | ตัวอักษร `destructive`                                    |
+| `--button-link-fg`              | `--primary`                         | –                      | deprecated ไม่มีคอมโพเนนต์ไหนใช้แล้ว ใช้ `--text-link-fg` แทน |
 
 ### Badge
 

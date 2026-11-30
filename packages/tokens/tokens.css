@@ -184,6 +184,8 @@
     transparent
   );
   --button-destructive-fg: var(--destructive);
+  /* Deprecated: no component uses it since @designil/labdsnov 2.0.0 removed
+   * Button's `link` variant. Use --text-link-fg. Removed in the next major. */
   --button-link-fg: var(--primary);
 
   /* Badge */

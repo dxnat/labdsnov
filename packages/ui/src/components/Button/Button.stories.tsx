@@ -25,7 +25,6 @@ const variants = Object.keys({
   secondary: true,
   ghost: true,
   destructive: true,
-  link: true,
 } satisfies Record<ButtonVariant, true>) as ButtonVariant[]
 
 const sizes = Object.keys({
