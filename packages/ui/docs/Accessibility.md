@@ -73,6 +73,9 @@
 | Button destructive             | `--button-destructive-fg`    | `--button-destructive-bg`         | 4.5:1 | 5.46  | 5.92  |
 | Button destructive ตอน hover   | `--button-destructive-fg`    | `--button-destructive-hover-bg`   | 4.5:1 | 4.70  | 4.74  |
 | Button link                    | `--button-link-fg`           | `--background`                    | 4.5:1 | 5.23  | 6.99  |
+| TextLink                       | `--text-link-fg`             | `--background`                    | 4.5:1 | 5.23  | 6.99  |
+| TextLink ใน Card               | `--text-link-fg`             | `--card`                          | 4.5:1 | 5.23  | 6.05  |
+| TextLink ตอน hover             | `--text-link-hover-fg`       | `--background`                    | 4.5:1 | 19.59 | 18.93 |
 | Badge default                  | `--badge-default-fg`         | `--badge-default-bg`              | 4.5:1 | 4.93  | 6.46  |
 | Badge secondary                | `--badge-secondary-fg`       | `--badge-secondary-bg`            | 4.5:1 | 16.11 | 14.26 |
 | Badge outline                  | `--badge-outline-fg`         | `--background`                    | 4.5:1 | 19.59 | 18.93 |

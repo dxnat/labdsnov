@@ -69,7 +69,7 @@ Badge มีขนาดเดียว (ไม่มี prop `size`): สูง
 
 ## Tokens used
 
-ค่าทั้งหมดมาจาก `src/styles/theme.css` เปลี่ยนสีของป้ายที่ token ไม่ใช่ที่ตัวคอมโพเนนต์
+ค่าทั้งหมดมาจาก `packages/tokens/tokens.css` เปลี่ยนสีของป้ายที่ token ไม่ใช่ที่ตัวคอมโพเนนต์
 
 ### Component tokens
 

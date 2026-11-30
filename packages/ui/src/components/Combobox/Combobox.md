@@ -86,7 +86,7 @@ TODO: ยังไม่ได้กำหนดจำนวนตัวเล�
 
 ## Tokens used
 
-ค่าทั้งหมดมาจาก `src/styles/theme.css`
+ค่าทั้งหมดมาจาก `packages/tokens/tokens.css`
 
 ### Component tokens
 

@@ -27,12 +27,32 @@ type ButtonVariant = keyof typeof variantClass
 type ButtonSize = keyof typeof sizeClass
 
 type ButtonStyleOptions = {
-  /** Visual emphasis. */
+  /**
+   * Visual emphasis. `link` is deprecated since 1.2.0 and is removed in 2.0.0:
+   * use `TextLink` for a link, or `ghost` for a quiet button.
+   */
   variant?: ButtonVariant
   /** Height and padding; `icon*` sizes are square. */
   size?: ButtonSize
   /** Stretch to the container width, e.g. Login/Register submit buttons. */
   fullWidth?: boolean
+}
+
+let warnedLinkVariant = false
+
+// Deprecated since 1.2.0, removed in 2.0.0. Warns once per page load, in
+// development only, the way the console tells app teams before the major.
+function warnLinkVariant() {
+  if (warnedLinkVariant) return
+  // `typeof` first: without a bundler there's no `process` at all.
+  if (typeof process !== "undefined" && process.env.NODE_ENV === "production")
+    return
+  warnedLinkVariant = true
+  console.warn(
+    '[@designil/labdsnov] Button variant "link" is deprecated and will be removed in 2.0.0. ' +
+      'Use <TextLink> (or textLinkVariants()) for a link, or variant="ghost" for a quiet button. ' +
+      "Migration: https://github.com/dxnat/labdsnov/blob/main/packages/ui/docs/Migrating.md"
+  )
 }
 
 /**
@@ -45,6 +65,7 @@ function buttonVariants({
   fullWidth = false,
   className,
 }: ButtonStyleOptions & { className?: string } = {}) {
+  if (variant === "link") warnLinkVariant()
   return cn(
     styles.root,
     variantClass[variant],

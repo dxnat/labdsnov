@@ -1,9 +1,9 @@
 /*
- * Storybook-only colour swatches for the Foundations pages. Parses theme.css
+ * Storybook-only colour swatches for the Foundations pages. Parses packages/tokens/tokens.css
  * itself, so each row shows the light and dark value side by side whatever
  * mode the Storybook toolbar is in, and can't drift from the real tokens.
  */
-import theme from "../styles/theme.css?raw"
+import theme from "../../../tokens/tokens.css?raw"
 
 type Vars = Record<string, string>
 

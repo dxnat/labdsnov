@@ -1,8 +1,9 @@
 name: Release
 
-# The only workflow that publishes @designil/labdsnov. npm Trusted Publishing
-# is configured for this file (dxnat/labdsnov, release.yml), so no npm token is
-# stored anywhere. See RELEASING.md.
+# The only workflow that publishes the packages in packages/*
+# (@designil/labdsnov-tokens and @designil/labdsnov). npm Trusted Publishing is
+# configured for this file (dxnat/labdsnov, release.yml) on each package, so no
+# npm token is stored anywhere. See RELEASING.md.
 #
 #   push to develop -> checks -> publish x.y.z-beta.N under the `beta` dist-tag
 #   push to main    -> checks -> open/update the "Version Packages" PR, or,
@@ -87,18 +88,28 @@ jobs:
         if: steps.pending.outputs.has_changesets == 'true'
         run: npx changeset version --snapshot beta
 
-      - name: Verify x.y.z-beta.N
-        id: version
+      # Every public package with a pending changeset (or that depends on one)
+      # now has an x.y.z-beta.N version. List them; the others stay as they are.
+      - name: Find the snapshot packages
+        id: pack
         if: steps.pending.outputs.has_changesets == 'true'
         run: |
-          version=$(node -p 'require("./packages/ui/package.json").version')
-          expected="^[0-9]+\.[0-9]+\.[0-9]+-beta\.${GITHUB_RUN_NUMBER}$"
-          echo "Snapshot version: $version"
-          if ! [[ "$version" =~ $expected ]]; then
-            echo "::error::Expected x.y.z-beta.${GITHUB_RUN_NUMBER}, got $version"
+          released=""
+          for dir in packages/tokens packages/ui; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.${GITHUB_RUN_NUMBER}$ ]]; then
+              echo "Snapshot: $name@$version"
+              released="$released $name@$version"
+            else
+              echo "Unchanged: $name@$version"
+            fi
+          done
+          if [ -z "$released" ]; then
+            echo "::error::Changesets are pending but no package got an x.y.z-beta.${GITHUB_RUN_NUMBER} version"
             exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "released=${released# }" >> "$GITHUB_OUTPUT"
 
       - name: Build
         if: steps.pending.outputs.has_changesets == 'true'
@@ -108,36 +119,49 @@ jobs:
         if: steps.pending.outputs.has_changesets == 'true'
         run: pnpm check:dist
 
+      # `pnpm pack` turns `workspace:^` into a real range, e.g. the ui
+      # package's dependency on the tokens package.
       - name: Pack
-        id: pack
         if: steps.pending.outputs.has_changesets == 'true'
         run: |
-          mkdir -p "$RUNNER_TEMP/pack"
-          pnpm --filter @designil/labdsnov pack --pack-destination "$RUNNER_TEMP/pack"
-          tgz=$(ls "$RUNNER_TEMP"/pack/*.tgz)
-          ls -l "$tgz"
-          echo "tgz=$tgz" >> "$GITHUB_OUTPUT"
+          for dir in packages/tokens packages/ui; do
+            version=$(node -p "require('./$dir/package.json').version")
+            if [[ "$version" =~ -beta\.${GITHUB_RUN_NUMBER}$ ]]; then
+              (cd "$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/pack/$(basename "$dir")")
+            fi
+          done
+          ls -lR "$RUNNER_TEMP/pack"
 
       - uses: actions/upload-artifact@v7
         if: steps.pending.outputs.has_changesets == 'true'
         with:
-          name: labdsnov-${{ steps.version.outputs.version }}
-          path: ${{ steps.pack.outputs.tgz }}
+          name: labdsnov-beta-${{ github.run_number }}
+          path: ${{ runner.temp }}/pack
           if-no-files-found: error
 
       # Always --tag beta: without it npm would move `latest` to the prerelease.
+      # tokens before ui, so the ui beta never points at a tokens beta that
+      # isn't on npm yet.
       - name: Publish to npm (beta)
         if: steps.pending.outputs.has_changesets == 'true'
-        run: npm publish "${{ steps.pack.outputs.tgz }}" --tag beta --provenance --access public
+        run: |
+          for dir in tokens ui; do
+            for tgz in "$RUNNER_TEMP/pack/$dir"/*.tgz; do
+              [ -e "$tgz" ] || continue
+              npm publish "$tgz" --tag beta --provenance --access public
+            done
+          done
 
       - name: Summary
         if: steps.pending.outputs.has_changesets == 'true'
+        env:
+          RELEASED: ${{ steps.pack.outputs.released }}
         run: |
           {
-            echo "### Published @designil/labdsnov@${{ steps.version.outputs.version }} (beta)"
+            echo "### Published (beta)"
             echo
             echo '```bash'
-            echo "pnpm add @designil/labdsnov@${{ steps.version.outputs.version }}"
+            for p in $RELEASED; do echo "pnpm add $p"; done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -186,8 +210,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Publishes only when packages/ui's version isn't on npm yet (that is,
-      # right after the Version Packages PR is merged). Otherwise it exits 0.
+      # Publishes each package whose version isn't on npm yet (that is, right
+      # after the Version Packages PR is merged). Otherwise it exits 0.
       - name: Publish stable
         id: release
         if: steps.changesets.outputs.hasChangesets == 'false'
@@ -212,8 +236,8 @@ jobs:
             git push origin develop
           else
             git merge --abort
-            version="${{ steps.release.outputs.version }}"
+            released="${{ steps.release.outputs.released }}"
             gh pr create --base develop --head main \
-              --title "chore: sync main into develop after v${version}" \
-              --body "Automatic merge of main into develop hit a conflict after releasing v${version}. Resolve it here."
+              --title "chore: sync main into develop after release" \
+              --body "Automatic merge of main into develop hit a conflict after releasing ${released}. Resolve it here."
           fi

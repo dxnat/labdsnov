@@ -11,7 +11,7 @@
 # backs it up (WCAG, a contrast ratio from `pnpm tokens:check`), what verifies
 # it (a story's play function, a script) and what to use instead. Real UI copy
 # stays in Thai, in quotes. Token values are never copied here: they live in
-# `styles/theme.css`.
+# `packages/tokens/tokens.css` (the @designil/labdsnov-tokens package).
 $schema: https://designsystemdocspec.org/v0.23.2/dsds.bundled.yaml
 schemaVersion: "0.23.2"
 
@@ -92,9 +92,9 @@ entries:
       - href: ../docs/Accessibility.md
         rel: relates-to
         role: The WCAG AA bar and the contrast ratio of every checked colour pair
-      - href: ./styles/theme.css
+      - href: ../../tokens/tokens.css
         rel: source
-        role: Every token's value, light and dark
+        role: Every token's value, light and dark (the @designil/labdsnov-tokens package)
       - href: https://www.figma.com/design/QsKWb3A53lIh4QBDnAkGHh/labdsnov
         rel: design
         role: The system's Figma file
@@ -155,7 +155,7 @@ shared:
             level: must
             statement: >-
               Colours the app sets itself, through `className` or a token override, must
-              meet the same bar. `tokens:check` only sees the values in `theme.css`, not
+              meet the same bar. `tokens:check` only sees the values in `tokens.css`, not
               the app's colours.
             checkedBy: manual
             tags: [accessibility, contrast]
@@ -456,6 +456,8 @@ refs:
   - href: ./components/Tabs/Tabs.dsds.yaml
     rel: file
   - href: ./components/Textarea/Textarea.dsds.yaml
+    rel: file
+  - href: ./components/TextLink/TextLink.dsds.yaml
     rel: file
   - href: ./components/Toaster/Toaster.dsds.yaml
     rel: file

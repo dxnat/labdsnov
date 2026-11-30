@@ -1,0 +1,15 @@
+/*
+ * TextLink styles. Always underlined, so a link in a paragraph isn't told apart
+ * by colour alone (WCAG 1.4.1). It keeps the size and line height of the text
+ * around it: no padding, no fixed height, unlike Button.
+ */
+@reference "../../styles/reference.css";
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .root {
+    @apply rounded-sm font-medium text-(--text-link-fg) underline decoration-1 underline-offset-4 transition-colors outline-none hover:text-(--text-link-hover-fg) hover:decoration-2;
+    @apply focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2 focus-visible:ring-offset-(--background);
+  }
+}
