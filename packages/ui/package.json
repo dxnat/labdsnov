@@ -1,6 +1,6 @@
 {
   "name": "@designil/labdsnov",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "labdsnov design system: Thai-first shadcn/ui components on Base UI, styled with Tailwind CSS v4 CSS modules.",
   "keywords": [
     "design-system",

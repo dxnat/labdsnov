@@ -1,6 +1,6 @@
 {
   "name": "@designil/labdsnov-tokens",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "labdsnov design tokens as plain CSS custom properties: primitive, semantic and component tokens, light and dark, WCAG 2.2 AA checked. No framework needed.",
   "keywords": [
     "design-system",
