@@ -27,11 +27,8 @@ sections:
             rel: demo
       - level: should
         statement: >-
-          Use instead of Button's `link` variant and `buttonVariants({ variant: "link" })`,
-          which are deprecated since 1.2.0 and removed in 2.0.0.
-        refs:
-          - to: button#variant.link
-            rel: relates-to
+          Use where earlier versions used Button's `link` variant, which was removed in
+          2.0.0 (see docs/Migrating.md).
       - level: must-not
         statement: >-
           Never use TextLink for an action on the current page, such as saving,

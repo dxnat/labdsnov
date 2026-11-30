@@ -48,6 +48,9 @@ jobs:
       - name: DSDS context layer
         run: pnpm dsds:check
 
+      - name: Codemods
+        run: pnpm test:codemods
+
       - name: Build
         run: pnpm build
 
