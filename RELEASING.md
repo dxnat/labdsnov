@@ -66,17 +66,19 @@ Pick the package(s) the change touches (`@designil/labdsnov`, `@designil/labdsno
 
    ```bash
    cd packages/tokens
-   npm version 0.0.0-stage --no-git-tag-version   # don't commit this
-   npm publish --tag stage --access public        # asks for your npm 2FA
+   npm version 0.0.0-setup --no-git-tag-version   # don't commit this
+   npm publish --tag setup --access public        # asks for your npm 2FA
    git checkout package.json
    ```
 
-   Then add the Trusted Publisher below for that package too, and set its publishing access to "Require two-factor authentication and disallow tokens". `@designil/labdsnov` started the same way (`0.0.0-stage`).
+   Use `0.0.0-setup` and the `setup` tag, not `stage`: npm now uses "stage" for staged publishing and refuses `0.0.0-stage` with E403. Then add the Trusted Publisher below for that package too, and set its publishing access to "Require two-factor authentication and disallow tokens". `@designil/labdsnov` started the same way (`0.0.0-stage`).
 
 1. **npm Trusted Publisher:** on npmjs.com, open each package (`@designil/labdsnov`, `@designil/labdsnov-tokens`) → Settings → Trusted Publisher → GitHub Actions, and enter:
    - organization/user `dxnat`
    - repository `labdsnov`
    - workflow filename `release.yml`
+   - Environment name: leave it blank
+   - tick "Allow npm publish". Without it only `npm stage publish` is allowed, and CI's `npm publish` is refused.
 
    When a beta and a stable release have gone out this way, set the package's publishing access to "Require two-factor authentication and disallow tokens".
 
