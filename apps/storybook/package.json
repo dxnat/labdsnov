@@ -5,7 +5,9 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project=storybook",
+    "test:visual": "playwright test"
   },
   "dependencies": {
     "@designil/labdsnov": "workspace:*",
@@ -14,15 +16,21 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@storybook/addon-a11y": "10.6.7",
     "@storybook/addon-docs": "10.6.7",
     "@storybook/addon-themes": "10.6.7",
+    "@storybook/addon-vitest": "10.6.7",
     "@storybook/nextjs-vite": "10.6.7",
     "@tailwindcss/vite": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/browser-playwright": "^4.1.12",
+    "playwright": "^1.65.1",
     "storybook": "10.6.7",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vite": "^7"
+    "vite": "^7",
+    "vitest": "^4.1.12"
   }
 }

@@ -59,6 +59,9 @@ type Story = StoryObj<typeof meta>
 
 /** Page 2 of 12; the current page is marked for screen readers. */
 export const Playground: Story = {
+  // Known a11y issue, found when CI started running axe: label-content-name-mismatch: the previous/next links' aria-label doesn't contain their visible text.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("navigation", { name: "การแบ่งหน้า" })
@@ -75,5 +78,8 @@ export const Playground: Story = {
 }
 
 export const DarkMode: Story = {
+  // Known a11y issue, found when CI started running axe: label-content-name-mismatch: the previous/next links' aria-label doesn't contain their visible text.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   globals: { theme: "dark" },
 }

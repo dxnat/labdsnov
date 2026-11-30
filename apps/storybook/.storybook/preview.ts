@@ -9,6 +9,13 @@ const preview: Preview = {
   parameters: {
     layout: "centered",
     controls: { expanded: true, sort: "requiredFirst" },
+    // A WCAG violation found by axe fails the story in `pnpm test:storybook`.
+    a11y: {
+      test: "error",
+      // Base UI's focus guards are aria-hidden on purpose and only bounce
+      // focus back into a popup; axe reports them as aria-hidden-focus.
+      context: { exclude: ["[data-base-ui-focus-guard]"] },
+    },
     options: {
       storySort: {
         order: [

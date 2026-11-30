@@ -14,7 +14,14 @@ const config: StorybookConfig = {
     "../../../packages/ui/docs/*.mdx",
     "../../../packages/ui/src/**/*.stories.@(ts|tsx)",
   ],
-  addons: ["@storybook/addon-docs", "@storybook/addon-themes"],
+  addons: [
+    "@storybook/addon-docs",
+    "@storybook/addon-themes",
+    // axe on every story, shown in the Accessibility panel and failed by `pnpm test:storybook`.
+    "@storybook/addon-a11y",
+    // Runs every story (render + play + axe) as a Vitest browser test.
+    "@storybook/addon-vitest",
+  ],
   // Fund images for FundCard stories (copied from the app's public/funds).
   staticDirs: ["../public"],
   async viteFinal(config) {

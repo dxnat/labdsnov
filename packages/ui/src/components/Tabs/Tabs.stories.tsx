@@ -5,7 +5,7 @@ import {
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn } from "storybook/test"
+import { expect, fn, waitFor } from "storybook/test"
 
 import { usageDoc } from "../../storybook/usageDoc"
 
@@ -214,8 +214,9 @@ export const Switching: Story = {
       "aria-selected",
       "false"
     )
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-      sections[1].body
+    // The old panel stays in the DOM while its exit animation runs.
+    await waitFor(() =>
+      expect(canvas.getByRole("tabpanel")).toHaveTextContent(sections[1].body)
     )
   },
 }
