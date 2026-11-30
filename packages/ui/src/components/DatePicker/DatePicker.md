@@ -53,7 +53,7 @@ import { DatePicker, Label } from "@designil/labdsnov"
 
 ใช้ token ของ `Button` (`outline`), `Popover` และ `Calendar`
 
-ค่าทั้งหมดมาจาก `src/styles/theme.css`
+ค่าทั้งหมดมาจาก `packages/tokens/tokens.css`
 
 | Token                | โหมดสว่าง                  | โหมดมืด                     | ใช้ใน         |
 | -------------------- | ------------------------- | -------------------------- | ------------ |

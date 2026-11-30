@@ -1,0 +1,317 @@
+/*
+ * @designil/labdsnov-tokens: every design token of the labdsnov design system
+ * as plain CSS custom properties. No Tailwind, no build step: import this file
+ * and use var(--primary), var(--button-primary-bg) and so on in any stack.
+ *
+ * Three layers: primitive colours (--palette-*, one value each), semantic
+ * colour and radius tokens in :root and .dark that point at them, then
+ * component tokens that point at the semantic ones. Dark mode is a `.dark`
+ * class on <html> (or any ancestor).
+ *
+ * Every text and control pair passes WCAG 2.2 AA in both modes, checked by
+ * `pnpm tokens:check` (packages/ui/scripts/tokens.mjs) in CI.
+ * This file is the source of truth: @designil/labdsnov imports it.
+ */
+
+/* ---------- Primitive tokens ----------
+ * The raw palette. Nothing outside the semantic layer below should use these:
+ * components use component tokens, and component tokens point at semantic ones.
+ * Names follow Tailwind's hue-step scale. Values that are exactly Tailwind's keep
+ * its step (e.g. olive-950); values tuned for WCAG AA take the nearest free
+ * step (e.g. olive-550). docs/Colors.md lists which ones differ from Tailwind.
+ * Translucent colours are their own primitives (-a10 = 10% opacity) rather than
+ * color-mix(), whose build fallback is the opaque colour.
+ * Prefixed --palette- so they never override Tailwind's own --color-* palette.
+ */
+:root {
+  --palette-white: oklch(1 0 0);
+  --palette-white-a10: oklch(1 0 0 / 10%);
+  --palette-white-a15: oklch(1 0 0 / 15%);
+  --palette-neutral-50: oklch(0.985 0 0);
+  --palette-olive-50: oklch(0.988 0.003 106.5);
+  --palette-olive-100: oklch(0.966 0.005 106.5);
+  --palette-olive-200: oklch(0.93 0.007 106.5);
+  --palette-olive-350: oklch(0.8 0.02 106.9);
+  --palette-olive-400: oklch(0.737 0.021 106.9);
+  --palette-olive-500: oklch(0.6 0.02 106.9);
+  --palette-olive-550: oklch(0.55 0.015 106.9);
+  --palette-olive-600: oklch(0.5 0.027 107.3);
+  --palette-olive-650: oklch(0.45 0.03 106.9);
+  --palette-olive-800: oklch(0.286 0.016 107.4);
+  --palette-olive-900: oklch(0.228 0.013 107.4);
+  --palette-olive-950: oklch(0.153 0.006 107.1);
+  --palette-zinc-100: oklch(0.967 0.001 286.375);
+  --palette-zinc-800: oklch(0.274 0.006 286.033);
+  --palette-zinc-900: oklch(0.21 0.006 285.885);
+  --palette-orange-50: oklch(0.98 0.016 73.684);
+  --palette-orange-500: oklch(0.705 0.187 47.604);
+  --palette-orange-700: oklch(0.553 0.195 38.402);
+  --palette-orange-950: oklch(0.205 0.05 40);
+  --palette-red-400: oklch(0.75 0.16 22.216);
+  --palette-red-700: oklch(0.505 0.2 27.325);
+  --palette-green-500: oklch(0.75 0.16 150);
+  --palette-green-700: oklch(0.49 0.12 150);
+  --palette-amber-400: oklch(0.82 0.15 80);
+  --palette-amber-800: oklch(0.5 0.12 60);
+  --palette-teal-500: oklch(0.72 0.11 190);
+  --palette-teal-700: oklch(0.52 0.1 190);
+  --palette-blue-400: oklch(0.7 0.14 262);
+  --palette-blue-700: oklch(0.5 0.17 262);
+  --palette-fuchsia-400: oklch(0.72 0.17 330);
+  --palette-fuchsia-700: oklch(0.52 0.19 330);
+  --palette-lime-500: oklch(0.78 0.17 135);
+  --palette-lime-700: oklch(0.55 0.15 135);
+}
+
+:root {
+  /* ---------- Semantic tokens ----------
+   * Checked against WCAG 2.2 AA: text pairs ≥ 4.5:1, control boundaries,
+   * focus rings, chart series ≥ 3:1. `--border` is for decorative edges
+   * (cards, separators, tables); use `--control-border` where the edge is
+   * what shows that something is a field or control.
+   */
+  --background: var(--palette-white);
+  --foreground: var(--palette-olive-950);
+  --card: var(--palette-white);
+  --card-foreground: var(--palette-olive-950);
+  --popover: var(--palette-white);
+  --popover-foreground: var(--palette-olive-950);
+  --primary: var(--palette-orange-700);
+  --primary-foreground: var(--palette-orange-50);
+  --secondary: var(--palette-zinc-100);
+  --secondary-foreground: var(--palette-zinc-900);
+  --muted: var(--palette-olive-100);
+  --muted-foreground: var(--palette-olive-600);
+  --accent: var(--palette-olive-100);
+  --accent-foreground: var(--palette-olive-900);
+  --destructive: var(--palette-red-700);
+  --success: var(--palette-green-700);
+  --warning: var(--palette-amber-800);
+  --border: var(--palette-olive-200);
+  --input: var(--palette-olive-200);
+  --control-border: var(--palette-olive-500);
+  --ring: var(--palette-olive-650);
+  --chart-1: var(--palette-orange-700);
+  --chart-2: var(--palette-teal-700);
+  --chart-3: var(--palette-blue-700);
+  --chart-4: var(--palette-fuchsia-700);
+  --chart-5: var(--palette-lime-700);
+  --radius: 0.625rem;
+  --sidebar: var(--palette-olive-50);
+  --sidebar-foreground: var(--palette-olive-950);
+  --sidebar-primary: var(--palette-orange-700);
+  --sidebar-primary-foreground: var(--palette-orange-50);
+  --sidebar-accent: var(--palette-olive-100);
+  --sidebar-accent-foreground: var(--palette-olive-900);
+  --sidebar-border: var(--palette-olive-200);
+  --sidebar-ring: var(--palette-olive-650);
+}
+
+.dark {
+  --background: var(--palette-olive-950);
+  --foreground: var(--palette-olive-50);
+  --card: var(--palette-olive-900);
+  --card-foreground: var(--palette-olive-50);
+  --popover: var(--palette-olive-900);
+  --popover-foreground: var(--palette-olive-50);
+  --primary: var(--palette-orange-500);
+  --primary-foreground: var(--palette-orange-950);
+  --secondary: var(--palette-zinc-800);
+  --secondary-foreground: var(--palette-neutral-50);
+  --muted: var(--palette-olive-800);
+  --muted-foreground: var(--palette-olive-400);
+  --accent: var(--palette-olive-800);
+  --accent-foreground: var(--palette-olive-50);
+  --destructive: var(--palette-red-400);
+  --success: var(--palette-green-500);
+  --warning: var(--palette-amber-400);
+  --border: var(--palette-white-a10);
+  --input: var(--palette-white-a15);
+  --control-border: var(--palette-olive-550);
+  --ring: var(--palette-olive-350);
+  --chart-1: var(--palette-orange-500);
+  --chart-2: var(--palette-teal-500);
+  --chart-3: var(--palette-blue-400);
+  --chart-4: var(--palette-fuchsia-400);
+  --chart-5: var(--palette-lime-500);
+  --sidebar: var(--palette-olive-900);
+  --sidebar-foreground: var(--palette-olive-50);
+  --sidebar-primary: var(--palette-orange-500);
+  --sidebar-primary-foreground: var(--palette-orange-950);
+  --sidebar-accent: var(--palette-olive-800);
+  --sidebar-accent-foreground: var(--palette-olive-50);
+  --sidebar-border: var(--palette-white-a10);
+  --sidebar-ring: var(--palette-olive-350);
+}
+
+/* ---------- Component tokens ----------
+ * What each component paints, named by component and part. They point at the
+ * semantic tokens above, so a theme normally changes only those; override one
+ * of these to restyle a single component. Declared on `.dark` as well as
+ * `:root` so they follow a `.dark` class placed below `<html>`.
+ */
+:root,
+.dark {
+  /* Shared states */
+  --focus-ring: var(--ring);
+  --invalid-border: var(--destructive);
+  --invalid-ring: color-mix(in oklab, var(--destructive) 20%, transparent);
+
+  /* Button */
+  --button-primary-bg: var(--primary);
+  --button-primary-fg: var(--primary-foreground);
+  --button-primary-hover-bg: color-mix(in oklab, var(--primary) 88%, black);
+  --button-secondary-bg: var(--secondary);
+  --button-secondary-fg: var(--secondary-foreground);
+  --button-secondary-hover-bg: color-mix(
+    in oklab,
+    var(--secondary) 95%,
+    var(--foreground)
+  );
+  --button-outline-bg: var(--background);
+  --button-outline-border: var(--border);
+  --button-outline-hover-bg: var(--muted);
+  --button-ghost-hover-bg: var(--muted);
+  --button-hover-fg: var(--foreground);
+  --button-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    transparent
+  );
+  --button-destructive-hover-bg: color-mix(
+    in oklab,
+    var(--destructive) 18%,
+    transparent
+  );
+  --button-destructive-fg: var(--destructive);
+  --button-link-fg: var(--primary);
+
+  /* Badge */
+  --badge-default-bg: var(--primary);
+  --badge-default-fg: var(--primary-foreground);
+  --badge-secondary-bg: var(--secondary);
+  --badge-secondary-fg: var(--secondary-foreground);
+  --badge-outline-border: var(--border);
+  --badge-outline-fg: var(--foreground);
+  --badge-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    transparent
+  );
+  --badge-destructive-fg: var(--destructive);
+  --badge-success-bg: color-mix(in oklab, var(--success) 10%, transparent);
+  --badge-success-fg: var(--success);
+  --badge-warning-bg: color-mix(in oklab, var(--warning) 10%, transparent);
+  --badge-warning-fg: var(--warning);
+
+  /* Text fields: Input, Textarea, Select trigger, InputGroup, Combobox, InputOTP */
+  --field-bg: color-mix(in oklab, var(--input) 50%, transparent);
+  --field-border: var(--control-border);
+  --field-placeholder: var(--muted-foreground);
+  --field-icon: var(--muted-foreground);
+
+  /* Checkbox, RadioGroup, Switch */
+  --control-bg: var(--background);
+  --control-checked-bg: var(--primary);
+  --control-checked-fg: var(--primary-foreground);
+  --switch-track: var(--control-border);
+  --switch-thumb: var(--background);
+  --switch-thumb-checked: var(--primary-foreground);
+
+  /* Tabs */
+  --tabs-list-bg: var(--muted);
+  --tabs-trigger-fg: var(--muted-foreground);
+  --tabs-trigger-active-bg: var(--background);
+  --tabs-trigger-active-fg: var(--foreground);
+  --tabs-indicator: var(--foreground);
+
+  /* Progress */
+  --progress-track: var(--muted);
+  --progress-indicator: var(--primary);
+
+  /* Menus and lists: Select, DropdownMenu, Combobox, NavigationMenu */
+  --menu-item-highlight-bg: var(--accent);
+  --menu-item-highlight-fg: var(--accent-foreground);
+  --menu-label-fg: var(--muted-foreground);
+  --menu-destructive-fg: var(--destructive);
+  --menu-destructive-highlight-bg: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    transparent
+  );
+
+  /* Tooltip */
+  --tooltip-bg: var(--foreground);
+  --tooltip-fg: var(--background);
+
+  /* Calendar */
+  --calendar-day-selected-bg: var(--primary);
+  --calendar-day-selected-fg: var(--primary-foreground);
+  --calendar-range-bg: var(--muted);
+  --calendar-today-bg: var(--muted);
+  --calendar-label-fg: var(--muted-foreground);
+
+  /* Toggle, ToggleGroup */
+  --toggle-fg: var(--muted-foreground);
+  --toggle-hover-bg: var(--muted);
+  --toggle-hover-fg: var(--foreground);
+  --toggle-pressed-bg: var(--muted);
+  --toggle-pressed-fg: var(--foreground);
+  --toggle-pressed-border: var(--control-border);
+  --toggle-outline-border: var(--border);
+
+  /* ButtonGroup */
+  --button-group-text-bg: var(--muted);
+  --button-group-text-fg: var(--foreground);
+  --button-group-separator: var(--input);
+
+  /* Kbd */
+  --kbd-bg: var(--muted);
+  --kbd-fg: var(--muted-foreground);
+  --kbd-tooltip-bg: color-mix(in oklab, var(--tooltip-fg) 20%, transparent);
+  --kbd-tooltip-fg: var(--tooltip-fg);
+
+  /* Slider */
+  --slider-track: var(--muted);
+  --slider-track-border: var(--control-border);
+  --slider-range: var(--primary);
+  --slider-thumb-bg: var(--background);
+  --slider-thumb-border: var(--primary);
+
+  /* ScrollArea */
+  --scroll-area-thumb: var(--control-border);
+}
+
+.dark {
+  --invalid-ring: color-mix(in oklab, var(--destructive) 40%, transparent);
+  --button-primary-hover-bg: color-mix(in oklab, var(--primary) 88%, white);
+  --button-outline-bg: transparent;
+  --button-outline-hover-bg: var(--input);
+  --button-ghost-hover-bg: color-mix(in oklab, var(--muted) 50%, transparent);
+  --button-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
+  --button-destructive-hover-bg: color-mix(
+    in oklab,
+    var(--destructive) 30%,
+    transparent
+  );
+  --badge-destructive-bg: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
+  --badge-success-bg: color-mix(in oklab, var(--success) 20%, transparent);
+  --badge-warning-bg: color-mix(in oklab, var(--warning) 20%, transparent);
+  --control-bg: color-mix(in oklab, var(--input) 50%, transparent);
+  --switch-thumb: var(--foreground);
+  --tabs-trigger-active-bg: var(--input);
+  --menu-destructive-highlight-bg: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
+  --kbd-tooltip-bg: color-mix(in oklab, var(--tooltip-fg) 12%, transparent);
+}

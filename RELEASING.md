@@ -1,6 +1,15 @@
-# Releasing `@designil/labdsnov`
+# Releasing `@designil/labdsnov` and `@designil/labdsnov-tokens`
 
 Versions are managed with [Changesets](https://changesets.dev), and **CI publishes**. `.github/workflows/release.yml` is the only workflow that can publish, through npm [Trusted Publishing](https://docs.npmjs.com/trusted-publishers): no npm token is stored in GitHub, and every version carries a provenance statement. Nobody runs `npm publish` by hand.
+
+## Two packages
+
+| Package                     | Folder            | What it is                                                                                   |
+| --------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| `@designil/labdsnov-tokens` | `packages/tokens` | every token as plain CSS custom properties, for any stack                                    |
+| `@designil/labdsnov`        | `packages/ui`     | the React components; depends on the tokens package and bundles the tokens into `styles.css` |
+
+They're versioned separately. A changeset names the package(s) it changes. A token change that the components need lists both. When the tokens package gets a new version, Changesets bumps `@designil/labdsnov`'s dependency on it too. Stable releases are tagged `vX.Y.Z` for `@designil/labdsnov` (as before) and `@designil/labdsnov-tokens@X.Y.Z` for the tokens.
 
 ## Two release lines
 
@@ -35,7 +44,7 @@ Every PR that changes what ships in `packages/ui` adds one:
 pnpm changeset
 ```
 
-Pick `@designil/labdsnov`, the bump, and write one line on what changed for the people using the library. Commit the `.changeset/*.md` file with the change. The Storybook app is private and never versioned.
+Pick the package(s) the change touches (`@designil/labdsnov`, `@designil/labdsnov-tokens` or both), the bump, and write one line on what changed for the people using the library. Commit the `.changeset/*.md` file with the change. The Storybook app is private and never versioned.
 
 ### Which bump (semver for a design system)
 
@@ -53,7 +62,18 @@ Pick `@designil/labdsnov`, the bump, and write one line on what changed for the 
 
 ## One-time setup
 
-1. **npm Trusted Publisher:** on npmjs.com, open `@designil/labdsnov` → Settings → Trusted Publisher → GitHub Actions, and enter:
+0. **A new package's first publish is by hand.** npm Trusted Publishing can only be set on a package that already exists, so the first version of a new package (this was done for `@designil/labdsnov-tokens`) is published once from a laptop, then handed to CI:
+
+   ```bash
+   cd packages/tokens
+   npm version 0.0.0-stage --no-git-tag-version   # don't commit this
+   npm publish --tag stage --access public        # asks for your npm 2FA
+   git checkout package.json
+   ```
+
+   Then add the Trusted Publisher below for that package too, and set its publishing access to "Require two-factor authentication and disallow tokens". `@designil/labdsnov` started the same way (`0.0.0-stage`).
+
+1. **npm Trusted Publisher:** on npmjs.com, open each package (`@designil/labdsnov`, `@designil/labdsnov-tokens`) → Settings → Trusted Publisher → GitHub Actions, and enter:
    - organization/user `dxnat`
    - repository `labdsnov`
    - workflow filename `release.yml`

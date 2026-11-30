@@ -1,0 +1,39 @@
+{
+  "name": "@designil/labdsnov-tokens",
+  "version": "0.0.0",
+  "description": "labdsnov design tokens as plain CSS custom properties: primitive, semantic and component tokens, light and dark, WCAG 2.2 AA checked. No framework needed.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "css-variables",
+    "thai"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dxnat/labdsnov.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/dxnat/labdsnov/tree/main/packages/tokens#readme",
+  "bugs": {
+    "url": "https://github.com/dxnat/labdsnov/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "tokens.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"\"",
+    "typecheck": "node -e \"\""
+  }
+}

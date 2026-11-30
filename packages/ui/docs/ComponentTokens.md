@@ -188,4 +188,4 @@ TODO: ยังไม่ได้ตัดสินใจว่า component tok
 
 <!-- /generated:component -->
 
-ตารางในหน้านี้สร้างจาก `theme.css` ด้วย `pnpm tokens:docs` อย่าแก้ในตารางโดยตรง
+ตารางในหน้านี้สร้างจาก `packages/tokens/tokens.css` ด้วย `pnpm tokens:docs` อย่าแก้ในตารางโดยตรง

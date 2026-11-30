@@ -71,7 +71,7 @@ import {
 
 ใช้ token ของ `Button` (variant `ghost` และ `outline`)
 
-ค่าทั้งหมดมาจาก `src/styles/theme.css`
+ค่าทั้งหมดมาจาก `packages/tokens/tokens.css`
 
 | Token          | โหมดสว่าง                   | โหมดมืด                     | ใช้ใน           |
 | -------------- | -------------------------- | -------------------------- | -------------- |

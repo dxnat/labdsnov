@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Reads src/styles/theme.css (primitive → semantic → component tokens) and
+ * Reads packages/tokens/tokens.css (primitive → semantic → component tokens) and
  *   check  – computes WCAG contrast for every pair in CONTRAST_PAIRS, in light
  *            and dark mode, and exits 1 if one fails.
  *   docs   – rewrites the generated tables in docs/*.md (between
@@ -14,7 +14,7 @@ import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const themePath = path.join(root, "src/styles/theme.css")
+const themePath = path.join(root, "../tokens/tokens.css")
 const docsDir = path.join(root, "docs")
 
 // ---------- Contrast pairs ----------
