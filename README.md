@@ -57,7 +57,8 @@ import { Button } from "@designil/labdsnov"
 ```
 packages/ui/            ไลบรารี @designil/labdsnov (สิ่งที่ publish)
   src/components/<Name>/  คอมโพเนนต์ละโฟลเดอร์: .tsx, .module.css, .stories.tsx, .md, .dsds.yaml
-  src/styles/theme.css    token ทั้งหมด
+  src/styles/theme.css    ต่อ token เข้ากับ Tailwind (@theme inline)
+packages/tokens/        @designil/labdsnov-tokens: token ทั้งหมดเป็น CSS variables ใช้ได้ทุก stack
   src/index.dsds.yaml     จุดเริ่มต้นของ context layer และกฎที่ใช้ร่วมกัน
   docs/                   Guides และ Foundations (ภาษาไทย): สี, token, typography, การเข้าถึง
   figma/                  เทมเพลต Code Connect

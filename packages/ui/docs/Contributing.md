@@ -36,13 +36,13 @@ pnpm storybook        # http://localhost:6006
 - **สี**: ใช้ component token แบบ `@apply bg-(--button-primary-bg) text-(--button-primary-fg);` ถ้ายังไม่มี เพิ่มใน `theme.css` (ดูหัวข้อ token ด้านล่าง) ไม่ใช้ค่าสีตรง ๆ หรือ `bg-primary/80`
 - **Focus**: `focus-visible:border-(--focus-ring) focus-visible:ring-2 focus-visible:ring-(--focus-ring)` ทุกตัวที่โฟกัสได้
 - **ข้อมูลไม่ถูกต้อง**: `aria-invalid:border-(--invalid-border) aria-invalid:ring-3 aria-invalid:ring-(--invalid-ring) aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-(--invalid-border)`
-- **โหมดมืด**: สีที่ต่างตามโหมดกำหนดใน `.dark` ของ `theme.css` ไม่ใช่ `:global(.dark)` ในไฟล์ module
+- **โหมดมืด**: สีที่ต่างตามโหมดกำหนดใน `.dark` ของ `packages/tokens/tokens.css` ไม่ใช่ `:global(.dark)` ในไฟล์ module
 - **ลำดับ**: กฎสถานะ (focus, invalid, disabled) อยู่หลังกฎ variant
 - **มุมโค้ง**: ใช้ระดับจาก [Radius](./Radius.md) ไม่ใช้ค่า px ตรง ๆ
 
 ## Add or change a token
 
-1. แก้ `packages/ui/src/styles/theme.css`
+1. แก้ `packages/tokens/tokens.css`
    - **primitive token** (`--palette-*`): เพิ่มเฉพาะเมื่อ semantic token ต้องการสีที่ยังไม่มี ใส่ในบล็อก `:root` แรกของ `theme.css` ตั้งชื่อตามสเกล Tailwind (ถ้าค่าตรงกับ Tailwind ใช้ระดับเดียวกัน) ใช้ใน semantic token เท่านั้น
    - **semantic token**: ใส่ทั้งใน `:root` และ `.dark` ค่าเป็น `var(--palette-…)` (สีโปร่งแสงเพิ่มเป็น primitive แยก เช่น `--palette-white-a10` ไม่ใช้ `color-mix()` เพราะ fallback ของ build เป็นสีทึบ) และเพิ่มใน `@theme inline` ถ้าต้องการ utility ชื่อสั้น
    - **component token**: ใส่ใน `:root, .dark` ใต้ความเห็นชื่อกลุ่ม (เช่น `/* Button */`) ชี้ไปที่ semantic token ค่าที่ต่างในโหมดมืดใส่ใน `.dark` ด้านล่าง

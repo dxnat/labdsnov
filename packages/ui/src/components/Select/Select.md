@@ -100,7 +100,7 @@ const states = { nsw: "นิวเซาท์เวลส์", vic: "วิก
 
 ## Tokens used
 
-ค่าทั้งหมดมาจาก `src/styles/theme.css`
+ค่าทั้งหมดมาจาก `packages/tokens/tokens.css`
 
 ### Component tokens
 

@@ -144,7 +144,7 @@ const [open, setOpen] = useState(false)
 
 ## Tokens used
 
-ค่าทั้งหมดมาจาก `src/styles/theme.css` ปุ่มใน dialog ใช้ token ของ `Button`
+ค่าทั้งหมดมาจาก `packages/tokens/tokens.css` ปุ่มใน dialog ใช้ token ของ `Button`
 
 | Token                  | โหมดสว่าง                         | โหมดมืด                       | ใช้ใน                                   |
 | ---------------------- | -------------------------------- | ---------------------------- | -------------------------------------- |
