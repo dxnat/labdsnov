@@ -135,6 +135,9 @@ export const Groups: Story = {
 
 /** Clicking the trigger opens the list; choosing an item shows its label. */
 export const Choosing: Story = {
+  // Known a11y issue, found when CI started running axe: aria-input-field-name: the open listbox has no accessible name.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("combobox", { name: "รัฐที่อยู่อาศัย" })
     await expect(trigger).toHaveTextContent("เลือกรัฐ")

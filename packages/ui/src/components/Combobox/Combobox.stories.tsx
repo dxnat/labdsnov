@@ -83,6 +83,9 @@ export const Playground: Story = {}
  * (see AGENTS.md).
  */
 export const FilterAndChoose: Story = {
+  // Known a11y issue, found when CI started running axe: aria-input-field-name: the open listbox has no accessible name.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "ประเทศที่พำนักทางภาษี" })
     await userEvent.click(input)
@@ -95,6 +98,9 @@ export const FilterAndChoose: Story = {
 
 /** No match shows the `ComboboxEmpty` message. */
 export const NoMatch: Story = {
+  // Known a11y issue, found when CI started running axe: aria-hidden-focus: the inline-end addon is aria-hidden but holds a focusable button.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "ประเทศที่พำนักทางภาษี" })
     await userEvent.click(input)

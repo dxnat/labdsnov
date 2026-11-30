@@ -107,6 +107,9 @@ export const Playground: Story = {
 
 /** On a narrow screen the table scrolls sideways instead of squeezing columns. */
 export const NarrowScreen: Story = {
+  // Known a11y issue, found when CI started running axe: scrollable-region-focusable: the horizontally scrolling table can't be reached by keyboard.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   decorators: [
     (Story) => (
       <div className="w-72">

@@ -71,6 +71,7 @@
   },
   "devDependencies": {
     "@figma/code-connect": "2.1.1",
+    "@storybook/addon-docs": "10.6.7",
     "@storybook/nextjs-vite": "10.6.7",
     "@tailwindcss/vite": "^4",
     "@types/react": "^19",
