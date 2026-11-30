@@ -457,6 +457,8 @@ refs:
     rel: file
   - href: ./components/Textarea/Textarea.dsds.yaml
     rel: file
+  - href: ./components/TextLink/TextLink.dsds.yaml
+    rel: file
   - href: ./components/Toaster/Toaster.dsds.yaml
     rel: file
   - href: ./components/Toggle/Toggle.dsds.yaml

@@ -2,7 +2,7 @@
 
 A Thai-first React design system: [shadcn/ui](https://ui.shadcn.com) components built on [Base UI](https://base-ui.com), styled with Tailwind CSS v4 CSS modules, with colour tokens that pass WCAG 2.2 AA in light and dark mode.
 
-46 components, from `Accordion` to `Tooltip`. UI copy is Thai, and dates use the Thai Buddhist year (e.g. "13 พ.ย. 2569").
+47 components, from `Accordion` to `Tooltip`. UI copy is Thai, and dates use the Thai Buddhist year (e.g. "13 พ.ย. 2569").
 
 ## Install
 

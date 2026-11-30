@@ -14,7 +14,7 @@
 
 ## มีอะไรในนี้
 
-- **46 คอมโพเนนต์**:
+- **47 คอมโพเนนต์**:
   - ส่วนใหญ่พอร์ตจากสไตล์ `base-luma` ของ shadcn ตั้งแต่ Accordion, Button, Dialog, Field, Select ไปจนถึง Tooltip
   - **FundCard** เป็นของแอปเอง
   - **DatePicker** ประกอบจาก Popover + Calendar + Button
