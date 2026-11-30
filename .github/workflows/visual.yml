@@ -1,0 +1,81 @@
+name: Visual
+
+# Screenshots every story from the static Storybook build and compares them
+# with the baselines in apps/storybook/visual/visual.spec.ts-snapshots/.
+# A changed screenshot fails the check and the diff is in the uploaded report.
+#
+# Baselines are made here on Linux, never on a Mac (fonts render differently).
+# The job makes and commits them to the PR branch by itself when there are
+# none yet, or when the PR has the "update-visual-baselines" label (it removes
+# the label afterwards). The new screenshots then show in the PR as a diff to
+# review like code. A commit pushed by the bot doesn't start CI again, so push
+# any commit (or re-run the checks) before merging.
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, labeled]
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Visual regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # only used when committing updated baselines
+      pull-requests: write # removes the update-visual-baselines label
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @labdsnov/storybook exec playwright install --with-deps chromium
+      - run: pnpm build-storybook
+
+      - name: Compare or update?
+        id: mode
+        env:
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'update-visual-baselines') }}
+        run: |
+          if [ "$LABELLED" = "true" ] || ! ls apps/storybook/visual/visual.spec.ts-snapshots/*-linux.png >/dev/null 2>&1; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compare screenshots
+        if: steps.mode.outputs.update == 'false'
+        run: pnpm test:visual
+
+      - name: Update baselines
+        if: steps.mode.outputs.update == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          pnpm test:visual --update-snapshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/storybook/visual
+          gh pr edit "$PR" --remove-label update-visual-baselines || true
+          git diff --cached --quiet && echo "Baselines unchanged." && exit 0
+          git commit -m "test(visual): update screenshot baselines"
+          git push origin "HEAD:$BRANCH"
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-report
+          path: apps/storybook/playwright-report

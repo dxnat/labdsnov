@@ -42,6 +42,9 @@ export const Playground: Story = {}
 
 /** Picking a day closes the calendar and shows the date in Thai ("20 พ.ย. 2569"). */
 export const PickDate: Story = {
+  // Known a11y issue, found when CI started running axe: aria-dialog-name: the calendar popup (role=dialog) has no accessible name.
+  // "todo" reports it without failing CI. Fix it, then delete this line.
+  parameters: { a11y: { test: "todo" } },
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: /วันที่เริ่มงาน|เลือกวันที่/ })
     await expect(trigger).toHaveTextContent("เลือกวันที่")

@@ -62,7 +62,9 @@ Pick `@designil/labdsnov`, the bump, and write one line on what changed for the 
 
 2. **`develop` branch:** create it from `main` and push it.
 3. **Actions permissions:** in GitHub, Settings → Actions → General → Workflow permissions, tick "Allow GitHub Actions to create and approve pull requests". The bot needs this to open the Version Packages PR.
-4. **Branch protection** for `main` and `develop`: require a pull request and the "Check components" status check.
+4. **Branch protection** for `main` and `develop`: require a pull request and the "Check components" and "Storybook tests" status checks.
+5. **Storybook on GitHub Pages:** Settings → Pages → Source: "GitHub Actions". `storybook-pages.yml` then publishes `main` to https://dxnat.github.io/labdsnov/.
+6. **Claude review:** run `/install-github-app` in Claude Code. It installs the Claude GitHub App and adds the `CLAUDE_CODE_OAUTH_TOKEN` secret that `claude-review.yml` needs. Until then that job skips itself.
 
 ## Install
 

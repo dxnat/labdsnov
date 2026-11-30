@@ -17,7 +17,9 @@
     "check:dist": "pnpm --filter @designil/labdsnov check:dist",
     "dsds:check": "pnpm --filter @designil/labdsnov dsds:check",
     "changeset": "changeset",
-    "release": "node packages/ui/scripts/release.mjs"
+    "release": "node packages/ui/scripts/release.mjs",
+    "test:storybook": "pnpm --filter @labdsnov/storybook test",
+    "test:visual": "pnpm --filter @labdsnov/storybook test:visual"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
