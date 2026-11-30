@@ -277,6 +277,17 @@ traits:
         description: Actions that delete or can't be undone. Faint red fill (10% light, 20% dark), red text.
       - id: link
         description: An in-page action that looks like a text link. Primary-coloured text, underlined on hover.
+        status:
+          status: deprecated
+          deprecationNotice: >-
+            Deprecated in 1.2.0, removed in 2.0.0. A button that looks like a link
+            makes people expect it to go somewhere, and on an `<a>` it brings the
+            button's height and padding into the line of text. For a link use
+            <dsds:text-link> (`textLinkVariants()` for a className); for a quiet
+            in-page action use `ghost`. The console warns once in development.
+          replacedBy:
+            - to: text-link
+            - to: button#variant.ghost
   - traitType: variant
     kind: enum
     id: size

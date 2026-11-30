@@ -19,6 +19,7 @@ const EXPECTED_CLIENT = [
   "Field",
   "InputOTP",
   "Label",
+  "TextLink",
   "Toaster",
   "ToggleGroup",
 ];

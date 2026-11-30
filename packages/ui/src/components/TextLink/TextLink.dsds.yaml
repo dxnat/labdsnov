@@ -1,0 +1,128 @@
+kind: component
+id: text-link
+name: TextLink
+description: >-
+  A link to another page or another part of the page, inside a sentence or on a
+  line of its own, such as "ดูเงินสมทบทั้งหมด" (see all contributions). An `<a>`,
+  always underlined, in the size and line height of the text around it. Built on
+  Base UI's `useRender`, so a framework link goes in `render`.
+metadata:
+  status: {status: stable}
+  since: 1.2.0
+  tags: [navigation, text]
+
+sections:
+  - kind: guidelines
+    for: all
+    framing: when-to-use
+    items:
+      - level: should
+        statement: >-
+          Use for a link inside a sentence, such as "ติดต่อฝ่ายบริการสมาชิก" (contact
+          member services), or a link on its own line under content, such as
+          "ดูเงินสมทบทั้งหมด" under a Card.
+        example:
+          ref:
+            href: ./TextLink.stories.tsx#InText
+            rel: demo
+      - level: should
+        statement: >-
+          Use instead of Button's `link` variant and `buttonVariants({ variant: "link" })`,
+          which are deprecated since 1.2.0 and removed in 2.0.0.
+        refs:
+          - to: button#variant.link
+            rel: relates-to
+      - level: must-not
+        statement: >-
+          Never use TextLink for an action on the current page, such as saving,
+          deleting or opening a dialog. A link announces "go somewhere"; use
+          <dsds:button> (`variant="ghost"` for a quiet one).
+        alternatives:
+          - to: button
+        checkedBy: manual
+      - level: should-not
+        statement: >-
+          Don't use it for a link that should stand out like a button, such as
+          "สมัครสมาชิก" (register). Use an `<a>` or `Link` with `buttonVariants()`.
+        refs:
+          - to: shared-composition#link-looks-like-button
+            rel: same-as
+
+  - kind: guidelines
+    for: all
+    items:
+      - id: framework-link-in-render
+        level: must
+        statement: >-
+          A framework link (Next.js `Link`) goes in `render`
+          (`<TextLink render={<Link href="/funds" />}>`), or gets
+          `className={textLinkVariants()}`. Don't wrap a `Link` inside a TextLink,
+          which nests one `<a>` in another.
+        example:
+          ref:
+            href: ./TextLink.stories.tsx#WithRender
+            rel: demo
+        checkedBy: manual
+      - id: link-text-says-where
+        level: should
+        statement: >-
+          The link text says where it goes ("ดูรายการเดินบัญชี", see statement), not
+          "คลิกที่นี่" (click here). Screen-reader users often jump from link to link.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html
+            note: WCAG 2.4.4 Link Purpose (In Context)
+        checkedBy: manual
+
+  - kind: guidelines
+    for: all
+    title: Accessibility
+    tags: [accessibility]
+    items:
+      - id: underlined
+        level: must
+        statement: >-
+          TextLink is always underlined, so a link in a paragraph isn't told apart by
+          colour alone. Don't remove the underline with `className`.
+        evidence:
+          - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+            note: WCAG 1.4.1 Use of Color
+        checkedBy: manual
+      - id: text-link-contrast
+        level: must
+        statement: >-
+          Link text passes 4.5:1 on the page and in a Card, in light and dark mode,
+          and so does its hover colour.
+        checks:
+          - href: ../../../scripts/tokens.mjs
+            role: test
+            note: CONTRAST_PAIRS "TextLink …"
+        checkedBy: automated
+      - id: real-link
+        level: must
+        statement: >-
+          It renders a real link (role `link`, with an `href`) that Tab reaches.
+        checks:
+          - href: ./TextLink.stories.tsx#Playground
+            role: test
+        checkedBy: automated
+
+sourceFiles:
+  - platform: react
+    file: ./TextLink.tsx
+
+imports:
+  - platform: react
+    code: >-
+      import { TextLink, textLinkVariants } from "@designil/labdsnov"
+    package: "@designil/labdsnov"
+
+alternatives:
+  - to: button
+
+refs:
+  - href: ./TextLink.md
+    rel: relates-to
+    role: Thai usage doc
+  - href: ./TextLink.stories.tsx
+    rel: demo
+    role: CSF stories

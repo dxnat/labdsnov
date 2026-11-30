@@ -260,6 +260,10 @@
   --toggle-pressed-border: var(--control-border);
   --toggle-outline-border: var(--border);
 
+  /* TextLink */
+  --text-link-fg: var(--primary);
+  --text-link-hover-fg: var(--foreground);
+
   /* ButtonGroup */
   --button-group-text-bg: var(--muted);
   --button-group-text-fg: var(--foreground);

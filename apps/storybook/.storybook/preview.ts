@@ -21,7 +21,7 @@ const preview: Preview = {
         order: [
           "Overview",
           "Guides",
-          ["Getting started", "Contributing"],
+          ["Getting started", "Contributing", "Migrating"],
           "Foundations",
           [
             "Colors",
