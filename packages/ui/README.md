@@ -50,6 +50,12 @@ The package ships a machine-readable context layer in the [Design System Doc Spe
 
 `must` / `must-not` rules are hard limits. Items under "Open decisions" aren't settled, so don't guess them. The Thai usage doc for each component (`<Name>.md`) sits beside its `.dsds.yaml`.
 
+The package also ships `llms.txt`, an index of every doc and component file in it. For Claude Code and other agents that read skills, this repo has a `labdsnov` skill that tells the agent to read the installed version's files first:
+
+```bash
+npx skills add dxnat/labdsnov
+```
+
 To point your app's agent at it, add something like this to your `AGENTS.md` or `CLAUDE.md`:
 
 ```md

@@ -1,0 +1,76 @@
+# @designil/labdsnov
+
+> Thai-first React 19 design system: shadcn/ui components on Base UI, styled with Tailwind CSS v4 CSS modules, colour tokens checked for WCAG 2.2 AA in light and dark mode. UI copy is Thai and dates use the Buddhist year.
+
+This file ships inside the npm package, so every path below is relative to `node_modules/@designil/labdsnov/` and matches the version installed in the project. Do not use docs from a different version. The same files are on GitHub: https://github.com/dxnat/labdsnov/tree/main/packages/ui
+
+Read in this order before building UI: `src/index.dsds.yaml` (app setup and shared rules), then the `.dsds.yaml` of each component you use (when to use it, `must` / `must-not` rules, the variants and sizes that exist), then its Thai `.md` usage doc when you need token tables or a longer example. `must` / `must-not` are hard limits. Items under "Open decisions" or marked `TODO` are not settled: do not guess them.
+
+## Start here
+
+- [Context layer (DSDS)](src/index.dsds.yaml): app setup and the rules every screen shares: accessibility, Thai copy and Buddhist-year dates, composition (`render`, not `asChild`).
+- [Getting started](docs/GettingStarted.md): stylesheet import, `--font-heading`, dark mode, `Toaster` and `TooltipProvider`, theming.
+- [Migrating](docs/Migrating.md): what an app must change for each deprecation and major version, newest first. Read it before upgrading or when a console deprecation warning appears.
+
+## Foundations
+
+- [Colors](docs/Colors.md): every semantic colour token with light and dark values.
+- [Component tokens](docs/ComponentTokens.md): each component's own tokens.
+- [Typography](docs/Typography.md)
+- [Radius](docs/Radius.md)
+- [Accessibility](docs/Accessibility.md): the WCAG AA bar, focus and invalid states, checked contrast pairs.
+
+## Components
+
+- [Accordion (ส่วนพับเก็บได้)](src/components/Accordion/Accordion.md): รายการหัวข้อที่กดเปิดดูเนื้อหาได้ทีละส่วน เช่น คำถามที่พบบ่อย Rules: `src/components/Accordion/Accordion.dsds.yaml`
+- [Alert (กล่องข้อความแจ้ง)](src/components/Alert/Alert.md): กล่องข้อความในหน้า แจ้งข้อมูลสำคัญหรือปัญหาที่ผู้ใช้ควรรู้ตอนนี้ Rules: `src/components/Alert/Alert.dsds.yaml`
+- [AlertDialog (กล่องยืนยัน)](src/components/AlertDialog/AlertDialog.md): กล่อง modal ที่ต้องตอบก่อนทำต่อ ใช้ยืนยันการกระทำที่ย้อนกลับไม่ได้ Rules: `src/components/AlertDialog/AlertDialog.dsds.yaml`
+- [Avatar (รูปโปรไฟล์)](src/components/Avatar/Avatar.md): รูปโปรไฟล์ทรงกลม แสดงอักษรย่อแทนเมื่อไม่มีรูปหรือโหลดรูปไม่ได้ Rules: `src/components/Avatar/Avatar.dsds.yaml`
+- [Badge (ป้ายสถานะ)](src/components/Badge/Badge.md): ป้ายข้อความสั้น ๆ บอกสถานะหรือระดับของสิ่งที่อยู่ข้าง ๆ เช่น สถานะรายการ หรือระดับความเสี่ยงของกองทุน Rules: `src/components/Badge/Badge.dsds.yaml`
+- [Breadcrumb (เส้นทางนำทาง)](src/components/Breadcrumb/Breadcrumb.md): แถวลิงก์บอกว่าหน้าปัจจุบันอยู่ตรงไหน และย้อนกลับไปหน้าก่อน ๆ ได้ Rules: `src/components/Breadcrumb/Breadcrumb.dsds.yaml`
+- [Button (ปุ่ม)](src/components/Button/Button.md): ปุ่มให้ผู้ใช้สั่งการกระทำในหน้า เช่น ส่งฟอร์ม บันทึก หรือเปิด dialog Rules: `src/components/Button/Button.dsds.yaml`
+- [ButtonGroup (กลุ่มปุ่ม)](src/components/ButtonGroup/ButtonGroup.md): รวมปุ่มคำสั่งที่เกี่ยวข้องกัน (และช่องกรอกหรือ Select) ให้เป็นแถบเดียว มุมด้านในเป็นเหลี่ยมและใช้เส้นขอบร่วมกัน Rules: `src/components/ButtonGroup/ButtonGroup.dsds.yaml`
+- [Calendar (ปฏิทิน)](src/components/Calendar/Calendar.md): ตารางเดือนสำหรับเลือกวันที่หรือช่วงวันที่ เป็นภาษาไทยและปี พ.ศ. Rules: `src/components/Calendar/Calendar.dsds.yaml`
+- [Card (การ์ด)](src/components/Card/Card.md): พื้นที่ยกขึ้นมาที่รวมเนื้อหาเรื่องเดียวกัน เช่น สรุปยอดเงิน ผู้รับผลประโยชน์ Rules: `src/components/Card/Card.dsds.yaml`
+- [Chart (กราฟ)](src/components/Chart/Chart.md): กรอบสำหรับกราฟของ Recharts ที่ใส่สี ป้ายชื่อ tooltip และคำอธิบายสัญลักษณ์ตามระบบดีไซน์ Rules: `src/components/Chart/Chart.dsds.yaml`
+- [Checkbox (ช่องทำเครื่องหมาย)](src/components/Checkbox/Checkbox.md): ช่องเลือกเปิด/ปิดหนึ่งข้อ หรือเลือกได้หลายข้อจากรายการ Rules: `src/components/Checkbox/Checkbox.dsds.yaml`
+- [Collapsible (ส่วนพับได้)](src/components/Collapsible/Collapsible.md): ซ่อนและแสดงเนื้อหาส่วนเดียวด้วยปุ่ม เช่น รายละเอียดค่าธรรมเนียม Rules: `src/components/Collapsible/Collapsible.dsds.yaml`
+- [Combobox (ช่องค้นหาและเลือก)](src/components/Combobox/Combobox.md): ช่องที่พิมพ์เพื่อกรองรายการยาว แล้วเลือกค่า (หรือหลายค่า) จากรายการนั้น Rules: `src/components/Combobox/Combobox.dsds.yaml`
+- [DatePicker (ช่องเลือกวันที่)](src/components/DatePicker/DatePicker.md): ปุ่มในฟอร์มที่เปิดปฏิทินในกล่องลอยเพื่อเลือกวันที่หนึ่งวัน แสดงเป็นภาษาไทยและปี พ.ศ. Rules: `src/components/DatePicker/DatePicker.dsds.yaml`
+- [Dialog (กล่องโต้ตอบ)](src/components/Dialog/Dialog.md): หน้าต่างแบบ modal ที่ลอยทับหน้า ให้ผู้ใช้ตัดสินใจหรือกรอกข้อมูลสั้น ๆ ให้เสร็จก่อนกลับไปทำงานต่อ Rules: `src/components/Dialog/Dialog.dsds.yaml`
+- [Drawer (แผงเลื่อน)](src/components/Drawer/Drawer.md): แผงที่เลื่อนขึ้นจากขอบจอ (ปกติจากด้านล่าง) และปัดปิดได้ เหมาะกับมือถือ Rules: `src/components/Drawer/Drawer.dsds.yaml`
+- [DropdownMenu (เมนูคำสั่ง)](src/components/DropdownMenu/DropdownMenu.md): รายการคำสั่งที่เปิดจากปุ่ม เช่น แก้ไข ดาวน์โหลด ลบ ของรายการหนึ่ง Rules: `src/components/DropdownMenu/DropdownMenu.dsds.yaml`
+- [Empty (สถานะว่าง)](src/components/Empty/Empty.md): ข้อความแทนรายการหรือหน้าที่ยังไม่มีข้อมูล บอกเหตุผลและสิ่งที่ทำต่อได้ Rules: `src/components/Empty/Empty.dsds.yaml`
+- [Field (ช่องในฟอร์ม)](src/components/Field/Field.md): จัดป้ายชื่อ ช่องกรอก ข้อความช่วยเหลือ และข้อความผิดพลาดของหนึ่งช่องในฟอร์มให้เป็นแบบเดียวกันทั้งระบบ Rules: `src/components/Field/Field.dsds.yaml`
+- [FundCard (การ์ดตัวเลือกการลงทุน)](src/components/FundCard/FundCard.md): การ์ดแสดงตัวเลือกการลงทุนหนึ่งรายการ พร้อมผู้จัดการกองทุน ราคาต่อหน่วย และวันที่ของราคา Rules: `src/components/FundCard/FundCard.dsds.yaml`
+- [HoverCard (การ์ดตัวอย่าง)](src/components/HoverCard/HoverCard.md): การ์ดลอยที่แสดงตัวอย่างข้อมูลเมื่อชี้เมาส์หรือโฟกัสที่ลิงก์ เช่น สรุปกองทุนบนชื่อกองทุน Rules: `src/components/HoverCard/HoverCard.dsds.yaml`
+- [Input (ช่องกรอกข้อมูล)](src/components/Input/Input.md): ช่องกรอกข้อความบรรทัดเดียว เช่น ชื่อ อีเมล รหัสผ่าน เบอร์โทรศัพท์ หรือเลือกไฟล์ Rules: `src/components/Input/Input.dsds.yaml`
+- [InputGroup (ช่องกรอกพร้อมส่วนเสริม)](src/components/InputGroup/InputGroup.md): ช่องกรอกที่มีไอคอน ข้อความ หรือปุ่มอยู่ในกรอบเดียวกัน เช่น "AU$" หน้าจำนวนเงิน หรือปุ่มคัดลอก Rules: `src/components/InputGroup/InputGroup.dsds.yaml`
+- [InputOTP (ช่องกรอกรหัสยืนยัน)](src/components/InputOTP/InputOTP.md): ช่องกรอกรหัสยืนยันแบบใช้ครั้งเดียว (OTP) แยกกล่องละหนึ่งตัวอักษร เช่น รหัส 6 หลักทาง SMS Rules: `src/components/InputOTP/InputOTP.dsds.yaml`
+- [Kbd (ปุ่มคีย์บอร์ด)](src/components/Kbd/Kbd.md): แสดงปุ่มบนคีย์บอร์ดหรือคีย์ลัด เช่น ⌘ K ในข้อความ เมนู หรือ Tooltip Rules: `src/components/Kbd/Kbd.dsds.yaml`
+- [Label (ป้ายชื่อช่องกรอก)](src/components/Label/Label.md): ป้ายชื่อของช่องกรอกข้อมูล บอกว่าช่องนั้นให้กรอกอะไร และบอกว่าบังคับกรอกหรือไม่ Rules: `src/components/Label/Label.dsds.yaml`
+- [NavigationMenu (เมนูนำทาง)](src/components/NavigationMenu/NavigationMenu.md): แถบเมนูหลักของเว็บ มีลิงก์ตรงและเมนูที่เปิดแผงลิงก์ย่อย Rules: `src/components/NavigationMenu/NavigationMenu.dsds.yaml`
+- [Pagination (การแบ่งหน้า)](src/components/Pagination/Pagination.md): ลิงก์เลขหน้าสำหรับรายการยาวที่แบ่งเป็นหลายหน้า เช่น ธุรกรรมย้อนหลัง Rules: `src/components/Pagination/Pagination.dsds.yaml`
+- [Popover (กล่องลอย)](src/components/Popover/Popover.md): กล่องลอยข้างปุ่มที่เปิดขึ้นเมื่อคลิก มีเนื้อหาหรือช่องกรอกสั้น ๆ โดยไม่บังทั้งหน้า Rules: `src/components/Popover/Popover.dsds.yaml`
+- [Progress (แถบความคืบหน้า)](src/components/Progress/Progress.md): แถบแสดงสัดส่วนที่ทำไปแล้วของงานหรือเป้าหมาย Rules: `src/components/Progress/Progress.dsds.yaml`
+- [RadioGroup (ตัวเลือกแบบเลือกได้ข้อเดียว)](src/components/RadioGroup/RadioGroup.md): เลือกได้หนึ่งข้อจากรายการสั้น ๆ ที่เห็นทุกตัวเลือกพร้อมกัน Rules: `src/components/RadioGroup/RadioGroup.dsds.yaml`
+- [ScrollArea (พื้นที่เลื่อน)](src/components/ScrollArea/ScrollArea.md): กล่องขนาดคงที่ที่เนื้อหาเลื่อนได้ มีแถบเลื่อนบางที่หน้าตาเหมือนกันทุกระบบปฏิบัติการ Rules: `src/components/ScrollArea/ScrollArea.dsds.yaml`
+- [Select (รายการให้เลือก)](src/components/Select/Select.md): ปุ่มที่เปิดรายการให้เลือกหนึ่งค่า เมื่อตัวเลือกมีมากเกินจะแสดงทั้งหมดในหน้า Rules: `src/components/Select/Select.dsds.yaml`
+- [Separator (เส้นคั่น)](src/components/Separator/Separator.md): เส้นบาง ๆ คั่นระหว่างกลุ่มเนื้อหา แนวนอนหรือแนวตั้ง Rules: `src/components/Separator/Separator.dsds.yaml`
+- [Skeleton (โครงร่างระหว่างโหลด)](src/components/Skeleton/Skeleton.md): กล่องสีเทากะพริบเบา ๆ แทนเนื้อหาที่กำลังโหลด ให้เห็นโครงหน้าก่อนข้อมูลมาถึง Rules: `src/components/Skeleton/Skeleton.dsds.yaml`
+- [Slider (แถบเลื่อนเลือกค่า)](src/components/Slider/Slider.md): เลือกตัวเลข (หรือช่วงตัวเลข) ภายในขอบเขตที่กำหนด โดยลากหรือกดปุ่มลูกศร Rules: `src/components/Slider/Slider.dsds.yaml`
+- [Spinner (ไอคอนกำลังโหลด)](src/components/Spinner/Spinner.md): ไอคอนหมุน บอกว่ากำลังรอผลของการกระทำ Rules: `src/components/Spinner/Spinner.dsds.yaml`
+- [Switch (สวิตช์เปิด/ปิด)](src/components/Switch/Switch.md): สวิตช์เปิด/ปิดการตั้งค่าที่มีผลทันที Rules: `src/components/Switch/Switch.dsds.yaml`
+- [Table (ตาราง)](src/components/Table/Table.md): ตารางข้อมูลเป็นแถวและคอลัมน์ ให้อ่านและเปรียบเทียบได้ง่าย เช่น รายการธุรกรรม Rules: `src/components/Table/Table.dsds.yaml`
+- [Tabs (แท็บ)](src/components/Tabs/Tabs.md): สลับดูเนื้อหาหลายส่วนของเรื่องเดียวกันในพื้นที่เดียว โดยแสดงทีละส่วน Rules: `src/components/Tabs/Tabs.dsds.yaml`
+- [TextLink (ลิงก์ในข้อความ)](src/components/TextLink/TextLink.md): ลิงก์ไปหน้าอื่นหรือส่วนอื่นของหน้า ที่อยู่ในประโยคหรืออยู่บรรทัดของตัวเอง เช่น "ดูรายการทั้งหมด" Rules: `src/components/TextLink/TextLink.dsds.yaml`
+- [Textarea (ช่องกรอกข้อความหลายบรรทัด)](src/components/Textarea/Textarea.md): ช่องกรอกข้อความยาวหลายบรรทัด ขยายความสูงตามข้อความที่พิมพ์ Rules: `src/components/Textarea/Textarea.dsds.yaml`
+- [Toaster (ข้อความแจ้งชั่วคราว)](src/components/Toaster/Toaster.md): ข้อความสั้น ๆ ที่ลอยขึ้นมุมจอ แจ้งผลของการกระทำแล้วหายไปเอง Rules: `src/components/Toaster/Toaster.dsds.yaml`
+- [Toggle (ปุ่มเปิด/ปิด)](src/components/Toggle/Toggle.md): ปุ่มที่กดค้างไว้ได้ บอกสถานะเปิดหรือปิดของตัวเลือกเดียว เช่น แสดงเส้นกราฟชุดหนึ่ง Rules: `src/components/Toggle/Toggle.dsds.yaml`
+- [ToggleGroup (กลุ่มปุ่มเลือก)](src/components/ToggleGroup/ToggleGroup.md): กลุ่มปุ่มกดค้างสำหรับเลือกหนึ่งตัวเลือก (หรือหลายตัวด้วย `multiple`) ที่เห็นผลทันที เช่น ช่วงเวลาของกราฟ Rules: `src/components/ToggleGroup/ToggleGroup.dsds.yaml`
+- [Tooltip (คำอธิบายลอย)](src/components/Tooltip/Tooltip.md): ข้อความสั้น ๆ ที่ลอยขึ้นเมื่อชี้หรือโฟกัสที่ปุ่ม อธิบายว่าปุ่มหรือคำนั้นคืออะไร Rules: `src/components/Tooltip/Tooltip.dsds.yaml`
+
+## Optional
+
+- [Contributing](docs/Contributing.md): how the library itself adds a component or token. Only for work on labdsnov, not for apps that use it.
+- [Changelog](CHANGELOG.md)
